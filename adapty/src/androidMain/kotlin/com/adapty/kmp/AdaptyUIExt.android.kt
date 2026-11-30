@@ -10,6 +10,7 @@ import com.adapty.internal.crossplatform.ui.OnboardingUiManager
 import com.adapty.internal.crossplatform.ui.FlowUiManager
 import com.adapty.internal.utils.InternalAdaptyApi
 import com.adapty.kmp.internal.AdaptyKMPInternal
+import com.adapty.kmp.internal.plugin.AdaptyPluginEventHandler
 import com.adapty.kmp.internal.plugin.request.createFlowViewRequestJsonString
 import com.adapty.kmp.internal.plugin.request.createOnboardingViewRequestJsonString
 import com.adapty.kmp.models.AdaptyCustomAsset
@@ -68,6 +69,11 @@ public fun AdaptyUI.createNativeFlowView(
                 enableSafeAreaPaddings = androidEnableSafeArea
             ),
             id = viewId,
+            platformViewOnEvent = { eventViewId, eventId, eventData ->
+                if (eventViewId == viewId) {
+                    AdaptyPluginEventHandler.onNewEvent(eventName = eventId, eventDataJsonString = eventData)
+                }
+            },
         )
     }
 

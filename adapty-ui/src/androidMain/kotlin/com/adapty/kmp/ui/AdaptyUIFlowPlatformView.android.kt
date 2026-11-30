@@ -16,6 +16,7 @@ import com.adapty.internal.crossplatform.ui.Dependencies.safeInject
 import com.adapty.internal.crossplatform.ui.FlowUiManager
 import com.adapty.internal.utils.InternalAdaptyApi
 import com.adapty.kmp.internal.AdaptyKMPInternal
+import com.adapty.kmp.internal.plugin.AdaptyPluginEventHandler
 import com.adapty.kmp.internal.plugin.request.createFlowViewRequestJsonString
 import com.adapty.kmp.models.AdaptyCustomAsset
 import com.adapty.kmp.models.AdaptyFlow
@@ -60,6 +61,11 @@ internal actual fun AdaptyUIFlowPlatformView(
                         enableSafeAreaPaddings = androidEnableSafeArea
                     ),
                     id = viewId,
+                    platformViewOnEvent = { eventViewId, eventId, eventData ->
+                        if (eventViewId == viewId) {
+                            AdaptyPluginEventHandler.onNewEvent(eventName = eventId, eventDataJsonString = eventData)
+                        }
+                    },
                 )
             }
         }
