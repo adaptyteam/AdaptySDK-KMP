@@ -24,7 +24,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
-import com.adapty.kmp.models.AdaptyUIDialogActionType
 import com.adapty.kmp.models.AdaptyUIIOSPresentationStyle
 import com.adapty.kmp.models.AdaptyWebPresentation
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -291,20 +290,5 @@ class AdaptyUIImplTest {
             param = AdaptyUIDismissViewRequest(id = view.id, destroy = false),
             expectedSuccessData = Unit
         )
-    }
-
-    @Test
-    fun `showDialog method - an answer this version doesn't know reads as primary`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(buildJsonObject { put("success", "future_action") }.toString())
-
-        val result = adaptyUIImpl.showDialog(
-            viewId = AdaptyFakeTestData.VIEW_ID,
-            title = "Alert",
-            content = "This is an alert",
-            primaryActionTitle = "OK",
-            secondaryActionTitle = "Cancel"
-        )
-
-        assertEquals(AdaptyResult.Success(AdaptyUIDialogActionType.PRIMARY), result)
     }
 }

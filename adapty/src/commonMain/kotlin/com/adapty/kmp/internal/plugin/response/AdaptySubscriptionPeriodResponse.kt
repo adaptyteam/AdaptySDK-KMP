@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data class AdaptySubscriptionPeriodResponse(
     @SerialName("unit")
-    val unit: String,
+    val unit: AdaptyPeriodUnitResponse,
 
     @SerialName("number_of_units")
     val numberOfUnits: Int

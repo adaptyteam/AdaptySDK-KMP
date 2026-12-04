@@ -1,5 +1,7 @@
 package com.adapty.kmp.internal.plugin.response
 
+import com.adapty.kmp.internal.plugin.request.AdaptyWebPresentationRequest
+import com.adapty.kmp.internal.plugin.request.asAdaptyWebPresentation
 import com.adapty.kmp.internal.utils.toMapOfAnyOrNull
 import com.adapty.kmp.models.AdaptyUIAction
 import com.adapty.kmp.models.AdaptyWebPresentation
@@ -26,7 +28,7 @@ internal sealed interface AdaptyUIActionResponse {
     data class OpenUrl(
         val value: String,
         @SerialName("open_in")
-        val openIn: String? = null,
+        val openIn: AdaptyWebPresentationRequest? = null,
     ) : AdaptyUIActionResponse
 
     @Serializable
@@ -46,10 +48,7 @@ internal fun AdaptyUIActionResponse.asAdaptyUIAction(): AdaptyUIAction {
         )
         is AdaptyUIActionResponse.OpenUrl -> AdaptyUIAction.OpenUrlAction(
             this.value,
-            when (this.openIn) {
-                "browser_in_app" -> AdaptyWebPresentation.IN_APP_BROWSER
-                else -> AdaptyWebPresentation.EXTERNAL_BROWSER
-            },
+            this.openIn?.asAdaptyWebPresentation() ?: AdaptyWebPresentation.EXTERNAL_BROWSER,
         )
         AdaptyUIActionResponse.SystemBack -> AdaptyUIAction.AndroidSystemBackAction
     }

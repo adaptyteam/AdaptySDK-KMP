@@ -57,6 +57,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonArray
@@ -911,7 +912,7 @@ class AdaptyImplTest {
             }
             put("top", 7)
         }
-        val flow = jsonInstance.parseToJsonElement(AdaptyBridgeSamples.GET_FLOW_RESPONSE).jsonObject.getValue("success").jsonObject
+        val flow = jsonInstance.encodeToJsonElement(AdaptyFakeTestData.getFlowRequestResponse()).jsonObject
         fakeAdaptyPlugin.simulateRawResponse(
             buildJsonObject {
                 put("success", JsonObject(flow + ("remote_configs" to buildJsonArray {
@@ -934,48 +935,6 @@ class AdaptyImplTest {
             ),
             result.value.remoteConfigs.single().dataMap
         )
-    }
-
-    @Test
-    fun `getPaywallProducts method - store values this version doesn't know fall back, an unknown offer type still fails`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(
-            buildJsonObject {
-                putJsonArray("success") {
-                    add(AdaptyFakeTestData.getFutureStoreValuesProductJson())
-                    add(
-                        AdaptyFakeTestData.getFutureStoreValuesProductJson(
-                            offerType = "win_back",
-                            paymentMode = "pay_as_you_go",
-                            periodUnit = "week",
-                            renewalType = "prepaid",
-                        )
-                    )
-                }
-            }.toString()
-        )
-
-        val result = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
-
-        assertIs<AdaptyResult.Success<List<AdaptyPaywallProduct>>>(result)
-        val (future, known) = result.value
-        val futureSubscription = assertNotNull(future.subscription)
-        assertEquals(AdaptySubscriptionOfferPaymentMode.UNKNOWN, futureSubscription.offer?.phases?.single()?.paymentMode)
-        assertEquals(AdaptySubscriptionPeriod(unit = AdaptyPeriodUnit.UNKNOWN, numberOfUnits = 1), futureSubscription.period)
-        assertEquals(AdaptyRenewalType.AUTORENEWABLE, futureSubscription.renewalType)
-        val knownSubscription = assertNotNull(known.subscription)
-        assertEquals(AdaptySubscriptionOfferType.WINBACK, knownSubscription.offer?.offerIdentifier?.type)
-        assertEquals(AdaptySubscriptionOfferPaymentMode.PAY_AS_YOU_GO, knownSubscription.offer?.phases?.single()?.paymentMode)
-        assertEquals(AdaptyPeriodUnit.WEEK, knownSubscription.period.unit)
-        assertEquals(AdaptyRenewalType.PREPAID, knownSubscription.renewalType)
-
-        fakeAdaptyPlugin.simulateRawResponse(
-            buildJsonObject {
-                putJsonArray("success") { add(AdaptyFakeTestData.getFutureStoreValuesProductJson(offerType = "future_offer")) }
-            }.toString()
-        )
-        val unknownOfferType = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
-        assertIs<AdaptyResult.Error>(unknownOfferType)
-        assertEquals(AdaptyErrorCode.INTERNAL_PLUGIN_ERROR, unknownOfferType.error.code)
     }
 
     @Test

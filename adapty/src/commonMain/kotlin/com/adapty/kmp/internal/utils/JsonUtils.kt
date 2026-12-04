@@ -64,37 +64,38 @@ internal fun String.convertJsonToMapOfAny(): Map<String, Any> = runCatching {
 
 internal fun JsonObject.toMapOfAny(): Map<String, Any> = this.mapValues { (_, value) ->
     when (value) {
-        is JsonPrimitive -> value.toTypedValue() ?: value.content
-        is JsonObject -> value.toMapOfAny()
-        is JsonArray -> value.toListOfAny()
-    }
-}
+        is JsonPrimitive -> {
+            when {
+                value.isString -> value.content
+                value.booleanOrNull != null -> value.boolean
+                value.intOrNull != null -> value.int
+                value.longOrNull != null -> value.long
+                value.doubleOrNull != null -> value.double
+                else -> value.content
+            }
+        }
 
-private fun JsonArray.toListOfAny(): List<Any?> = map { element ->
-    when (element) {
-        is JsonPrimitive -> element.toTypedValue()
-        is JsonObject -> element.toMapOfAny()
-        is JsonArray -> element.toListOfAny()
+        is JsonObject -> value.toMapOfAny()
+        is JsonArray -> value.map { it.toAnyOrNull() }
+
+        else -> value.toString()
     }
 }
 
 internal fun JsonObject.toMapOfAnyOrNull(): Map<String, Any?> = mapValues { (_, value) -> value.toAnyOrNull() }
 
 private fun JsonElement.toAnyOrNull(): Any? = when (this) {
-    is JsonPrimitive -> toTypedValue()
+    JsonNull -> null
+    is JsonPrimitive -> when {
+        isString -> content
+        booleanOrNull != null -> boolean
+        intOrNull != null -> int
+        longOrNull != null -> long
+        doubleOrNull != null -> double
+        else -> content
+    }
     is JsonObject -> toMapOfAnyOrNull()
     is JsonArray -> map { it.toAnyOrNull() }
-}
-
-/** A string, boolean, `Int`, `Long` or `Double`, or `null` for a JSON null. */
-private fun JsonPrimitive.toTypedValue(): Any? = when {
-    this is JsonNull -> null
-    isString -> content
-    booleanOrNull != null -> boolean
-    intOrNull != null -> int
-    longOrNull != null -> long
-    doubleOrNull != null -> double
-    else -> content
 }
 
 /** Encodes a JSON-like value; throws [IllegalArgumentException] for a value JSON can't hold. */

@@ -61,6 +61,7 @@ import com.adapty.kmp.internal.plugin.response.AdaptyFlowViewEventDidRestorePurc
 import com.adapty.kmp.internal.plugin.response.AdaptyFlowViewEventWillPurchaseResponse
 import com.adapty.kmp.internal.plugin.response.AdaptyFlowViewEventDidUserActionResponse
 import com.adapty.kmp.internal.plugin.response.AdaptyFlowViewEventWillRestorePurchaseResponse
+import com.adapty.kmp.internal.plugin.response.AdaptyUIDialogActionTypeResponse
 import com.adapty.kmp.internal.plugin.response.AdaptyUIOnboardingViewResponse
 import com.adapty.kmp.internal.plugin.response.AdaptyUIFlowViewResponse
 import com.adapty.kmp.internal.plugin.response.asAdaptyError
@@ -326,7 +327,7 @@ internal class AdaptyUIImpl(
             secondaryActionTitle = secondaryActionTitle
         )
 
-        return adaptyPlugin.awaitExecute<AdaptyUIShowDialogRequest, String>(
+        return adaptyPlugin.awaitExecute<AdaptyUIShowDialogRequest, AdaptyUIDialogActionTypeResponse>(
             method = AdaptyPluginMethod.SHOW_DIALOG,
             request = AdaptyUIShowDialogRequest(
                 id = viewId,

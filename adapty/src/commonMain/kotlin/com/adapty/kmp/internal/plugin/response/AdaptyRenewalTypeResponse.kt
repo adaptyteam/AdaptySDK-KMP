@@ -1,11 +1,21 @@
 package com.adapty.kmp.internal.plugin.response
 
 import com.adapty.kmp.models.AdaptyRenewalType
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
-/** Only Android sends a renewal type; a missing or unknown one reads as [AdaptyRenewalType.AUTORENEWABLE]. */
-internal fun String?.asAdaptyRenewalType(): AdaptyRenewalType {
+@Serializable
+internal enum class AdaptyRenewalTypeResponse {
+    @SerialName("prepaid")
+    PREPAID,
+
+    @SerialName("autorenewable")
+    AUTORENEWABLE
+}
+
+internal fun AdaptyRenewalTypeResponse.asAdaptyRenewalType(): AdaptyRenewalType {
     return when (this) {
-        "prepaid" -> AdaptyRenewalType.PREPAID
-        else -> AdaptyRenewalType.AUTORENEWABLE
+        AdaptyRenewalTypeResponse.PREPAID -> AdaptyRenewalType.PREPAID
+        AdaptyRenewalTypeResponse.AUTORENEWABLE -> AdaptyRenewalType.AUTORENEWABLE
     }
 }

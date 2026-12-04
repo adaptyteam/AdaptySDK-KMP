@@ -13,7 +13,7 @@ internal data class AdaptySubscriptionOfferPhaseResponse(
     val numberOfPeriods: Int,
 
     @SerialName("payment_mode")
-    val paymentMode: String,
+    val paymentMode: AdaptySubscriptionOfferPaymentModeResponse,
 
     @SerialName("subscription_period")
     val subscriptionPeriod: AdaptySubscriptionPeriodResponse,
