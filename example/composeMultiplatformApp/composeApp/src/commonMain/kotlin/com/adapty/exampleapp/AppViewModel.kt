@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.adapty.kmp.Adapty
 import com.adapty.kmp.AdaptyUI
 import com.adapty.kmp.OnInstallationDetailsListener
+import com.adapty.kmp.models.AdaptyAndroidSubscriptionUpdateParameters
+import com.adapty.kmp.models.AdaptyAndroidSubscriptionUpdateReplacementMode
 import com.adapty.kmp.models.AdaptyExternalAttributionProvider
 import com.adapty.kmp.models.AdaptyCustomAsset
 import com.adapty.kmp.models.AdaptyError
@@ -17,7 +19,9 @@ import com.adapty.kmp.models.AdaptyOnboarding
 import com.adapty.kmp.models.AdaptyPaywallProduct
 import com.adapty.kmp.models.AdaptyProfile
 import com.adapty.kmp.models.AdaptyProfileParameters
+import com.adapty.kmp.models.AdaptyPurchaseParameters
 import com.adapty.kmp.models.AdaptyPurchaseResult
+import com.adapty.kmp.models.AdaptyResult
 import com.adapty.kmp.models.AdaptyUIIOSPresentationStyle
 import com.adapty.kmp.models.AdaptyWebPresentation
 import com.adapty.kmp.models.onError
@@ -30,10 +34,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import com.adapty.kmp.models.AdaptyUIFlowView
 import kotlin.time.ExperimentalTime
@@ -56,6 +62,7 @@ class AppViewModel : ViewModel() {
         delay(1000) //Adapty Initialization takes some time
         checkIfAdaptyIsActivated()
         Adapty.setOnProfileUpdatedListener { profile ->
+            AppLogger.d("Profile updated (listener): id=${profile.profileId} cuid=${profile.customerUserId} access=${profile.accessLevels.keys}")
             _uiState.update { it.copy(isLoading = false, adaptyProfile = profile) }
         }
         Adapty.setOnInstallationDetailsListener(object : OnInstallationDetailsListener {
@@ -73,7 +80,11 @@ class AppViewModel : ViewModel() {
             }
 
         })
-        reloadProfile()
+        if (Constants.E2E_DEFER_ACTIVATION) {
+            _uiState.update { it.copy(isLoading = false) }
+        } else {
+            reloadProfile()
+        }
 //        loadExamplePaywallAndProducts()
 //        loadSavedPaywalls()
     }
@@ -95,6 +106,10 @@ class AppViewModel : ViewModel() {
 
             AppUiEvent.OnClickLoadCustomPaywall -> {
                 loadCustomPaywall()
+            }
+
+            AppUiEvent.OnClickLoadCustomPaywallForDefaultAudience -> {
+                loadCustomPaywallForDefaultAudience()
             }
 
             AppUiEvent.OnClickPreloadCustomPaywall -> {
@@ -131,8 +146,18 @@ class AppViewModel : ViewModel() {
             AppUiEvent.OnClickIdentifyCustomerUserId -> {
                 val customerUserId = uiState.value.userEnteredCustomerUserId
                 if (customerUserId.isNotBlank()) {
-                    Adapty.identify(customerUserId.trim())
+                    identify(customerUserId.trim())
                 }
+            }
+
+            AppUiEvent.OnClickIdentifyRandomCustomerUserId -> {
+                val customerUserId = "kmp.e2e.${Clock.System.now().toEpochMilliseconds()}"
+                _uiState.update { it.copy(lastRandomCustomerUserId = customerUserId) }
+                identify(customerUserId)
+            }
+
+            AppUiEvent.OnClickIdentifyLastCustomerUserId -> {
+                uiState.value.lastRandomCustomerUserId?.let { identify(it) }
             }
 
             AppUiEvent.OnClickReloadProfile -> {
@@ -143,12 +168,16 @@ class AppViewModel : ViewModel() {
                 updateProfile()
             }
 
+            is AppUiEvent.OnClickUpdateProfileWith -> {
+                updateProfile(event.params)
+            }
+
             AppUiEvent.OnClickSetIntegrationIdentifier -> {
                 _uiState.update { it.copy(isLoading = true) }
                 Adapty.setIntegrationIdentifier(
                     key = "test_integration_identifier",
                     value = "test_value"
-                )
+                ).logResult("setIntegrationIdentifier")
                 _uiState.update { it.copy(isLoading = false) }
             }
 
@@ -157,8 +186,37 @@ class AppViewModel : ViewModel() {
                 Adapty.updateExternalAttribution(
                     attribution = mapOf("test_key" to "test_value"),
                     provider = AdaptyExternalAttributionProvider.CUSTOM
-                )
+                ).logResult("updateExternalAttribution(${AdaptyExternalAttributionProvider.CUSTOM.value})")
                 _uiState.update { it.copy(isLoading = false) }
+            }
+
+            is AppUiEvent.OnClickUpdateAttributionWith -> {
+                event.providers.forEach { provider ->
+                    Adapty.updateExternalAttribution(
+                        attribution = event.attribution,
+                        provider = provider
+                    ).logResult("updateExternalAttribution(${provider.value})")
+                }
+            }
+
+            is AppUiEvent.OnClickSetLogLevel -> {
+                Adapty.setLogLevel(event.logLevel)
+                AppLogger.d("setLogLevel: ${event.logLevel}")
+            }
+
+            AppUiEvent.OnClickSetMissingFallback -> {
+                Adapty.setFallback(assetId = "no_such_fallback.json").logResult("setFallback(no_such_fallback.json)")
+            }
+
+            is AppUiEvent.OnE2EActivationOptionsChanged -> {
+                _uiState.update { it.copy(activationOptions = event.options) }
+            }
+
+            AppUiEvent.OnClickE2EActivate -> {
+                AppInitializer.activate(uiState.value.activationOptions)
+                    .onSuccess { reloadProfile() }
+                    .onError { error -> _uiState.update { it.copy(error = error) } }
+                checkIfAdaptyIsActivated()
             }
 
             is AppUiEvent.OnClickLogShowPaywall -> {
@@ -173,13 +231,39 @@ class AppViewModel : ViewModel() {
                 if (flowPaywall == null) {
                     AppLogger.e("Open Web Paywall: flow has no paywalls")
                 } else {
-                    Adapty.openWebPaywall(flowPaywall = flowPaywall).onError { error ->
-                        AppLogger.e("Open Web Paywall error: $error")
-                    }
+                    Adapty.openWebPaywall(flowPaywall = flowPaywall, openIn = event.openIn)
+                        .onSuccess { AppLogger.d("Open Web Paywall (${event.openIn}) success") }
+                        .onError { error ->
+                            AppLogger.e("Open Web Paywall (${event.openIn}) error: $error")
+                        }
                 }
             }
 
+            is AppUiEvent.OnClickOpenWebPaywallForProduct -> {
+                Adapty.openWebPaywall(product = event.product)
+                    .logResult("openWebPaywall(product=${event.product.vendorProductId})")
+            }
+
             is AppUiEvent.OnClickProduct -> purchaseProduct(event.product)
+            is AppUiEvent.OnClickBuyAsUpgrade -> {
+                val oldVendorProductId = event.oldVendorProductId
+                if (oldVendorProductId == null) {
+                    AppLogger.e("Buy as upgrade: no other product to replace")
+                } else {
+                    purchaseProduct(
+                        paywallProduct = event.product,
+                        parameters = AdaptyPurchaseParameters.Builder()
+                            .setSubscriptionUpdateParams(
+                                AdaptyAndroidSubscriptionUpdateParameters(
+                                    oldSubVendorProductId = oldVendorProductId,
+                                    replacementMode = AdaptyAndroidSubscriptionUpdateReplacementMode.CHARGE_PRORATED_PRICE
+                                )
+                            )
+                            .setIsOfferPersonalized(true)
+                            .build()
+                    )
+                }
+            }
             is AppUiEvent.OnClickReportTransaction -> reportTransaction(
                 variationId = event.variationId,
                 transactionId = event.transactionId
@@ -218,6 +302,69 @@ class AppViewModel : ViewModel() {
             is AppUiEvent.OnClickPresentKeepAliveFlowView -> presentKeepAliveFlowView(flow = event.flow)
             AppUiEvent.OnClickPresentKeptFlowView -> presentKeptFlowView()
             AppUiEvent.OnClickDestroyKeptFlowView -> destroyKeptFlowView()
+            AppUiEvent.OnClickPresentLastFlowView -> {
+                uiState.value.lastFlowView?.present()?.logResult("Present last view")
+            }
+
+            AppUiEvent.OnClickDestroyLastFlowView -> {
+                uiState.value.lastFlowView?.destroy()?.logResult("Destroy again")
+            }
+
+            AppUiEvent.OnClickCycleFlowActionMode -> {
+                _uiState.update {
+                    val modes = FlowActionMode.entries
+                    it.copy(flowActionMode = modes[(it.flowActionMode.ordinal + 1) % modes.size])
+                }
+                AppLogger.d("Flow action mode: ${uiState.value.flowActionMode.title}")
+            }
+
+            AppUiEvent.OnClickCycleFlowTags -> {
+                _uiState.update { it.copy(flowTagsPreset = FlowTagsPreset.entries.after(it.flowTagsPreset)) }
+                AppLogger.d("Custom tags: ${uiState.value.flowTagsPreset.tags}")
+            }
+
+            AppUiEvent.OnClickCycleFlowTimers -> {
+                _uiState.update { it.copy(flowTimersPreset = FlowTimersPreset.entries.after(it.flowTimersPreset)) }
+                AppLogger.d("Custom timers: ${uiState.value.flowTimersPreset.title}")
+            }
+
+            AppUiEvent.OnClickCycleFlowAssets -> {
+                _uiState.update { it.copy(flowAssetsPreset = FlowAssetsPreset.entries.after(it.flowAssetsPreset)) }
+                AppLogger.d("Custom assets: ${uiState.value.flowAssetsPreset.title}")
+            }
+
+            AppUiEvent.OnClickCycleFlowLocale -> {
+                _uiState.update {
+                    it.copy(customPaywallLocale = listOf("", "ar", "fr", "en").after(it.customPaywallLocale))
+                }
+                AppLogger.d("View locale: ${uiState.value.customPaywallLocale.ifBlank { "none" }}")
+            }
+
+            AppUiEvent.OnClickCycleOnboardingActionMode -> {
+                _uiState.update {
+                    it.copy(
+                        onboardingActionMode = listOf(FlowActionMode.App, FlowActionMode.SdkDefault)
+                            .after(it.onboardingActionMode)
+                    )
+                }
+                AppLogger.d("Onboarding action mode: ${uiState.value.onboardingActionMode.title}")
+            }
+
+            AppUiEvent.OnClickToggleOnboardingLinks -> {
+                _uiState.update {
+                    it.copy(onboardingLinksPresentation = AdaptyWebPresentation.entries.after(it.onboardingLinksPresentation))
+                }
+                AppLogger.d("Onboarding links: ${uiState.value.onboardingLinksPresentation}")
+            }
+
+            AppUiEvent.OnClickToggleOnboardingDefaultAudience -> {
+                _uiState.update { it.copy(onboardingDefaultAudience = !it.onboardingDefaultAudience) }
+                AppLogger.d("Onboarding default audience: ${uiState.value.onboardingDefaultAudience}")
+            }
+
+            AppUiEvent.OnClickPresentLastOnboarding -> {
+                uiState.value.lastOnboardingView?.present()?.logResult("Present last onboarding")
+            }
 
             is AppUiEvent.OnNewOnboardingIdAdded -> {
                 _uiState.update { currentState ->
@@ -261,6 +408,24 @@ class AppViewModel : ViewModel() {
         }
     }
 
+    private fun <T> AdaptyResult<T>.logResult(call: String): AdaptyResult<T> =
+        onSuccess { AppLogger.d("$call success${if (it == Unit) "" else ": $it"}") }
+            .onError { error ->
+                AppLogger.e("$call error: code=${error.code} msg=${error.message} detail=${error.detail}")
+                _uiState.update { it.copy(error = error) }
+            }
+
+    private suspend fun identify(customerUserId: String) {
+        AppLogger.d("Identifying customer user id: $customerUserId")
+        Adapty.identify(customerUserId).logResult("identify($customerUserId)")
+    }
+
+    fun flowActionMode(): FlowActionMode = _uiState.value.flowActionMode
+
+    fun onboardingActionMode(): FlowActionMode = _uiState.value.onboardingActionMode
+
+    private fun <T> List<T>.after(item: T): T = this[(indexOf(item) + 1) % size]
+
     private fun loadSavedPaywalls() = viewModelScope.launch {
         _uiState.value.savedPaywallIds.forEach { id ->
             loadPaywallData(id)
@@ -292,10 +457,14 @@ class AppViewModel : ViewModel() {
 
     @Suppress("DEPRECATION") // onboarding deprecated; no flow replacement yet
     private fun loadOnboardingData(id: String) = viewModelScope.launch {
-        Adapty.getOnboarding(
-            placementId = id,
-            locale = _uiState.value.onboardingLocale.takeIf { !it.isNullOrBlank() }
-        ).onSuccess {
+        val locale = _uiState.value.onboardingLocale.takeIf { !it.isNullOrBlank() }
+        val result = if (_uiState.value.onboardingDefaultAudience) {
+            AppLogger.d("Fetching onboarding $id for default audience...")
+            Adapty.getOnboardingForDefaultAudience(placementId = id, locale = locale)
+        } else {
+            Adapty.getOnboarding(placementId = id, locale = locale)
+        }
+        result.onSuccess {
             _uiState.update { currentUiState ->
                 val updatedOnboardings = currentUiState.savedOnboardings.toMutableMap()
                 updatedOnboardings[id] = it
@@ -315,7 +484,10 @@ class AppViewModel : ViewModel() {
                 flow = flow,
                 locale = _uiState.value.customPaywallLocale.takeIf { it.isNotBlank() }
             )
-                .onSuccess { view -> view.present() }
+                .onSuccess { view ->
+                    _uiState.update { it.copy(lastFlowView = view) }
+                    view.present()
+                }
                 .onError { error -> _uiState.update { it.copy(error = error) } }
             _uiState.update { it.copy(isLoading = false) }
         }
@@ -328,7 +500,7 @@ class AppViewModel : ViewModel() {
         _uiState.update { it.copy(keptAliveFlowView = null) }
         AdaptyUI.createFlowView(flow = flow)
             .onSuccess { view ->
-                _uiState.update { it.copy(keptAliveFlowView = view) }
+                _uiState.update { it.copy(keptAliveFlowView = view, lastFlowView = view) }
                 view.present()
             }
             .onError { error -> _uiState.update { it.copy(error = error) } }
@@ -342,7 +514,7 @@ class AppViewModel : ViewModel() {
     private fun destroyKeptFlowView() = viewModelScope.launch {
         val view = _uiState.value.keptAliveFlowView ?: return@launch
         view.destroy()
-            .onSuccess { _uiState.update { it.copy(keptAliveFlowView = null) } }
+            .onSuccess { _uiState.update { it.copy(keptAliveFlowView = null, lastFlowView = view) } }
             .onError { error -> _uiState.update { it.copy(error = error) } }
     }
 
@@ -350,6 +522,50 @@ class AppViewModel : ViewModel() {
 
 
     @OptIn(ExperimentalResourceApi::class)
+    private fun customAssets(preset: FlowAssetsPreset): Map<String, AdaptyCustomAsset> {
+        val demoVideo = AdaptyCustomAsset.localVideoFile(path = Res.getUri("files/videos/demo_video.mp4"))
+        val images = mapOf(
+            "hero_image" to AdaptyCustomAsset.localImageFile(path = Res.getUri("files/images/landscape.png")),
+            "hero_image@dark" to AdaptyCustomAsset.localImageFile(path = Res.getUri("files/images/hero_dark.png")),
+            "custom_image_bullet" to AdaptyCustomAsset.localImageFile(path = Res.getUri("files/images/Walter_White.png")),
+        )
+        return mapOf(
+            "custom_video_mp4" to demoVideo,
+            "hero_video" to demoVideo,
+        ) + when (preset) {
+            FlowAssetsPreset.Default -> emptyMap()
+            FlowAssetsPreset.Images -> images
+            FlowAssetsPreset.ImagesNoBullet -> images - "custom_image_bullet"
+            FlowAssetsPreset.ColorGradient -> mapOf(
+                "custom_color_orange" to AdaptyCustomAsset.color("#FF800080"),
+                "custom_bright_gradient" to AdaptyCustomAsset.linearGradient(
+                    colors = listOf("#FF512F", "#F09819", "#DD2476"),
+                    stops = listOf(0f, 0.5f, 1f)
+                ),
+            )
+        }
+    }
+
+    private fun customTimers(preset: FlowTimersPreset): Map<String, LocalDateTime>? {
+        val now = Clock.System.now()
+        val defaults = mapOf(
+            "CUSTOM_TIMER_24H" to 86400.seconds,
+            "CUSTOM_TIMER_10H" to 36000.seconds,
+            "CUSTOM_TIMER_1H" to 3600.seconds,
+            "CUSTOM_TIMER_10M" to 600.seconds,
+            "CUSTOM_TIMER_1M" to 60.seconds,
+            "CUSTOM_TIMER_10S" to 10.seconds,
+            "CUSTOM_TIMER_5S" to 5.seconds,
+        )
+        val durations = when (preset) {
+            FlowTimersPreset.Default -> defaults
+            FlowTimersPreset.Plus5Min -> defaults.mapValues { 5.minutes }
+            FlowTimersPreset.Plus10Sec -> defaults.mapValues { 10.seconds }
+            FlowTimersPreset.None -> return null
+        }
+        return durations.mapValues { (_, duration) -> now.plus(duration).toLocalDateTime(TimeZone.UTC) }
+    }
+
     private fun createAndPresentPaywallView(
         flow: AdaptyFlow,
         loadProducts: Boolean,
@@ -358,39 +574,27 @@ class AppViewModel : ViewModel() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
-            val demoVideoPath = Res.getUri("files/videos/demo_video.mp4")
-            val customAssets: Map<String, AdaptyCustomAsset> = mapOf(
-                "custom_video_mp4" to AdaptyCustomAsset.localVideoFile(path = demoVideoPath),
-                "hero_video" to AdaptyCustomAsset.localVideoFile(path = demoVideoPath),
-            )
+            val state = _uiState.value
+            val customTags = mapOf(
+                "CUSTOM_TAG_NAME" to "Walter White",
+                "CUSTOM_TAG_PHONE" to "+1 234 567890",
+                "CUSTOM_TAG_CITY" to "Albuquerque",
+                "CUSTOM_TAG_EMAIL" to "walter@white.com",
+            ) + state.flowTagsPreset.tags
+            val customTimers = customTimers(state.flowTimersPreset)
+            val customAssets = customAssets(state.flowAssetsPreset)
+            val locale = state.customPaywallLocale.takeIf { it.isNotBlank() }
+            AppLogger.d("createFlowView locale=$locale customTags=$customTags customTimers(UTC)=$customTimers customAssets=${customAssets.keys}")
 
             AdaptyUI.createFlowView(
                 flow = flow,
+                locale = locale,
                 preloadProducts = loadProducts,
-                customTags = mapOf(
-                    "CUSTOM_TAG_NAME" to "Walter White",
-                    "CUSTOM_TAG_PHONE" to "+1 234 567890",
-                    "CUSTOM_TAG_CITY" to "Albuquerque",
-                    "CUSTOM_TAG_EMAIL" to "walter@white.com",
-                ),
-                customTimers = mapOf(
-                    "CUSTOM_TIMER_24H" to Clock.System.now().plus(86400.seconds)
-                        .toLocalDateTime(TimeZone.UTC),
-                    "CUSTOM_TIMER_10H" to Clock.System.now().plus(36000.seconds)
-                        .toLocalDateTime(TimeZone.UTC),
-                    "CUSTOM_TIMER_1H" to Clock.System.now().plus(3600.seconds)
-                        .toLocalDateTime(TimeZone.UTC),
-                    "CUSTOM_TIMER_10M" to Clock.System.now().plus(600.seconds)
-                        .toLocalDateTime(TimeZone.UTC),
-                    "CUSTOM_TIMER_1M" to Clock.System.now().plus(60.seconds)
-                        .toLocalDateTime(TimeZone.UTC),
-                    "CUSTOM_TIMER_10S" to Clock.System.now().plus(10.seconds)
-                        .toLocalDateTime(TimeZone.UTC),
-                    "CUSTOM_TIMER_5S" to Clock.System.now().plus(5.seconds)
-                        .toLocalDateTime(TimeZone.UTC)
-                ),
+                customTags = customTags,
+                customTimers = customTimers,
                 customAssets = customAssets
             ).onSuccess { view ->
+                _uiState.update { it.copy(lastFlowView = view) }
                 view.present(iosPresentationStyle = iosPresentationStyle)
             }.onError { error ->
                 _uiState.update { it.copy(error = error) }
@@ -433,10 +637,13 @@ class AppViewModel : ViewModel() {
                 }
         }
 
-    private fun purchaseProduct(paywallProduct: AdaptyPaywallProduct) = viewModelScope.launch {
+    private fun purchaseProduct(
+        paywallProduct: AdaptyPaywallProduct,
+        parameters: AdaptyPurchaseParameters? = null
+    ) = viewModelScope.launch {
         _uiState.update { it.copy(isLoading = true) }
         AppLogger.d("Purchasing product: $paywallProduct")
-        Adapty.makePurchase(paywallProduct).onSuccess { purchaseResult ->
+        Adapty.makePurchase(paywallProduct, parameters).onSuccess { purchaseResult ->
             AppLogger.d("Purchase result: $purchaseResult")
             when (purchaseResult) {
                 is AdaptyPurchaseResult.Success -> _uiState.update {
@@ -457,7 +664,7 @@ class AppViewModel : ViewModel() {
 
     private fun onClickLogout() = viewModelScope.launch(exceptionHandler) {
         _uiState.update { it.copy(isLoading = true) }
-        Adapty.logout()
+        Adapty.logout().logResult("logout")
 
         _uiState.update {
             it.copy(
@@ -471,12 +678,8 @@ class AppViewModel : ViewModel() {
         loadExamplePaywallAndProducts()
     }
 
-    private fun updateProfile() = viewModelScope.launch(exceptionHandler) {
-        AppLogger.d("Updating profile...")
-        _uiState.update { it.copy(isLoading = true) }
-
-
-        val profileParameters = AdaptyProfileParameters.Builder()
+    private fun updateProfile(
+        profileParameters: AdaptyProfileParameters = AdaptyProfileParameters.Builder()
             .withFirstName("John")
             .withLastName("Doe")
             .withBirthday(AdaptyProfile.Date(1990, 1, 1))
@@ -485,9 +688,13 @@ class AppViewModel : ViewModel() {
             .withCustomAttribute("custom_attribute_key_string", "custom_attribute_value")
             .withCustomAttribute("test_double_key", 12.0)
             .build()
+    ) = viewModelScope.launch(exceptionHandler) {
+        AppLogger.d("Updating profile...")
+        _uiState.update { it.copy(isLoading = true) }
 
         Adapty.updateProfile(params = profileParameters)
             .onSuccess {
+                AppLogger.d("Profile update success")
                 _uiState.update { it.copy(isLoading = false) }
             }
             .onError { error ->
@@ -571,6 +778,17 @@ class AppViewModel : ViewModel() {
             }
     }
 
+    private fun loadCustomPaywallForDefaultAudience() = viewModelScope.launch(exceptionHandler) {
+        val customPaywallId = _uiState.value.customPaywallId
+        if (customPaywallId.isEmpty()) return@launch
+
+        AppLogger.d("Fetching custom flow for default audience...")
+        Adapty.getFlowForDefaultAudience(
+            placementId = customPaywallId,
+            fetchPolicy = _uiState.value.selectedPolicy.toAdaptyPaywallFetchPolicy()
+        ).logResult("getFlowForDefaultAudience($customPaywallId)")
+    }
+
     private fun loadCustomPaywall() = viewModelScope.launch(exceptionHandler) {
         val customPaywallId = _uiState.value.customPaywallId
         if (customPaywallId.isEmpty()) return@launch
@@ -622,7 +840,10 @@ class AppViewModel : ViewModel() {
         _uiState.update { it.copy(isLoadingOnboard = true) }
         AdaptyUI
             .createOnboardingView(onboarding = onboarding, externalUrlsPresentation = externalUrlsPresentation)
-            .onSuccess { view -> view.present(iosPresentationStyle = presentationStyle) }
+            .onSuccess { view ->
+                _uiState.update { it.copy(lastOnboardingView = view) }
+                view.present(iosPresentationStyle = presentationStyle)
+            }
             .onError { adaptyError ->
                 _uiState.update { currentState -> currentState.copy(error = adaptyError) }
             }
