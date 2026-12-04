@@ -305,9 +305,9 @@ class AdaptyUIImplTest {
     @Test
     fun `createFlowView method - sends layout, timeout and the native ui schema back`() = runTest {
         val flow = jsonInstance.decodeFromString<AdaptyPluginResultJsonResponse.Success<AdaptyFlowRequestResponse>>(
-            AdaptyBridgeSamples.GET_FLOW_RESPONSE
+            AdaptyFakeTestData.GET_FLOW_RESPONSE
         ).data.asAdaptyFlow()
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyBridgeSamples.ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE)
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE)
 
         val result = adaptyUIImpl.createFlowView(
             flow = flow,
@@ -355,7 +355,7 @@ class AdaptyUIImplTest {
 
     @Test
     fun `showDialog method - omits secondary action and decodes the secondary answer`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyBridgeSamples.ADAPTY_UI_SHOW_DIALOG_RESPONSE_SECONDARY)
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.ADAPTY_UI_SHOW_DIALOG_RESPONSE_SECONDARY)
 
         val result = adaptyUIImpl.showDialog(
             viewId = AdaptyFakeTestData.VIEW_ID,

@@ -1042,7 +1042,7 @@ class AdaptyImplTest {
 
     @Test
     fun `getCurrentInstallationStatus method - decodes native samples`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyBridgeSamples.GET_CURRENT_INSTALLATION_STATUS_RESPONSE_DETERMINED)
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_CURRENT_INSTALLATION_STATUS_RESPONSE_DETERMINED)
         val determined = adaptyImpl.getCurrentInstallationStatus()
         assertIs<AdaptyResult.Success<AdaptyInstallationStatus>>(determined)
         val status = determined.value
@@ -1052,16 +1052,16 @@ class AdaptyImplTest {
         assertEquals(42, status.details.appLaunchCount)
         assertEquals("test_payload_data", status.details.payload?.jsonString)
 
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyBridgeSamples.GET_CURRENT_INSTALLATION_STATUS_RESPONSE_NOT_DETERMINED)
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_CURRENT_INSTALLATION_STATUS_RESPONSE_NOT_DETERMINED)
         assertEquals(AdaptyResult.Success(AdaptyInstallationStatusNotDetermined), adaptyImpl.getCurrentInstallationStatus())
 
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyBridgeSamples.GET_CURRENT_INSTALLATION_STATUS_RESPONSE_NOT_AVAILABLE)
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_CURRENT_INSTALLATION_STATUS_RESPONSE_NOT_AVAILABLE)
         assertEquals(AdaptyResult.Success(AdaptyInstallationStatusNotAvailable), adaptyImpl.getCurrentInstallationStatus())
     }
 
     @Test
     fun `getFlow method - sends defaults and decodes native flow sample`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyBridgeSamples.GET_FLOW_RESPONSE)
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_FLOW_RESPONSE)
 
         val result = adaptyImpl.getFlow(placementId = "test_placement")
 
@@ -1092,7 +1092,7 @@ class AdaptyImplTest {
 
     @Test
     fun `getPaywallProducts method - decodes native product samples`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyBridgeSamples.GET_PAYWALL_PRODUCTS_RESPONSE)
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_PAYWALL_PRODUCTS_RESPONSE)
         val result = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
         assertIs<AdaptyResult.Success<List<AdaptyPaywallProduct>>>(result)
         val product = result.value.single()
@@ -1108,7 +1108,7 @@ class AdaptyImplTest {
         assertEquals(AdaptyPrice(amount = 9.99, currencyCode = "USD", currencySymbol = "$", localizedString = "$9.99"), product.price)
         assertNull(product.subscription)
 
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyBridgeSamples.GET_PAYWALL_PRODUCTS_RESPONSE_ANDROID)
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_PAYWALL_PRODUCTS_RESPONSE_ANDROID)
         val androidResult = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
         assertIs<AdaptyResult.Success<List<AdaptyPaywallProduct>>>(androidResult)
         val androidProduct = androidResult.value.single()
@@ -1120,7 +1120,7 @@ class AdaptyImplTest {
 
     @Test
     fun `getProfile method - decodes native profile samples`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyBridgeSamples.GET_PROFILE_RESPONSE_WITH_CUSTOM_ATTRS)
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_PROFILE_RESPONSE_WITH_CUSTOM_ATTRS)
         val withAttributes = adaptyImpl.getProfile()
         assertIs<AdaptyResult.Success<AdaptyProfile>>(withAttributes)
         assertEquals("profile_123", withAttributes.value.profileId)
@@ -1171,7 +1171,7 @@ class AdaptyImplTest {
 
     @Test
     fun `restorePurchases method - decodes native sample`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyBridgeSamples.RESTORE_PURCHASES_RESPONSE_WITH_PREMIUM)
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.RESTORE_PURCHASES_RESPONSE_WITH_PREMIUM)
 
         val result = adaptyImpl.restorePurchases()
 
