@@ -467,11 +467,11 @@ internal object AdaptyFakeTestData {
     }
 
     /**
-     * A yearly subscription as a newer native SDK could send it: by default every store value
-     * (offer type, payment mode, period unit, renewal type) is one this SDK version doesn't know.
+     * A yearly subscription as a newer native SDK could send it: by default every fallback store value
+     * (payment mode, period unit, renewal type) is one this SDK version doesn't know.
      */
     fun getFutureStoreValuesProductJson(
-        offerType: String = "future_offer",
+        offerType: String = "introductory",
         paymentMode: String = "future_mode",
         periodUnit: String = "decade",
         renewalType: String = "future_renewal",

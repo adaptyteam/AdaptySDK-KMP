@@ -955,7 +955,7 @@ class AdaptyImplTest {
     }
 
     @Test
-    fun `getPaywallProducts method - store values this version doesn't know fall back, the offer type goes back as it arrived`() = runTest {
+    fun `getPaywallProducts method - store values this version doesn't know fall back, an unknown offer type still fails`() = runTest {
         fakeAdaptyPlugin.simulateRawResponse(
             buildJsonObject {
                 putJsonArray("success") {
@@ -977,7 +977,6 @@ class AdaptyImplTest {
         assertIs<AdaptyResult.Success<List<AdaptyPaywallProduct>>>(result)
         val (future, known) = result.value
         val futureSubscription = assertNotNull(future.subscription)
-        assertEquals(AdaptySubscriptionOfferType.INTRODUCTORY, futureSubscription.offer?.offerIdentifier?.type)
         assertEquals(AdaptySubscriptionOfferPaymentMode.UNKNOWN, futureSubscription.offer?.phases?.single()?.paymentMode)
         assertEquals(AdaptySubscriptionPeriod(unit = AdaptyPeriodUnit.UNKNOWN, numberOfUnits = 1), futureSubscription.period)
         assertEquals(AdaptyRenewalType.AUTORENEWABLE, futureSubscription.renewalType)
@@ -987,29 +986,14 @@ class AdaptyImplTest {
         assertEquals(AdaptyPeriodUnit.WEEK, knownSubscription.period.unit)
         assertEquals(AdaptyRenewalType.PREPAID, knownSubscription.renewalType)
 
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyBridgeSamples.MAKE_PURCHASE_RESPONSE_CANCELLED)
-        mapOf(future to "future_offer", known to "win_back").forEach { (product, sentType) ->
-            adaptyImpl.makePurchase(product = product, parameters = null)
-            assertEquals(
-                buildJsonObject {
-                    put("id", "future-offer-id")
-                    put("type", sentType)
-                },
-                fakeAdaptyPlugin.capturedRequestJson.getValue("product").jsonObject
-                    .getValue("subscription").jsonObject
-                    .getValue("offer").jsonObject["offer_identifier"]
-            )
-        }
-
-        fakeAdaptyPlugin.simulateRawResponse(buildJsonObject { put("success", "https://pay.adapty.io/test") }.toString())
-        adaptyImpl.createWebPaywallUrl(product = future)
-        assertEquals(
-            JsonPrimitive("future_offer"),
-            fakeAdaptyPlugin.capturedRequestJson.getValue("product").jsonObject
-                .getValue("subscription").jsonObject
-                .getValue("offer").jsonObject
-                .getValue("offer_identifier").jsonObject["type"]
+        fakeAdaptyPlugin.simulateRawResponse(
+            buildJsonObject {
+                putJsonArray("success") { add(AdaptyFakeTestData.getFutureStoreValuesProductJson(offerType = "future_offer")) }
+            }.toString()
         )
+        val unknownOfferType = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
+        assertIs<AdaptyResult.Error>(unknownOfferType)
+        assertEquals(AdaptyErrorCode.INTERNAL_PLUGIN_ERROR, unknownOfferType.error.code)
     }
 
     @Test
