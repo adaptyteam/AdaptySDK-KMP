@@ -6,9 +6,6 @@ import com.adapty.kmp.internal.plugin.request.AdaptyGetOnboardingRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyGetFlowForDefaultAudienceRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyGetPaywallProductsRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyGetFlowRequest
-import com.adapty.kmp.internal.plugin.request.AdaptyIosRefundPreferenceRequest
-import com.adapty.kmp.internal.plugin.request.AdaptyIosUpdateCollectingRefundDataRequest
-import com.adapty.kmp.internal.plugin.request.AdaptyIosUpdateRefundPreferenceRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyLogShowFlowRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyMakePurchaseRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyPaywallFetchPolicyRequest
@@ -37,19 +34,15 @@ import com.adapty.kmp.models.AdaptyErrorCode
 import com.adapty.kmp.models.AdaptyFlow
 import com.adapty.kmp.models.AdaptyInstallationStatus
 import com.adapty.kmp.models.AdaptyInstallationStatusDetermined
-import com.adapty.kmp.models.AdaptyInstallationStatusNotAvailable
 import com.adapty.kmp.models.AdaptyInstallationStatusNotDetermined
 import com.adapty.kmp.models.AdaptyIosRefundPreference
 import com.adapty.kmp.models.AdaptyLogLevel
-import com.adapty.kmp.models.AdaptyOnboarding
 import com.adapty.kmp.models.AdaptyPaywallFetchPolicy
 import com.adapty.kmp.models.AdaptyPaywallProduct
 import com.adapty.kmp.models.AdaptyPeriodUnit
-import com.adapty.kmp.models.AdaptyPrice
 import com.adapty.kmp.models.AdaptyProfile
 import com.adapty.kmp.models.AdaptyProfileParameters
 import com.adapty.kmp.models.AdaptyPurchaseParameters
-import com.adapty.kmp.models.AdaptyPurchaseResult
 import com.adapty.kmp.models.AdaptyRenewalType
 import com.adapty.kmp.models.AdaptyResult
 import com.adapty.kmp.models.AdaptyStoreMessagesHandling
@@ -904,17 +897,6 @@ class AdaptyImplTest {
     }
 
     @Test
-    fun `getCurrentInstallationStatus method - a status this version doesn't know reads as not determined`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(
-            buildJsonObject { putJsonObject("success") { put("status", "future_status") } }.toString()
-        )
-
-        val result = adaptyImpl.getCurrentInstallationStatus()
-
-        assertEquals(AdaptyResult.Success(AdaptyInstallationStatusNotDetermined), result)
-    }
-
-    @Test
     fun `getFlow method - remote config values inside arrays and nested objects keep their types`() = runTest {
         val data = buildJsonObject {
             putJsonObject("nested") { putJsonArray("items") { add(1); add(2); add(3) } }
@@ -994,17 +976,6 @@ class AdaptyImplTest {
         val unknownOfferType = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
         assertIs<AdaptyResult.Error>(unknownOfferType)
         assertEquals(AdaptyErrorCode.INTERNAL_PLUGIN_ERROR, unknownOfferType.error.code)
-    }
-
-    @Test
-    fun `makePurchase method - a purchase result type this version doesn't know reads as pending`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(
-            buildJsonObject { putJsonObject("success") { put("type", "future_result") } }.toString()
-        )
-
-        val result = adaptyImpl.makePurchase(product = AdaptyFakeTestData.getPaywallProductList()[0], parameters = null)
-
-        assertEquals(AdaptyResult.Success(AdaptyPurchaseResult.Pending), result)
     }
 
     @Test

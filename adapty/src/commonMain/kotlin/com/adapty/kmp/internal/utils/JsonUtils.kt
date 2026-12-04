@@ -97,10 +97,6 @@ private fun JsonPrimitive.toTypedValue(): Any? = when {
     else -> content
 }
 
-/** The string under [key] when this is an object holding one, e.g. a type discriminator. */
-internal fun JsonElement.stringOrNull(key: String): String? =
-    ((this as? JsonObject)?.get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content
-
 /** Encodes a JSON-like value; throws [IllegalArgumentException] for a value JSON can't hold. */
 internal fun Any?.toJsonElementOrThrow(): JsonElement = when (this) {
     null -> JsonNull

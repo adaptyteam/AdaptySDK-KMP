@@ -41,8 +41,6 @@ internal object AdaptyBridgeSamples {
         "response_created_at": 1704067200000
     }}"""
 
-    const val MAKE_PURCHASE_RESPONSE_CANCELLED = """{"success": {"type": "user_cancelled"}}"""
-
     const val FLOW_VIEW_ID = "9EC086AC-BE4F-4FB2-AABE-8AD31AF03BDF"
 
     const val FLOW_VIEW_APPEARED = """{

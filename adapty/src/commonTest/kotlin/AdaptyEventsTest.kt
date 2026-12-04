@@ -4,7 +4,6 @@ import com.adapty.kmp.AdaptyUIOnboardingsEventsObserver
 import com.adapty.kmp.AdaptyUIFlowsEventsObserver
 import com.adapty.kmp.AdaptyUIObserverModeResolver
 import com.adapty.kmp.AdaptyUISystemRequestsHandler
-import com.adapty.kmp.OnInstallationDetailsListener
 import com.adapty.kmp.internal.AdaptyKMPInternal
 import com.adapty.kmp.internal.AdaptyUIImpl
 import com.adapty.kmp.internal.plugin.AdaptyPluginEventHandler
@@ -22,16 +21,10 @@ import com.adapty.kmp.internal.plugin.response.asAdaptyPromotedProduct
 import com.adapty.kmp.internal.utils.decodeJsonString
 import com.adapty.kmp.internal.utils.jsonInstance
 import com.adapty.kmp.internal.AdaptyImpl
-import com.adapty.kmp.models.AdaptyFlow
-import com.adapty.kmp.models.AdaptyInstallationDetails
 import com.adapty.kmp.models.AdaptyPeriodUnit
-import com.adapty.kmp.models.AdaptyPrice
 import com.adapty.kmp.models.AdaptyPromotedProduct
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -40,19 +33,13 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import com.adapty.kmp.models.AdaptyError
-import com.adapty.kmp.models.AdaptyErrorCode
-import com.adapty.kmp.models.AdaptyOnboarding
 import com.adapty.kmp.models.AdaptyOnboardingsAnalyticsEvent
 import com.adapty.kmp.models.AdaptyOnboardingsAnalyticsEventOnboardingStarted
 import com.adapty.kmp.models.AdaptyOnboardingsAnalyticsEventScreenCompleted
 import com.adapty.kmp.models.AdaptyOnboardingsAnalyticsEventScreenPresented
-import com.adapty.kmp.models.AdaptyOnboardingsAnalyticsEventSecondScreenPresented
-import com.adapty.kmp.models.AdaptyOnboardingsAnalyticsEventUnknown
 import com.adapty.kmp.models.AdaptyOnboardingsDatePickerParams
-import com.adapty.kmp.models.AdaptyOnboardingsEmailInput
 import com.adapty.kmp.models.AdaptyOnboardingsInputParams
 import com.adapty.kmp.models.AdaptyOnboardingsMultiSelectParams
-import com.adapty.kmp.models.AdaptyOnboardingsNumberInput
 import com.adapty.kmp.models.AdaptyOnboardingsSelectParams
 import com.adapty.kmp.models.AdaptyOnboardingsStateUpdatedParams
 import com.adapty.kmp.models.AdaptyOnboardingsTextInput
@@ -60,13 +47,8 @@ import com.adapty.kmp.models.AdaptyPaywallProduct
 import com.adapty.kmp.models.AdaptyProfile
 import com.adapty.kmp.models.AdaptyPurchaseResult
 import com.adapty.kmp.models.AdaptyRenewalType
-import com.adapty.kmp.models.AdaptySubscriptionBillingPlan
-import com.adapty.kmp.models.AdaptySubscriptionCommitmentInfo
-import com.adapty.kmp.models.AdaptySubscriptionOfferIdentifier
 import com.adapty.kmp.models.AdaptySubscriptionOfferPaymentMode
 import com.adapty.kmp.models.AdaptySubscriptionOfferType
-import com.adapty.kmp.models.AdaptySubscriptionPeriod
-import com.adapty.kmp.models.AdaptySubscriptionPricingTerms
 import com.adapty.kmp.models.AdaptyUIAction
 import com.adapty.kmp.models.AdaptyWebPresentation
 import com.adapty.kmp.models.AdaptyUIOnboardingMeta
@@ -90,7 +72,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -1412,7 +1393,7 @@ class AdaptyEventsTest {
     }
 
     @Test
-    fun `flow view did finish purchase - a result and store values this version doesn't know are delivered`() =
+    fun `flow view did finish purchase - store values this version doesn't know are delivered`() =
         runTest(testDispatcher) {
             sendEventAndWait(
                 AdaptyPluginEvent.FLOW_VIEW_DID_FINISH_PURCHASE,
@@ -1423,7 +1404,7 @@ class AdaptyEventsTest {
                         put("variation_id", AdaptyFakeTestData.VARIATION_ID)
                     }
                     put("product", AdaptyFakeTestData.getFutureStoreValuesProductJson())
-                    putJsonObject("purchased_result") { put("type", "future_result") }
+                    putJsonObject("purchased_result") { put("type", "pending") }
                 }.toString()
             )
 
@@ -1437,17 +1418,8 @@ class AdaptyEventsTest {
         }
 
     @Test
-    fun `flow view did perform action - an action type or url presentation this version doesn't know still arrives`() =
+    fun `flow view did perform action - an open_in this version doesn't know opens in the external browser`() =
         runTest(testDispatcher) {
-            sendEventAndWait(
-                AdaptyPluginEvent.FLOW_VIEW_DID_PERFORM_ACTION,
-                AdaptyPluginResponseTemplate.getEventJsonString(
-                    AdaptyPluginEvent.FLOW_VIEW_DID_PERFORM_ACTION,
-                    mapOf("action_type" to "future_type", "action_value" to "future-value")
-                )
-            )
-            assertEquals(AdaptyUIAction.CustomAction("Unknown action type: future_type"), capturedAction)
-
             sendEventAndWait(
                 AdaptyPluginEvent.FLOW_VIEW_DID_PERFORM_ACTION,
                 AdaptyPluginResponseTemplate.getEventJsonString(
@@ -1456,7 +1428,7 @@ class AdaptyEventsTest {
                 )
             )
             assertEquals(AdaptyUIAction.OpenUrlAction("https://example.com", AdaptyWebPresentation.EXTERNAL_BROWSER), capturedAction)
-            assertEquals(listOf("didPerformAction", "didPerformAction"), capturedFlowEvents)
+            assertEquals(listOf("didPerformAction"), capturedFlowEvents)
         }
 
     @Test

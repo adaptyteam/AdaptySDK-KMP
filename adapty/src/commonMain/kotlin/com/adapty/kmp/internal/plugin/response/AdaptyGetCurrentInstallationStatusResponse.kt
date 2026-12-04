@@ -1,47 +1,34 @@
 package com.adapty.kmp.internal.plugin.response
 
-import com.adapty.kmp.internal.logger
 import com.adapty.kmp.internal.utils.convertJsonToMapOfAny
 import com.adapty.kmp.internal.utils.parseAdaptyDateTimeToLocalDateTime
-import com.adapty.kmp.internal.utils.stringOrNull
 import com.adapty.kmp.models.AdaptyInstallationDetails
 import com.adapty.kmp.models.AdaptyInstallationStatus
 import com.adapty.kmp.models.AdaptyInstallationStatusDetermined
 import com.adapty.kmp.models.AdaptyInstallationStatusNotAvailable
 import com.adapty.kmp.models.AdaptyInstallationStatusNotDetermined
-import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonContentPolymorphicSerializer
-import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonClassDiscriminator
 
-@Serializable(with = AdaptyGetCurrentInstallationStatusResponseSerializer::class)
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+@JsonClassDiscriminator("status")
 internal sealed interface AdaptyGetCurrentInstallationStatusResponse {
 
     @Serializable
+    @SerialName("not_available")
     data object NotAvailable : AdaptyGetCurrentInstallationStatusResponse
 
     @Serializable
+    @SerialName("not_determined")
     data object NotDetermined : AdaptyGetCurrentInstallationStatusResponse
 
     @Serializable
+    @SerialName("determined")
     data class Determined(@SerialName("details") val details: AdaptyInstallationDetailsResponse) :
         AdaptyGetCurrentInstallationStatusResponse
-}
-
-/** An installation status this SDK version doesn't know reads as not determined. */
-internal object AdaptyGetCurrentInstallationStatusResponseSerializer :
-    JsonContentPolymorphicSerializer<AdaptyGetCurrentInstallationStatusResponse>(AdaptyGetCurrentInstallationStatusResponse::class) {
-    override fun selectDeserializer(element: JsonElement): DeserializationStrategy<AdaptyGetCurrentInstallationStatusResponse> =
-        when (val status = element.stringOrNull("status")) {
-            "not_available" -> AdaptyGetCurrentInstallationStatusResponse.NotAvailable.serializer()
-            "not_determined" -> AdaptyGetCurrentInstallationStatusResponse.NotDetermined.serializer()
-            "determined" -> AdaptyGetCurrentInstallationStatusResponse.Determined.serializer()
-            else -> {
-                logger.log("Adapty received an installation status this SDK version doesn't know, \"$status\", and reads it as not determined.")
-                AdaptyGetCurrentInstallationStatusResponse.NotDetermined.serializer()
-            }
-        }
 }
 
 @Serializable
