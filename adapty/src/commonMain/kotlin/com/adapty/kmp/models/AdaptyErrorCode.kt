@@ -65,6 +65,7 @@ public enum class AdaptyErrorCode(internal val value: Int) {
     BILLING_ERROR(106),
     ITEM_ALREADY_OWNED(107),
     ITEM_NOT_OWNED(108),
+    BILLING_NETWORK_ERROR(112),
 
     //////////////////////////////
     /// Custom StoreKit codes. ///
@@ -77,6 +78,11 @@ public enum class AdaptyErrorCode(internal val value: Int) {
     PRODUCT_PURCHASE_FAILED(1006),
     REFRESH_RECEIPT_FAILED(1010),
     RECEIVE_RESTORED_TRANSACTIONS_FAILED(1011),
+    FETCH_SUBSCRIPTION_STATUS_FAILED(1020),
+    UNKNOWN_TRANSACTION_ID(1030),
+
+    /** The payment is deferred, e.g. awaiting Ask to Buy approval. */
+    PAYMENT_PENDING_ERROR(1050),
 
     /**
      * The billing plan selected for the purchase (the product's
@@ -101,6 +107,9 @@ public enum class AdaptyErrorCode(internal val value: Int) {
     ACTIVATE_ONCE_ERROR(3005),
     PROFILE_WAS_CHANGED(3006),
     UNSUPPORTED_DATA(3007),
+
+    /** `logout` was called for a user that was never identified. */
+    UNIDENTIFIED_USER_LOGOUT(3020),
     FETCH_TIMEOUT_ERROR(3101),
 
     /** iOS: another operation of the same kind is running, e.g. a store message show. */

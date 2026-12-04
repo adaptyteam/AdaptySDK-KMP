@@ -58,6 +58,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
@@ -862,5 +863,20 @@ class AdaptyImplTest {
             AdaptyPluginMethod.SET_LOG_LEVEL.methodName,
             fakeAdaptyPlugin.capturedRequestMethodName
         )
+    }
+
+    @Test
+    fun `native error codes decode, an unknown code becomes UNKNOWN with message and detail`() = runTest {
+        fakeAdaptyPlugin.simulateRawResponse("""{"error":{"adapty_code":3020,"message":"Logout cannot be called for an unidentified user"}}""")
+        val known = adaptyImpl.logout()
+        assertIs<AdaptyResult.Error>(known)
+        assertEquals(AdaptyErrorCode.UNIDENTIFIED_USER_LOGOUT, known.error.code)
+
+        fakeAdaptyPlugin.simulateRawResponse("""{"error":{"adapty_code":9999,"message":"Future error","detail":"d"}}""")
+        val unknown = adaptyImpl.logout()
+        assertIs<AdaptyResult.Error>(unknown)
+        assertEquals(AdaptyErrorCode.UNKNOWN, unknown.error.code)
+        assertEquals("Future error", unknown.error.message)
+        assertEquals("d", unknown.error.detail)
     }
 }
