@@ -38,17 +38,11 @@ import com.adapty.kmp.models.AdaptyInstallationStatusNotDetermined
 import com.adapty.kmp.models.AdaptyIosRefundPreference
 import com.adapty.kmp.models.AdaptyLogLevel
 import com.adapty.kmp.models.AdaptyPaywallFetchPolicy
-import com.adapty.kmp.models.AdaptyPaywallProduct
-import com.adapty.kmp.models.AdaptyPeriodUnit
 import com.adapty.kmp.models.AdaptyProfile
 import com.adapty.kmp.models.AdaptyProfileParameters
 import com.adapty.kmp.models.AdaptyPurchaseParameters
-import com.adapty.kmp.models.AdaptyRenewalType
 import com.adapty.kmp.models.AdaptyResult
 import com.adapty.kmp.models.AdaptyStoreMessagesHandling
-import com.adapty.kmp.models.AdaptySubscriptionOfferPaymentMode
-import com.adapty.kmp.models.AdaptySubscriptionOfferType
-import com.adapty.kmp.models.AdaptySubscriptionPeriod
 import com.adapty.kmp.models.AdaptyWebPresentation
 import com.adapty.kmp.models.fold
 import kotlinx.coroutines.test.TestScope
@@ -57,13 +51,13 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonArray
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -75,7 +69,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
@@ -924,7 +917,7 @@ class AdaptyImplTest {
             }.toString()
         )
 
-        val result = adaptyImpl.getFlow(placementId = "test_placement")
+        val result = adaptyImpl.getFlow(placementId = AdaptyFakeTestData.PLACEMENT_ID)
 
         assertIs<AdaptyResult.Success<AdaptyFlow>>(result)
         assertEquals(
@@ -941,9 +934,9 @@ class AdaptyImplTest {
     fun `malformed native responses return an internal plugin error instead of throwing`() = runTest {
         listOf(
             "not json",
-            "[]",
-            "{}",
-            """{"success":{"profile_id":42}}""",
+            buildJsonArray {}.toString(),
+            buildJsonObject {}.toString(),
+            buildJsonObject { putJsonObject("success") { put("profile_id", 42) } }.toString(),
         ).forEach { response ->
             fakeAdaptyPlugin.simulateRawResponse(response)
             val result = adaptyImpl.getProfile()
@@ -951,9 +944,7 @@ class AdaptyImplTest {
             assertEquals(AdaptyErrorCode.INTERNAL_PLUGIN_ERROR, result.error.code, response)
         }
 
-        fakeAdaptyPlugin.simulateRawResponse(
-            """{"success":{"status":"determined","details":{"install_id":"id","install_time":"yesterday","app_launch_count":1}}}"""
-        )
+        fakeAdaptyPlugin.simulateRawResponse(installationStatusResponse(installTime = "yesterday"))
         val installation = adaptyImpl.getCurrentInstallationStatus()
         assertIs<AdaptyResult.Error>(installation)
         assertEquals(AdaptyErrorCode.INTERNAL_PLUGIN_ERROR, installation.error.code)
@@ -1006,9 +997,7 @@ class AdaptyImplTest {
             "2024-01-15T10:30:00.000000+0000",
             "2024-01-15T10:30:00.000+00:00",
         ).forEach { installTime ->
-            fakeAdaptyPlugin.simulateRawResponse(
-                """{"success":{"status":"determined","details":{"install_id":"install_abc123","install_time":"$installTime","app_launch_count":1}}}"""
-            )
+            fakeAdaptyPlugin.simulateRawResponse(installationStatusResponse(installTime))
             val result = adaptyImpl.getCurrentInstallationStatus()
             assertIs<AdaptyResult.Success<AdaptyInstallationStatus>>(result, installTime)
             assertEquals(
@@ -1018,4 +1007,15 @@ class AdaptyImplTest {
             )
         }
     }
+
+    private fun installationStatusResponse(installTime: String): String = buildJsonObject {
+        putJsonObject("success") {
+            put("status", "determined")
+            putJsonObject("details") {
+                put("install_id", "install_abc123")
+                put("install_time", installTime)
+                put("app_launch_count", 1)
+            }
+        }
+    }.toString()
 }
