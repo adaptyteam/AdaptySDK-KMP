@@ -9,4 +9,12 @@ package com.adapty.kmp.models
 public data class AdaptySubscriptionOfferIdentifier internal constructor(
     val id: String?,
     val type: AdaptySubscriptionOfferType
-)
+) {
+    // The type as native sent it, so one this SDK version doesn't know goes back unchanged.
+    internal var wireType: String? = null
+        private set
+
+    internal constructor(id: String?, type: AdaptySubscriptionOfferType, wireType: String) : this(id, type) {
+        this.wireType = wireType
+    }
+}

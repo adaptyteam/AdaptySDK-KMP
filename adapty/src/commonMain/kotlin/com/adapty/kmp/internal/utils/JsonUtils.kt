@@ -10,7 +10,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.doubleOrNull
@@ -65,46 +64,42 @@ internal fun String.convertJsonToMapOfAny(): Map<String, Any> = runCatching {
 
 internal fun JsonObject.toMapOfAny(): Map<String, Any> = this.mapValues { (_, value) ->
     when (value) {
-        is JsonPrimitive -> {
-            when {
-                value.isString -> value.content
-                value.booleanOrNull != null -> value.boolean
-                value.intOrNull != null -> value.int
-                value.longOrNull != null -> value.long
-                value.doubleOrNull != null -> value.double
-                else -> value.content
-            }
-        }
-
+        is JsonPrimitive -> value.toTypedValue() ?: value.content
         is JsonObject -> value.toMapOfAny()
-        is JsonArray -> value.map { element ->
+        is JsonArray -> value.toListOfAny()
+    }
+}
 
-            when (element) {
-                is JsonPrimitive -> element.contentOrNull ?: element.toString()
-                is JsonObject -> element.toMapOfAny()
-                else -> element.toString()
-            }
-        }
-
-        else -> value.toString()
+private fun JsonArray.toListOfAny(): List<Any?> = map { element ->
+    when (element) {
+        is JsonPrimitive -> element.toTypedValue()
+        is JsonObject -> element.toMapOfAny()
+        is JsonArray -> element.toListOfAny()
     }
 }
 
 internal fun JsonObject.toMapOfAnyOrNull(): Map<String, Any?> = mapValues { (_, value) -> value.toAnyOrNull() }
 
 private fun JsonElement.toAnyOrNull(): Any? = when (this) {
-    JsonNull -> null
-    is JsonPrimitive -> when {
-        isString -> content
-        booleanOrNull != null -> boolean
-        intOrNull != null -> int
-        longOrNull != null -> long
-        doubleOrNull != null -> double
-        else -> content
-    }
+    is JsonPrimitive -> toTypedValue()
     is JsonObject -> toMapOfAnyOrNull()
     is JsonArray -> map { it.toAnyOrNull() }
 }
+
+/** A string, boolean, `Int`, `Long` or `Double`, or `null` for a JSON null. */
+private fun JsonPrimitive.toTypedValue(): Any? = when {
+    this is JsonNull -> null
+    isString -> content
+    booleanOrNull != null -> boolean
+    intOrNull != null -> int
+    longOrNull != null -> long
+    doubleOrNull != null -> double
+    else -> content
+}
+
+/** The string under [key] when this is an object holding one, e.g. a type discriminator. */
+internal fun JsonElement.stringOrNull(key: String): String? =
+    ((this as? JsonObject)?.get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content
 
 /** Encodes a JSON-like value; throws [IllegalArgumentException] for a value JSON can't hold. */
 internal fun Any?.toJsonElementOrThrow(): JsonElement = when (this) {

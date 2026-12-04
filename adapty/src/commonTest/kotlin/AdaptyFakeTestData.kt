@@ -32,8 +32,12 @@ import com.adapty.kmp.models.AdaptySubscriptionPricingTerms
 import com.adapty.kmp.models.AdaptyUIDialogActionType
 import com.adapty.kmp.models.AdaptyUIOnboardingView
 import com.adapty.kmp.models.AdaptyUIFlowView
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 
 internal object AdaptyFakeTestData {
 
@@ -462,4 +466,58 @@ internal object AdaptyFakeTestData {
         return AdaptyUIDialogActionType.PRIMARY
     }
 
+    /**
+     * A yearly subscription as a newer native SDK could send it: by default every store value
+     * (offer type, payment mode, period unit, renewal type) is one this SDK version doesn't know.
+     */
+    fun getFutureStoreValuesProductJson(
+        offerType: String = "future_offer",
+        paymentMode: String = "future_mode",
+        periodUnit: String = "decade",
+        renewalType: String = "future_renewal",
+    ): JsonObject = buildJsonObject {
+        put("vendor_product_id", "com.app.yearly")
+        put("adapty_product_id", "adapty-yearly")
+        put("access_level_id", "premium")
+        put("product_type", "annual")
+        put("paywall_product_index", 0)
+        put("paywall_variation_id", VARIATION_ID)
+        put("paywall_ab_test_name", "ab-test")
+        put("paywall_name", "Paywall")
+        put("localized_description", "Premium for a year")
+        put("localized_title", "Premium")
+        putJsonObject("price") {
+            put("amount", 119.88)
+            put("currency_code", "EUR")
+            put("localized_string", "119,88 €")
+        }
+        putJsonObject("subscription") {
+            putJsonObject("period") {
+                put("unit", periodUnit)
+                put("number_of_units", 1)
+            }
+            put("renewal_type", renewalType)
+            putJsonObject("offer") {
+                putJsonObject("offer_identifier") {
+                    put("id", "future-offer-id")
+                    put("type", offerType)
+                }
+                putJsonArray("phases") {
+                    addJsonObject {
+                        putJsonObject("price") {
+                            put("amount", 0)
+                            put("currency_code", "EUR")
+                            put("localized_string", "0,00 €")
+                        }
+                        put("number_of_periods", 1)
+                        put("payment_mode", paymentMode)
+                        putJsonObject("subscription_period") {
+                            put("unit", "week")
+                            put("number_of_units", 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

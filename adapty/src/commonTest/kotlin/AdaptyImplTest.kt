@@ -6,6 +6,9 @@ import com.adapty.kmp.internal.plugin.request.AdaptyGetOnboardingRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyGetFlowForDefaultAudienceRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyGetPaywallProductsRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyGetFlowRequest
+import com.adapty.kmp.internal.plugin.request.AdaptyIosRefundPreferenceRequest
+import com.adapty.kmp.internal.plugin.request.AdaptyIosUpdateCollectingRefundDataRequest
+import com.adapty.kmp.internal.plugin.request.AdaptyIosUpdateRefundPreferenceRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyLogShowFlowRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyMakePurchaseRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyPaywallFetchPolicyRequest
@@ -31,26 +34,45 @@ import com.adapty.kmp.models.AdaptyConfig
 import com.adapty.kmp.models.AdaptyError
 import com.adapty.kmp.models.AdaptyExternalAttributionProvider
 import com.adapty.kmp.models.AdaptyErrorCode
+import com.adapty.kmp.models.AdaptyFlow
+import com.adapty.kmp.models.AdaptyInstallationStatus
+import com.adapty.kmp.models.AdaptyInstallationStatusDetermined
+import com.adapty.kmp.models.AdaptyInstallationStatusNotAvailable
 import com.adapty.kmp.models.AdaptyInstallationStatusNotDetermined
 import com.adapty.kmp.models.AdaptyIosRefundPreference
 import com.adapty.kmp.models.AdaptyLogLevel
+import com.adapty.kmp.models.AdaptyOnboarding
 import com.adapty.kmp.models.AdaptyPaywallFetchPolicy
+import com.adapty.kmp.models.AdaptyPaywallProduct
+import com.adapty.kmp.models.AdaptyPeriodUnit
+import com.adapty.kmp.models.AdaptyPrice
 import com.adapty.kmp.models.AdaptyProfile
 import com.adapty.kmp.models.AdaptyProfileParameters
 import com.adapty.kmp.models.AdaptyPurchaseParameters
+import com.adapty.kmp.models.AdaptyPurchaseResult
+import com.adapty.kmp.models.AdaptyRenewalType
 import com.adapty.kmp.models.AdaptyResult
 import com.adapty.kmp.models.AdaptyStoreMessagesHandling
+import com.adapty.kmp.models.AdaptySubscriptionOfferPaymentMode
+import com.adapty.kmp.models.AdaptySubscriptionOfferType
+import com.adapty.kmp.models.AdaptySubscriptionPeriod
 import com.adapty.kmp.models.AdaptyWebPresentation
 import com.adapty.kmp.models.fold
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonArray
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
@@ -59,6 +81,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
@@ -878,5 +901,207 @@ class AdaptyImplTest {
         assertEquals(AdaptyErrorCode.UNKNOWN, unknown.error.code)
         assertEquals("Future error", unknown.error.message)
         assertEquals("d", unknown.error.detail)
+    }
+
+    @Test
+    fun `getCurrentInstallationStatus method - a status this version doesn't know reads as not determined`() = runTest {
+        fakeAdaptyPlugin.simulateRawResponse(
+            buildJsonObject { putJsonObject("success") { put("status", "future_status") } }.toString()
+        )
+
+        val result = adaptyImpl.getCurrentInstallationStatus()
+
+        assertEquals(AdaptyResult.Success(AdaptyInstallationStatusNotDetermined), result)
+    }
+
+    @Test
+    fun `getFlow method - remote config values inside arrays and nested objects keep their types`() = runTest {
+        val data = buildJsonObject {
+            putJsonObject("nested") { putJsonArray("items") { add(1); add(2); add(3) } }
+            putJsonArray("mixed") {
+                add(3_000_000_000L)
+                add(1.5)
+                add(true)
+                add("1")
+                add(JsonNull)
+                addJsonObject { put("n", 2) }
+                addJsonArray { add(false) }
+            }
+            put("top", 7)
+        }
+        val flow = jsonInstance.parseToJsonElement(AdaptyBridgeSamples.GET_FLOW_RESPONSE).jsonObject.getValue("success").jsonObject
+        fakeAdaptyPlugin.simulateRawResponse(
+            buildJsonObject {
+                put("success", JsonObject(flow + ("remote_configs" to buildJsonArray {
+                    addJsonObject {
+                        put("lang", "en")
+                        put("data", data.toString())
+                    }
+                })))
+            }.toString()
+        )
+
+        val result = adaptyImpl.getFlow(placementId = "test_placement")
+
+        assertIs<AdaptyResult.Success<AdaptyFlow>>(result)
+        assertEquals(
+            mapOf(
+                "nested" to mapOf("items" to listOf(1, 2, 3)),
+                "mixed" to listOf(3_000_000_000L, 1.5, true, "1", null, mapOf("n" to 2), listOf(false)),
+                "top" to 7,
+            ),
+            result.value.remoteConfigs.single().dataMap
+        )
+    }
+
+    @Test
+    fun `getPaywallProducts method - store values this version doesn't know fall back, the offer type goes back as it arrived`() = runTest {
+        fakeAdaptyPlugin.simulateRawResponse(
+            buildJsonObject {
+                putJsonArray("success") {
+                    add(AdaptyFakeTestData.getFutureStoreValuesProductJson())
+                    add(
+                        AdaptyFakeTestData.getFutureStoreValuesProductJson(
+                            offerType = "win_back",
+                            paymentMode = "pay_as_you_go",
+                            periodUnit = "week",
+                            renewalType = "prepaid",
+                        )
+                    )
+                }
+            }.toString()
+        )
+
+        val result = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
+
+        assertIs<AdaptyResult.Success<List<AdaptyPaywallProduct>>>(result)
+        val (future, known) = result.value
+        val futureSubscription = assertNotNull(future.subscription)
+        assertEquals(AdaptySubscriptionOfferType.INTRODUCTORY, futureSubscription.offer?.offerIdentifier?.type)
+        assertEquals(AdaptySubscriptionOfferPaymentMode.UNKNOWN, futureSubscription.offer?.phases?.single()?.paymentMode)
+        assertEquals(AdaptySubscriptionPeriod(unit = AdaptyPeriodUnit.UNKNOWN, numberOfUnits = 1), futureSubscription.period)
+        assertEquals(AdaptyRenewalType.AUTORENEWABLE, futureSubscription.renewalType)
+        val knownSubscription = assertNotNull(known.subscription)
+        assertEquals(AdaptySubscriptionOfferType.WINBACK, knownSubscription.offer?.offerIdentifier?.type)
+        assertEquals(AdaptySubscriptionOfferPaymentMode.PAY_AS_YOU_GO, knownSubscription.offer?.phases?.single()?.paymentMode)
+        assertEquals(AdaptyPeriodUnit.WEEK, knownSubscription.period.unit)
+        assertEquals(AdaptyRenewalType.PREPAID, knownSubscription.renewalType)
+
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyBridgeSamples.MAKE_PURCHASE_RESPONSE_CANCELLED)
+        mapOf(future to "future_offer", known to "win_back").forEach { (product, sentType) ->
+            adaptyImpl.makePurchase(product = product, parameters = null)
+            assertEquals(
+                buildJsonObject {
+                    put("id", "future-offer-id")
+                    put("type", sentType)
+                },
+                fakeAdaptyPlugin.capturedRequestJson.getValue("product").jsonObject
+                    .getValue("subscription").jsonObject
+                    .getValue("offer").jsonObject["offer_identifier"]
+            )
+        }
+
+        fakeAdaptyPlugin.simulateRawResponse(buildJsonObject { put("success", "https://pay.adapty.io/test") }.toString())
+        adaptyImpl.createWebPaywallUrl(product = future)
+        assertEquals(
+            JsonPrimitive("future_offer"),
+            fakeAdaptyPlugin.capturedRequestJson.getValue("product").jsonObject
+                .getValue("subscription").jsonObject
+                .getValue("offer").jsonObject
+                .getValue("offer_identifier").jsonObject["type"]
+        )
+    }
+
+    @Test
+    fun `makePurchase method - a purchase result type this version doesn't know reads as pending`() = runTest {
+        fakeAdaptyPlugin.simulateRawResponse(
+            buildJsonObject { putJsonObject("success") { put("type", "future_result") } }.toString()
+        )
+
+        val result = adaptyImpl.makePurchase(product = AdaptyFakeTestData.getPaywallProductList()[0], parameters = null)
+
+        assertEquals(AdaptyResult.Success(AdaptyPurchaseResult.Pending), result)
+    }
+
+    @Test
+    fun `malformed native responses return an internal plugin error instead of throwing`() = runTest {
+        listOf(
+            "not json",
+            "[]",
+            "{}",
+            """{"success":{"profile_id":42}}""",
+        ).forEach { response ->
+            fakeAdaptyPlugin.simulateRawResponse(response)
+            val result = adaptyImpl.getProfile()
+            assertIs<AdaptyResult.Error>(result, response)
+            assertEquals(AdaptyErrorCode.INTERNAL_PLUGIN_ERROR, result.error.code, response)
+        }
+
+        fakeAdaptyPlugin.simulateRawResponse(
+            """{"success":{"status":"determined","details":{"install_id":"id","install_time":"yesterday","app_launch_count":1}}}"""
+        )
+        val installation = adaptyImpl.getCurrentInstallationStatus()
+        assertIs<AdaptyResult.Error>(installation)
+        assertEquals(AdaptyErrorCode.INTERNAL_PLUGIN_ERROR, installation.error.code)
+    }
+
+    @Test
+    fun `updateExternalAttribution method - nested maps and lists are sent as JSON`() = runTest {
+        fakeAdaptyPlugin.simulateSuccessResponse()
+
+        adaptyImpl.updateExternalAttribution(
+            attribution = mapOf(
+                "network" to "qa",
+                "nested" to mapOf("n" to 1, "items" to listOf(1, 2, 3)),
+            ),
+            provider = AdaptyExternalAttributionProvider.ADJUST
+        )
+
+        val sentAttribution = fakeAdaptyPlugin.capturedRequestJson.getValue("attribution").jsonPrimitive.content
+        assertEquals(
+            buildJsonObject {
+                put("network", "qa")
+                putJsonObject("nested") {
+                    put("n", 1)
+                    putJsonArray("items") { add(1); add(2); add(3) }
+                }
+            },
+            jsonInstance.parseToJsonElement(sentAttribution)
+        )
+    }
+
+    @Test
+    fun `updateExternalAttribution method - non-JSON values return wrong parameter without calling native`() = runTest {
+        listOf<Any>(Double.NaN, Any()).forEach { value ->
+            val result = adaptyImpl.updateExternalAttribution(
+                attribution = mapOf("network" to "qa", "value" to value),
+                provider = AdaptyExternalAttributionProvider.ADJUST
+            )
+
+            assertIs<AdaptyResult.Error>(result)
+            assertEquals(AdaptyErrorCode.WRONG_PARAMETER, result.error.code)
+            assertNull(fakeAdaptyPlugin.capturedRequestMethodName)
+        }
+    }
+
+    @Test
+    fun `getCurrentInstallationStatus method - install time decodes with any fraction length and a UTC offset`() = runTest {
+        listOf(
+            "2024-01-15T10:30:00Z",
+            "2024-01-15T10:30:00.000Z",
+            "2024-01-15T10:30:00.000000+0000",
+            "2024-01-15T10:30:00.000+00:00",
+        ).forEach { installTime ->
+            fakeAdaptyPlugin.simulateRawResponse(
+                """{"success":{"status":"determined","details":{"install_id":"install_abc123","install_time":"$installTime","app_launch_count":1}}}"""
+            )
+            val result = adaptyImpl.getCurrentInstallationStatus()
+            assertIs<AdaptyResult.Success<AdaptyInstallationStatus>>(result, installTime)
+            assertEquals(
+                LocalDateTime(2024, 1, 15, 10, 30, 0),
+                assertIs<AdaptyInstallationStatusDetermined>(result.value).details.installTime,
+                installTime
+            )
+        }
     }
 }

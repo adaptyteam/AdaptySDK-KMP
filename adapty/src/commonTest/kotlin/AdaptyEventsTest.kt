@@ -4,6 +4,7 @@ import com.adapty.kmp.AdaptyUIOnboardingsEventsObserver
 import com.adapty.kmp.AdaptyUIFlowsEventsObserver
 import com.adapty.kmp.AdaptyUIObserverModeResolver
 import com.adapty.kmp.AdaptyUISystemRequestsHandler
+import com.adapty.kmp.OnInstallationDetailsListener
 import com.adapty.kmp.internal.AdaptyKMPInternal
 import com.adapty.kmp.internal.AdaptyUIImpl
 import com.adapty.kmp.internal.plugin.AdaptyPluginEventHandler
@@ -21,29 +22,51 @@ import com.adapty.kmp.internal.plugin.response.asAdaptyPromotedProduct
 import com.adapty.kmp.internal.utils.decodeJsonString
 import com.adapty.kmp.internal.utils.jsonInstance
 import com.adapty.kmp.internal.AdaptyImpl
+import com.adapty.kmp.models.AdaptyFlow
+import com.adapty.kmp.models.AdaptyInstallationDetails
+import com.adapty.kmp.models.AdaptyPeriodUnit
+import com.adapty.kmp.models.AdaptyPrice
 import com.adapty.kmp.models.AdaptyPromotedProduct
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import com.adapty.kmp.models.AdaptyError
+import com.adapty.kmp.models.AdaptyErrorCode
+import com.adapty.kmp.models.AdaptyOnboarding
 import com.adapty.kmp.models.AdaptyOnboardingsAnalyticsEvent
 import com.adapty.kmp.models.AdaptyOnboardingsAnalyticsEventOnboardingStarted
 import com.adapty.kmp.models.AdaptyOnboardingsAnalyticsEventScreenCompleted
 import com.adapty.kmp.models.AdaptyOnboardingsAnalyticsEventScreenPresented
+import com.adapty.kmp.models.AdaptyOnboardingsAnalyticsEventSecondScreenPresented
+import com.adapty.kmp.models.AdaptyOnboardingsAnalyticsEventUnknown
 import com.adapty.kmp.models.AdaptyOnboardingsDatePickerParams
+import com.adapty.kmp.models.AdaptyOnboardingsEmailInput
 import com.adapty.kmp.models.AdaptyOnboardingsInputParams
 import com.adapty.kmp.models.AdaptyOnboardingsMultiSelectParams
+import com.adapty.kmp.models.AdaptyOnboardingsNumberInput
 import com.adapty.kmp.models.AdaptyOnboardingsSelectParams
 import com.adapty.kmp.models.AdaptyOnboardingsStateUpdatedParams
 import com.adapty.kmp.models.AdaptyOnboardingsTextInput
 import com.adapty.kmp.models.AdaptyPaywallProduct
 import com.adapty.kmp.models.AdaptyProfile
 import com.adapty.kmp.models.AdaptyPurchaseResult
+import com.adapty.kmp.models.AdaptyRenewalType
+import com.adapty.kmp.models.AdaptySubscriptionBillingPlan
+import com.adapty.kmp.models.AdaptySubscriptionCommitmentInfo
+import com.adapty.kmp.models.AdaptySubscriptionOfferIdentifier
+import com.adapty.kmp.models.AdaptySubscriptionOfferPaymentMode
+import com.adapty.kmp.models.AdaptySubscriptionOfferType
+import com.adapty.kmp.models.AdaptySubscriptionPeriod
+import com.adapty.kmp.models.AdaptySubscriptionPricingTerms
 import com.adapty.kmp.models.AdaptyUIAction
 import com.adapty.kmp.models.AdaptyWebPresentation
 import com.adapty.kmp.models.AdaptyUIOnboardingMeta
@@ -67,6 +90,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -1378,4 +1402,94 @@ class AdaptyEventsTest {
         val error = response.error.asAdaptyError()
         assertEquals("Test error message", error.message)
     }
+
+    @Test
+    fun `an event name this version doesn't know is ignored, later events arrive`() = runTest(testDispatcher) {
+        AdaptyPluginEventHandler.onNewEvent("future_event", "{}")
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_APPEAR, AdaptyBridgeSamples.FLOW_VIEW_APPEARED)
+
+        assertEquals(listOf("didAppear"), capturedFlowEvents)
+    }
+
+    @Test
+    fun `flow view did finish purchase - a result and store values this version doesn't know are delivered`() =
+        runTest(testDispatcher) {
+            sendEventAndWait(
+                AdaptyPluginEvent.FLOW_VIEW_DID_FINISH_PURCHASE,
+                buildJsonObject {
+                    putJsonObject("view") {
+                        put("id", AdaptyFakeTestData.EVENT_VIEW_ID)
+                        put("placement_id", AdaptyFakeTestData.PLACEMENT_ID)
+                        put("variation_id", AdaptyFakeTestData.VARIATION_ID)
+                    }
+                    put("product", AdaptyFakeTestData.getFutureStoreValuesProductJson())
+                    putJsonObject("purchased_result") { put("type", "future_result") }
+                }.toString()
+            )
+
+            assertEquals(listOf("didFinishPurchase"), capturedFlowEvents)
+            assertEquals(AdaptyPurchaseResult.Pending, capturedPurchaseResult)
+            val subscription = assertNotNull(capturedProduct?.subscription)
+            assertEquals(AdaptySubscriptionOfferType.INTRODUCTORY, subscription.offer?.offerIdentifier?.type)
+            assertEquals(AdaptySubscriptionOfferPaymentMode.UNKNOWN, subscription.offer?.phases?.single()?.paymentMode)
+            assertEquals(AdaptyPeriodUnit.UNKNOWN, subscription.period.unit)
+            assertEquals(AdaptyRenewalType.AUTORENEWABLE, subscription.renewalType)
+        }
+
+    @Test
+    fun `flow view did perform action - an action type or url presentation this version doesn't know still arrives`() =
+        runTest(testDispatcher) {
+            sendEventAndWait(
+                AdaptyPluginEvent.FLOW_VIEW_DID_PERFORM_ACTION,
+                AdaptyPluginResponseTemplate.getEventJsonString(
+                    AdaptyPluginEvent.FLOW_VIEW_DID_PERFORM_ACTION,
+                    mapOf("action_type" to "future_type", "action_value" to "future-value")
+                )
+            )
+            assertEquals(AdaptyUIAction.CustomAction("Unknown action type: future_type"), capturedAction)
+
+            sendEventAndWait(
+                AdaptyPluginEvent.FLOW_VIEW_DID_PERFORM_ACTION,
+                AdaptyPluginResponseTemplate.getEventJsonString(
+                    AdaptyPluginEvent.FLOW_VIEW_DID_PERFORM_ACTION,
+                    mapOf("action_type" to "open_url", "action_value" to "https://example.com", "action_open_in" to "future_browser")
+                )
+            )
+            assertEquals(AdaptyUIAction.OpenUrlAction("https://example.com", AdaptyWebPresentation.EXTERNAL_BROWSER), capturedAction)
+            assertEquals(listOf("didPerformAction", "didPerformAction"), capturedFlowEvents)
+        }
+
+    @Test
+    fun `onboarding state update with an element or input type this version doesn't know is dropped, later events arrive`() =
+        runTest(testDispatcher) {
+            sendEventAndWait(
+                AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION,
+                AdaptyPluginResponseTemplate.getEventJsonString(
+                    AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION,
+                    mapOf("element_type" to "future_element")
+                )
+            )
+            val futureInput = buildJsonObject {
+                putJsonObject("view") { put("id", AdaptyFakeTestData.EVENT_VIEW_ID); put("placement_id", "p"); put("variation_id", "v") }
+                putJsonObject("meta") {
+                    put("onboarding_id", AdaptyFakeTestData.ONBOARDING_ID)
+                    put("screen_cid", AdaptyFakeTestData.SCREEN_CLIENT_ID)
+                    put("screen_index", 0)
+                    put("total_screens", 1)
+                }
+                putJsonObject("action") {
+                    put("element_id", "element-id")
+                    put("element_type", "input")
+                    putJsonObject("value") { put("type", "future_input"); put("value", "QA") }
+                }
+            }.toString()
+            sendEventAndWait(AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION, futureInput)
+            assertTrue(capturedOnboardingEvents.isEmpty())
+
+            sendEventAndWait(
+                AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION,
+                AdaptyPluginResponseTemplate.getEventJsonString(AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION)
+            )
+            assertEquals(listOf("onStateUpdatedAction"), capturedOnboardingEvents)
+        }
 }

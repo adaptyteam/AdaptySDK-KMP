@@ -10,21 +10,20 @@ internal data class AdaptySubscriptionOfferIdentifierRequestResponse(
     val id: String? = null,
 
     @SerialName("type")
-    val type: AdaptySubscriptionOfferTypeRequestResponse
+    val type: String
 )
 
 internal fun AdaptySubscriptionOfferIdentifierRequestResponse.asAdaptySubscriptionOfferIdentifier(): AdaptySubscriptionOfferIdentifier {
     return AdaptySubscriptionOfferIdentifier(
         id = id,
-        type = type.asAdaptySubscriptionOfferType()
+        type = type.asAdaptySubscriptionOfferType(),
+        wireType = type
     )
 }
 
 internal fun AdaptySubscriptionOfferIdentifier.asAdaptySubscriptionOfferIdentifierRequest(): AdaptySubscriptionOfferIdentifierRequestResponse {
     return AdaptySubscriptionOfferIdentifierRequestResponse(
         id = id,
-        type = type.asAdaptySubscriptionOfferTypeRequest()
+        type = wireType ?: type.wireValue
     )
 }
-
-

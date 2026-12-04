@@ -1,6 +1,8 @@
 import com.adapty.kmp.internal.AdaptyKMPInternal
 import com.adapty.kmp.internal.AdaptyUIImpl
+import com.adapty.kmp.internal.plugin.AdaptyPluginResultJsonResponse
 import com.adapty.kmp.internal.plugin.constants.AdaptyPluginMethod
+import com.adapty.kmp.internal.plugin.request.AdaptyFlowRequestResponse
 import com.adapty.kmp.internal.plugin.request.AdaptyUICreateOnboardingViewRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyUICreateFlowViewRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyUIDialogRequest
@@ -11,19 +13,26 @@ import com.adapty.kmp.internal.plugin.request.AdaptyUIPresentViewRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyUIShowDialogRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyWebPresentationRequest
 import com.adapty.kmp.internal.plugin.request.asAdaptyOnboardingRequest
+import com.adapty.kmp.internal.plugin.request.asAdaptyFlow
 import com.adapty.kmp.internal.plugin.request.asAdaptyFlowRequest
+import com.adapty.kmp.internal.utils.jsonInstance
 import com.adapty.kmp.models.AdaptyErrorCode
 import com.adapty.kmp.models.AdaptyResult
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
+import com.adapty.kmp.models.AdaptyUIDialogActionType
+import com.adapty.kmp.models.AdaptyUIFlowView
 import com.adapty.kmp.models.AdaptyUIIOSPresentationStyle
 import com.adapty.kmp.models.AdaptyWebPresentation
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -33,6 +42,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 
 class AdaptyUIImplTest {
@@ -290,5 +300,20 @@ class AdaptyUIImplTest {
             param = AdaptyUIDismissViewRequest(id = view.id, destroy = false),
             expectedSuccessData = Unit
         )
+    }
+
+    @Test
+    fun `showDialog method - an answer this version doesn't know reads as primary`() = runTest {
+        fakeAdaptyPlugin.simulateRawResponse(buildJsonObject { put("success", "future_action") }.toString())
+
+        val result = adaptyUIImpl.showDialog(
+            viewId = AdaptyFakeTestData.VIEW_ID,
+            title = "Alert",
+            content = "This is an alert",
+            primaryActionTitle = "OK",
+            secondaryActionTitle = "Cancel"
+        )
+
+        assertEquals(AdaptyResult.Success(AdaptyUIDialogActionType.PRIMARY), result)
     }
 }

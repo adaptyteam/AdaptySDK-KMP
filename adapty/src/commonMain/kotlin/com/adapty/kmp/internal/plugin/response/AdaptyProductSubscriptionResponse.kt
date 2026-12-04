@@ -19,7 +19,7 @@ internal data class AdaptyProductSubscriptionResponse(
     val offer: AdaptySubscriptionOfferResponse? = null,
 
     @SerialName("renewal_type")
-    val renewalType: AdaptyRenewalTypeResponse = AdaptyRenewalTypeResponse.AUTORENEWABLE,
+    val renewalType: String? = null,
 
     @SerialName("base_plan_id")
     val basePlanId: String? = null,

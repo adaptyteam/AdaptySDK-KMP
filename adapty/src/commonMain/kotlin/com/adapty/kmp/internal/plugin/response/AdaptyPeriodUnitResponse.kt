@@ -1,34 +1,14 @@
 package com.adapty.kmp.internal.plugin.response
 
 import com.adapty.kmp.models.AdaptyPeriodUnit
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
-@Serializable
-internal enum class AdaptyPeriodUnitResponse {
-    @SerialName("day")
-    DAY,
-
-    @SerialName("week")
-    WEEK,
-
-    @SerialName("month")
-    MONTH,
-
-    @SerialName("year")
-    YEAR,
-
-    @SerialName("unknown")
-    UNKNOWN
-}
-
-internal fun AdaptyPeriodUnitResponse.asAdaptyPeriodUnit(): AdaptyPeriodUnit {
+/** A period unit this SDK version doesn't know reads as [AdaptyPeriodUnit.UNKNOWN]. */
+internal fun String.asAdaptyPeriodUnit(): AdaptyPeriodUnit {
     return when (this) {
-        AdaptyPeriodUnitResponse.DAY -> AdaptyPeriodUnit.DAY
-        AdaptyPeriodUnitResponse.WEEK -> AdaptyPeriodUnit.WEEK
-        AdaptyPeriodUnitResponse.MONTH -> AdaptyPeriodUnit.MONTH
-        AdaptyPeriodUnitResponse.YEAR -> AdaptyPeriodUnit.YEAR
-        AdaptyPeriodUnitResponse.UNKNOWN -> AdaptyPeriodUnit.UNKNOWN
+        "day" -> AdaptyPeriodUnit.DAY
+        "week" -> AdaptyPeriodUnit.WEEK
+        "month" -> AdaptyPeriodUnit.MONTH
+        "year" -> AdaptyPeriodUnit.YEAR
+        else -> AdaptyPeriodUnit.UNKNOWN
     }
 }
-

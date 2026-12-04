@@ -2,10 +2,6 @@ package com.adapty.kmp.internal.utils
 
 import com.adapty.kmp.internal.logger
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.format.FormatStringsInDatetimeFormats
-import kotlinx.datetime.format.byUnicodePattern
-
-private const val ADAPTY_DATE_TIME_FORMAT = "yyyy-MM-dd'T'HH:mm:ss.SSSZ"
 
 internal fun Map<String, LocalDateTime>.asAdaptyValidDateTimeFormat(): Map<String, String> {
     return this.mapValues { (_, localDateTime) -> localDateTime.asAdaptyValidDateTimeFormat() }
@@ -25,14 +21,13 @@ internal fun LocalDateTime.asAdaptyValidDateTimeFormat(): String {
 
 }
 
-@OptIn(FormatStringsInDatetimeFormats::class)
+private val UTC_OFFSET_SUFFIXES = listOf("Z", "+00:00", "+0000")
+
+// The contract's Date is an ISO 8601 UTC timestamp: fractional seconds are optional and the
+// UTC designator may be written as an offset. Non-UTC offsets still fail.
 internal fun String.parseAdaptyDateTimeToLocalDateTime(): LocalDateTime {
     return try {
-        val cleaned = this.removeSuffix("Z")
-        val dateTimeFormat = LocalDateTime.Format {
-            byUnicodePattern(ADAPTY_DATE_TIME_FORMAT.removeSuffix("Z"))
-        }
-        dateTimeFormat.parse(cleaned)
+        LocalDateTime.parse(UTC_OFFSET_SUFFIXES.fold(this) { value, suffix -> value.removeSuffix(suffix) })
     } catch (e: IllegalArgumentException) {
         logger.log("Error while parsing date time: $e")
         throw e

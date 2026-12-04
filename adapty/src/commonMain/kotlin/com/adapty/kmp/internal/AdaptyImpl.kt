@@ -52,7 +52,6 @@ import com.adapty.kmp.internal.plugin.request.asAdaptyPromotedProductRequest
 import com.adapty.kmp.internal.plugin.request.asAdaptyPurchaseParametersRequest
 import com.adapty.kmp.internal.plugin.request.asAdaptyUpdateProfileRequest
 import com.adapty.kmp.internal.plugin.request.asAdaptyWebPresentationRequest
-import com.adapty.kmp.internal.plugin.request.toAdaptyCustomAttributesRequest
 import com.adapty.kmp.internal.plugin.response.AdaptyGetCurrentInstallationStatusResponse
 import com.adapty.kmp.internal.plugin.response.AdaptyPaywallProductResponse
 import com.adapty.kmp.internal.plugin.response.AdaptyProfileResponse
@@ -63,6 +62,7 @@ import com.adapty.kmp.internal.plugin.response.asAdaptyProfile
 import com.adapty.kmp.internal.plugin.response.asAdaptyPurchaseResult
 import com.adapty.kmp.internal.plugin.response.asAdaptyStoreMessageType
 import com.adapty.kmp.internal.utils.jsonInstance
+import com.adapty.kmp.internal.utils.toJsonElementOrThrow
 import com.adapty.kmp.isAndroidPlatform
 import com.adapty.kmp.models.AdaptyConfig
 import com.adapty.kmp.models.AdaptyCustomerIdentity
@@ -93,6 +93,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import kotlinx.serialization.json.JsonElement
 import kotlin.time.Duration
 
 @Suppress("OVERRIDE_DEPRECATION")
@@ -268,13 +269,26 @@ internal class AdaptyImpl(
     override suspend fun updateExternalAttribution(
         attribution: Map<String, Any>,
         provider: AdaptyExternalAttributionProvider
-    ): AdaptyResult<Unit> = adaptyPlugin.awaitExecute<AdaptyUpdateExternalAttributionRequest, Boolean>(
-        method = AdaptyPluginMethod.UPDATE_EXTERNAL_ATTRIBUTION,
-        request = AdaptyUpdateExternalAttributionRequest(
-            attribution = jsonInstance.encodeToString(attribution.toAdaptyCustomAttributesRequest()),
-            provider = provider.value
-        )
-    ).asAdaptyResult { }
+    ): AdaptyResult<Unit> {
+        val attributionJson = try {
+            jsonInstance.encodeToString(JsonElement.serializer(), attribution.toJsonElementOrThrow())
+        } catch (e: IllegalArgumentException) {
+            return AdaptyResult.Error(
+                AdaptyError(
+                    code = AdaptyErrorCode.WRONG_PARAMETER,
+                    message = "Failed to encode the attribution data",
+                    detail = e.message,
+                )
+            )
+        }
+        return adaptyPlugin.awaitExecute<AdaptyUpdateExternalAttributionRequest, Boolean>(
+            method = AdaptyPluginMethod.UPDATE_EXTERNAL_ATTRIBUTION,
+            request = AdaptyUpdateExternalAttributionRequest(
+                attribution = attributionJson,
+                provider = provider.value
+            )
+        ).asAdaptyResult { }
+    }
 
     override suspend fun setIntegrationIdentifier(key: String, value: String): AdaptyResult<Unit> =
         adaptyPlugin.awaitExecute<AdaptySetIntegrationIdentifierRequest, Boolean>(
