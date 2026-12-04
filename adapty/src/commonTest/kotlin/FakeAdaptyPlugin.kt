@@ -38,4 +38,8 @@ internal class FakeAdaptyPlugin : AdaptyPlugin {
     fun simulateErrorResponse(error: AdaptyError) {
         responseJsonString = AdaptyPluginResponseTemplate.errorResponse(error)
     }
+
+    fun simulateRawResponse(json: String) {
+        responseJsonString = json
+    }
 }
