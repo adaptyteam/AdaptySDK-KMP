@@ -31,6 +31,9 @@ import com.adapty.kmp.models.AdaptyConfig
 import com.adapty.kmp.models.AdaptyError
 import com.adapty.kmp.models.AdaptyExternalAttributionProvider
 import com.adapty.kmp.models.AdaptyErrorCode
+import com.adapty.kmp.models.AdaptyFlow
+import com.adapty.kmp.models.AdaptyInstallationStatus
+import com.adapty.kmp.models.AdaptyInstallationStatusDetermined
 import com.adapty.kmp.models.AdaptyInstallationStatusNotDetermined
 import com.adapty.kmp.models.AdaptyIosRefundPreference
 import com.adapty.kmp.models.AdaptyLogLevel
@@ -44,13 +47,20 @@ import com.adapty.kmp.models.AdaptyWebPresentation
 import com.adapty.kmp.models.fold
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonArray
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
@@ -879,4 +889,133 @@ class AdaptyImplTest {
         assertEquals("Future error", unknown.error.message)
         assertEquals("d", unknown.error.detail)
     }
+
+    @Test
+    fun `getFlow method - remote config values inside arrays and nested objects keep their types`() = runTest {
+        val data = buildJsonObject {
+            putJsonObject("nested") { putJsonArray("items") { add(1); add(2); add(3) } }
+            putJsonArray("mixed") {
+                add(3_000_000_000L)
+                add(1.5)
+                add(true)
+                add("1")
+                add(JsonNull)
+                addJsonObject { put("n", 2) }
+                addJsonArray { add(false) }
+            }
+            put("top", 7)
+        }
+        val flow = jsonInstance.encodeToJsonElement(AdaptyFakeTestData.getFlowRequestResponse()).jsonObject
+        fakeAdaptyPlugin.simulateRawResponse(
+            buildJsonObject {
+                put("success", JsonObject(flow + ("remote_configs" to buildJsonArray {
+                    addJsonObject {
+                        put("lang", "en")
+                        put("data", data.toString())
+                    }
+                })))
+            }.toString()
+        )
+
+        val result = adaptyImpl.getFlow(placementId = AdaptyFakeTestData.PLACEMENT_ID)
+
+        assertIs<AdaptyResult.Success<AdaptyFlow>>(result)
+        assertEquals(
+            mapOf(
+                "nested" to mapOf("items" to listOf(1, 2, 3)),
+                "mixed" to listOf(3_000_000_000L, 1.5, true, "1", null, mapOf("n" to 2), listOf(false)),
+                "top" to 7,
+            ),
+            result.value.remoteConfigs.single().dataMap
+        )
+    }
+
+    @Test
+    fun `malformed native responses return an internal plugin error instead of throwing`() = runTest {
+        listOf(
+            "not json",
+            buildJsonArray {}.toString(),
+            buildJsonObject {}.toString(),
+            buildJsonObject { putJsonObject("success") { put("profile_id", 42) } }.toString(),
+        ).forEach { response ->
+            fakeAdaptyPlugin.simulateRawResponse(response)
+            val result = adaptyImpl.getProfile()
+            assertIs<AdaptyResult.Error>(result, response)
+            assertEquals(AdaptyErrorCode.INTERNAL_PLUGIN_ERROR, result.error.code, response)
+        }
+
+        fakeAdaptyPlugin.simulateRawResponse(installationStatusResponse(installTime = "yesterday"))
+        val installation = adaptyImpl.getCurrentInstallationStatus()
+        assertIs<AdaptyResult.Error>(installation)
+        assertEquals(AdaptyErrorCode.INTERNAL_PLUGIN_ERROR, installation.error.code)
+    }
+
+    @Test
+    fun `updateExternalAttribution method - nested maps and lists are sent as JSON`() = runTest {
+        fakeAdaptyPlugin.simulateSuccessResponse()
+
+        adaptyImpl.updateExternalAttribution(
+            attribution = mapOf(
+                "network" to "qa",
+                "nested" to mapOf("n" to 1, "items" to listOf(1, 2, 3)),
+            ),
+            provider = AdaptyExternalAttributionProvider.ADJUST
+        )
+
+        val sentAttribution = fakeAdaptyPlugin.capturedRequestJson.getValue("attribution").jsonPrimitive.content
+        assertEquals(
+            buildJsonObject {
+                put("network", "qa")
+                putJsonObject("nested") {
+                    put("n", 1)
+                    putJsonArray("items") { add(1); add(2); add(3) }
+                }
+            },
+            jsonInstance.parseToJsonElement(sentAttribution)
+        )
+    }
+
+    @Test
+    fun `updateExternalAttribution method - non-JSON values return wrong parameter without calling native`() = runTest {
+        listOf<Any>(Double.NaN, Any()).forEach { value ->
+            val result = adaptyImpl.updateExternalAttribution(
+                attribution = mapOf("network" to "qa", "value" to value),
+                provider = AdaptyExternalAttributionProvider.ADJUST
+            )
+
+            assertIs<AdaptyResult.Error>(result)
+            assertEquals(AdaptyErrorCode.WRONG_PARAMETER, result.error.code)
+            assertNull(fakeAdaptyPlugin.capturedRequestMethodName)
+        }
+    }
+
+    @Test
+    fun `getCurrentInstallationStatus method - install time decodes with any fraction length and a UTC offset`() = runTest {
+        listOf(
+            "2024-01-15T10:30:00Z",
+            "2024-01-15T10:30:00.000Z",
+            "2024-01-15T10:30:00.000000+0000",
+            "2024-01-15T10:30:00.000+00:00",
+        ).forEach { installTime ->
+            fakeAdaptyPlugin.simulateRawResponse(installationStatusResponse(installTime))
+            val result = adaptyImpl.getCurrentInstallationStatus()
+            assertIs<AdaptyResult.Success<AdaptyInstallationStatus>>(result, installTime)
+            assertEquals(
+                LocalDateTime(2024, 1, 15, 10, 30, 0),
+                assertIs<AdaptyInstallationStatusDetermined>(result.value).details.installTime,
+                installTime
+            )
+        }
+    }
+
+    private fun installationStatusResponse(installTime: String): String = buildJsonObject {
+        putJsonObject("success") {
+            put("status", "determined")
+            putJsonObject("details") {
+                put("install_id", "install_abc123")
+                put("install_time", installTime)
+                put("app_launch_count", 1)
+            }
+        }
+    }.toString()
 }
