@@ -107,8 +107,7 @@ enum class FlowTimersPreset(val title: String) {
 enum class FlowAssetsPreset(val title: String) {
     Default("Videos"),
     Images("Images + @dark"),
-    ImagesNoBullet("Images, no bullet"),
-    ColorGradient("Color + gradient")
+    ImagesNoBullet("Images, no bullet")
 }
 
 sealed interface AppUiEvent {

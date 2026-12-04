@@ -536,13 +536,6 @@ class AppViewModel : ViewModel() {
             FlowAssetsPreset.Default -> emptyMap()
             FlowAssetsPreset.Images -> images
             FlowAssetsPreset.ImagesNoBullet -> images - "custom_image_bullet"
-            FlowAssetsPreset.ColorGradient -> mapOf(
-                "custom_color_orange" to AdaptyCustomAsset.color("#FF800080"),
-                "custom_bright_gradient" to AdaptyCustomAsset.linearGradient(
-                    colors = listOf("#FF512F", "#F09819", "#DD2476"),
-                    stops = listOf(0f, 0.5f, 1f)
-                ),
-            )
         }
     }
 
