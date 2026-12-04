@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalTime::class)
+
 package com.adapty.exampleapp.screens
 
 import androidx.compose.foundation.clickable
@@ -26,26 +28,37 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.adapty.exampleapp.ActivationOptions
 import com.adapty.exampleapp.AppLogger
 import com.adapty.exampleapp.AppUiEvent
 import com.adapty.exampleapp.AppUiState
 import com.adapty.exampleapp.AppViewModel
 import com.adapty.exampleapp.Constants
+import com.adapty.exampleapp.Platform
 import com.adapty.exampleapp.components.ListActionTile
 import com.adapty.exampleapp.components.ListProductTile
 import com.adapty.exampleapp.components.ListSection
 import com.adapty.exampleapp.components.ListTextFieldTile
 import com.adapty.exampleapp.components.ListTextTile
+import com.adapty.exampleapp.getPlatform
 import com.adapty.kmp.Adapty
+import com.adapty.kmp.models.AdaptyConfig
+import com.adapty.kmp.models.AdaptyExternalAttributionProvider
 import com.adapty.kmp.models.AdaptyInstallationStatusDetermined
 import com.adapty.kmp.models.AdaptyInstallationStatusNotAvailable
 import com.adapty.kmp.models.AdaptyFlow
 import com.adapty.kmp.models.AdaptyInstallationStatusNotDetermined
 import com.adapty.kmp.models.AdaptyIosRefundPreference
+import com.adapty.kmp.models.AdaptyLogLevel
 import com.adapty.kmp.models.AdaptyPaywallProduct
+import com.adapty.kmp.models.AdaptyProfile
+import com.adapty.kmp.models.AdaptyProfileParameters
+import com.adapty.kmp.models.AdaptyWebPresentation
 import com.adapty.kmp.models.onError
 import com.adapty.kmp.models.onSuccess
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 
 @Composable
@@ -57,7 +70,7 @@ fun GeneralInfoScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        uiState.adaptyProfile?.let {
+        if (uiState.adaptyProfile != null || Constants.E2E_DEFER_ACTIVATION) {
             GeneralInfoScreenContent(uiState = uiState, onUiEvent = viewModel::onUiEvent)
         }
         if (uiState.isLoading) {
@@ -75,6 +88,9 @@ private fun GeneralInfoScreenContent(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+        if (Constants.E2E_DEFER_ACTIVATION) {
+            E2EActivationSection(uiState, onUiEvent)
+        }
         ProfileIdSection(uiState, onUiEvent)
         InstallationDetailsSection(uiState, onUiEvent)
         IdentifyCustomerIdSection(uiState, onUiEvent)
@@ -84,6 +100,68 @@ private fun GeneralInfoScreenContent(
         OtherActionsSection(uiState, onUiEvent)
         RefundSaverSection(uiState, onUiEvent)
         LogoutSection { onUiEvent(AppUiEvent.OnClickLogout) }
+    }
+}
+
+@Composable
+private fun E2EActivationSection(
+    uiState: AppUiState,
+    onUiEvent: (AppUiEvent) -> Unit
+) {
+    val options = uiState.activationOptions
+    val update: (ActivationOptions) -> Unit = {
+        onUiEvent(AppUiEvent.OnE2EActivationOptionsChanged(it))
+    }
+    val clusters = listOf<AdaptyConfig.ServerCluster?>(null) + AdaptyConfig.ServerCluster.entries
+    val logLevels = AdaptyLogLevel.entries
+
+    ListSection(headerText = "E2E Activation") {
+        ListActionTile(
+            title = "observerMode",
+            subtitle = options.observerMode.toString(),
+            onClick = { update(options.copy(observerMode = !options.observerMode)) }
+        )
+        ListActionTile(
+            title = "activateUI",
+            subtitle = options.activateUI.toString(),
+            onClick = { update(options.copy(activateUI = !options.activateUI)) }
+        )
+        ListActionTile(
+            title = "adaptyAttributionEnabled",
+            subtitle = options.adaptyAttributionEnabled.toString(),
+            onClick = { update(options.copy(adaptyAttributionEnabled = !options.adaptyAttributionEnabled)) }
+        )
+        ListActionTile(
+            title = if (getPlatform() == Platform.Ios) "appleIdfaCollectionDisabled" else "googleAdIdCollectionDisabled",
+            subtitle = options.adIdCollectionDisabled.toString(),
+            onClick = { update(options.copy(adIdCollectionDisabled = !options.adIdCollectionDisabled)) }
+        )
+        ListActionTile(
+            title = "serverCluster",
+            subtitle = options.serverCluster?.name ?: "not set",
+            onClick = {
+                val next = clusters[(clusters.indexOf(options.serverCluster) + 1) % clusters.size]
+                update(options.copy(serverCluster = next))
+            }
+        )
+        ListActionTile(
+            title = "customerUserId",
+            subtitle = options.customerUserId ?: "none",
+            onClick = {
+                update(options.copy(customerUserId = if (options.customerUserId == null) "kmp.e2e.cuid.1" else null))
+            }
+        )
+        ListActionTile(
+            title = "logLevel",
+            subtitle = options.logLevel.name,
+            onClick = {
+                update(options.copy(logLevel = logLevels[(options.logLevel.ordinal + 1) % logLevels.size]))
+            }
+        )
+        ListActionTile(
+            title = "Activate SDK",
+            onClick = { onUiEvent(AppUiEvent.OnClickE2EActivate) }
+        )
     }
 }
 
@@ -214,6 +292,18 @@ fun IdentifyCustomerIdSection(
             onClick = {
                 onUiEvent(AppUiEvent.OnClickIdentifyCustomerUserId)
             }
+        )
+
+        ListActionTile(
+            title = "Identify random CUID",
+            onClick = { onUiEvent(AppUiEvent.OnClickIdentifyRandomCustomerUserId) }
+        )
+
+        ListActionTile(
+            title = "Identify last CUID again",
+            subtitle = uiState.lastRandomCustomerUserId,
+            isActive = uiState.lastRandomCustomerUserId != null,
+            onClick = { onUiEvent(AppUiEvent.OnClickIdentifyLastCustomerUserId) }
         )
     }
 }
@@ -437,10 +527,25 @@ private fun CustomPaywallSection(
             )
 
             ListActionTile(
+                title = "Use example_ab_test",
+                onClick = {
+                    onUiEvent(AppUiEvent.OnClickCustomPaywallIdInputChanged(Constants.EXAMPLE_PAYWALL_ID))
+                }
+            )
+
+            ListActionTile(
                 title = "Load",
                 isActive = uiState.customPaywallId.isNotEmpty(),
                 onClick = {
                     onUiEvent(AppUiEvent.OnClickLoadCustomPaywall)
+                }
+            )
+
+            ListActionTile(
+                title = "Load (default audience)",
+                isActive = uiState.customPaywallId.isNotEmpty(),
+                onClick = {
+                    onUiEvent(AppUiEvent.OnClickLoadCustomPaywallForDefaultAudience)
                 }
             )
 
@@ -519,6 +624,107 @@ private fun OtherActionsSection(
         )
 
         ListActionTile(
+            title = "Set std attrs (1990-02-28)",
+            onClick = {
+                val params = AdaptyProfileParameters.Builder()
+                    .withFirstName("Kmp")
+                    .withLastName("E2e")
+                    .withGender(AdaptyProfile.Gender.MALE)
+                    .withBirthday(AdaptyProfile.Date(1990, 2, 28))
+                    .withEmail("kmp.e2e@adapty.io")
+                    .withPhoneNumber("+15555550100")
+                    .build()
+                onUiEvent(AppUiEvent.OnClickUpdateProfileWith(params))
+            }
+        )
+
+        ListActionTile(
+            title = "Set custom attrs plan/score",
+            onClick = {
+                val params = AdaptyProfileParameters.Builder()
+                    .withCustomAttribute("plan", "pro")
+                    .withCustomAttribute("score", 42.5)
+                    .build()
+                onUiEvent(AppUiEvent.OnClickUpdateProfileWith(params))
+            }
+        )
+
+        ListActionTile(
+            title = "Remove custom attr plan",
+            onClick = {
+                val params = AdaptyProfileParameters.Builder()
+                    .withRemovedCustomAttribute("plan")
+                    .build()
+                onUiEvent(AppUiEvent.OnClickUpdateProfileWith(params))
+            }
+        )
+
+        ListActionTile(
+            title = "Attribution: adjust (nested)",
+            onClick = {
+                onUiEvent(
+                    AppUiEvent.OnClickUpdateAttributionWith(
+                        attribution = mapOf(
+                            "network" to "qa",
+                            "campaign" to "c1",
+                            "nested" to mapOf("n" to 1, "items" to listOf(1, 2, 3))
+                        ),
+                        providers = listOf(AdaptyExternalAttributionProvider.ADJUST)
+                    )
+                )
+            }
+        )
+
+        ListActionTile(
+            title = "Attribution: all providers",
+            onClick = {
+                onUiEvent(
+                    AppUiEvent.OnClickUpdateAttributionWith(
+                        attribution = mapOf("network" to "qa", "campaign" to "c1"),
+                        providers = listOf(
+                            AdaptyExternalAttributionProvider.APPLE_ADS,
+                            AdaptyExternalAttributionProvider.ADJUST,
+                            AdaptyExternalAttributionProvider.APPSFLYER,
+                            AdaptyExternalAttributionProvider.BRANCH,
+                            AdaptyExternalAttributionProvider.TENJIN,
+                            AdaptyExternalAttributionProvider.CUSTOM,
+                            AdaptyExternalAttributionProvider("google_odm_token"),
+                            AdaptyExternalAttributionProvider("my_network"),
+                            AdaptyExternalAttributionProvider("  spaced  "),
+                        )
+                    )
+                )
+            }
+        )
+
+        ListActionTile(
+            title = "Attribution: non-JSON values",
+            onClick = {
+                onUiEvent(
+                    AppUiEvent.OnClickUpdateAttributionWith(
+                        attribution = mapOf("instant" to Clock.System.now(), "nan" to Double.NaN),
+                        providers = listOf(AdaptyExternalAttributionProvider.CUSTOM)
+                    )
+                )
+            }
+        )
+
+        ListActionTile(
+            title = "Set Log Level: VERBOSE",
+            onClick = { onUiEvent(AppUiEvent.OnClickSetLogLevel(AdaptyLogLevel.VERBOSE)) }
+        )
+
+        ListActionTile(
+            title = "Set Log Level: ERROR",
+            onClick = { onUiEvent(AppUiEvent.OnClickSetLogLevel(AdaptyLogLevel.ERROR)) }
+        )
+
+        ListActionTile(
+            title = "Set Fallback (missing file)",
+            onClick = { onUiEvent(AppUiEvent.OnClickSetMissingFallback) }
+        )
+
+        ListActionTile(
             title = "Present Code Redemption Sheet",
             onClick = {
 
@@ -586,7 +792,16 @@ private fun PaywallContentSection(
             products.forEach { product ->
                 ListProductTile(
                     product = product,
-                    onClick = { onUiEvent(AppUiEvent.OnClickProduct(product)) }
+                    onClick = { onUiEvent(AppUiEvent.OnClickProduct(product)) },
+                    onOpenWebPaywall = { onUiEvent(AppUiEvent.OnClickOpenWebPaywallForProduct(product)) },
+                    onBuyAsUpgrade = if (getPlatform() == Platform.Android) {
+                        {
+                            val oldVendorProductId = products
+                                .firstOrNull { it.vendorProductId != product.vendorProductId }
+                                ?.vendorProductId
+                            onUiEvent(AppUiEvent.OnClickBuyAsUpgrade(product, oldVendorProductId))
+                        }
+                    } else null
                 )
             }
         }
@@ -621,6 +836,18 @@ private fun PaywallContentSection(
             title = "Open Web Paywall",
             onClick = {
                 onUiEvent(AppUiEvent.OnClickOpenWebPaywall(flow = flow))
+            }
+        )
+
+        ListActionTile(
+            title = "Open Web Paywall (in-app)",
+            onClick = {
+                onUiEvent(
+                    AppUiEvent.OnClickOpenWebPaywall(
+                        flow = flow,
+                        openIn = AdaptyWebPresentation.IN_APP_BROWSER
+                    )
+                )
             }
         )
     }
@@ -663,6 +890,13 @@ fun PaywallFetchPolicySelector(
         title = "Fetch Policy",
         subtitle = selectedPolicy.title(),
         onClick = { showSheet = true }
+    )
+    ListActionTile(
+        title = "Next fetch policy",
+        onClick = {
+            val policies = AppUiState.DemoPaywallFetchPolicy.entries
+            onPolicySelected(policies[(selectedPolicy.ordinal + 1) % policies.size])
+        }
     )
 }
 

@@ -19,6 +19,7 @@ class AdaptyUIFlowsEventsObserverImpl(
     private val uriHandler: UriHandler,
     private val uiCoroutineScope: CoroutineScope = MainScope(),
     private val isKeptAlive: (AdaptyUIFlowView) -> Boolean = { false },
+    private val flowActionMode: () -> FlowActionMode = { FlowActionMode.App },
 ) :
     AdaptyUIFlowsEventsObserver {
     override fun flowViewDidFinishRestore(view: AdaptyUIFlowView, profile: AdaptyProfile) {
@@ -37,11 +38,20 @@ class AdaptyUIFlowsEventsObserverImpl(
 
     override fun flowViewDidReceiveError(view: AdaptyUIFlowView, error: AdaptyError) {
         AppLogger.e("Flow view did receive error of view $view with error $error")
-        uiCoroutineScope.launch { view.dismiss() }
+        when (flowActionMode()) {
+            FlowActionMode.App -> uiCoroutineScope.launch { view.dismiss() }
+            FlowActionMode.SdkDefault -> super.flowViewDidReceiveError(view, error)
+            FlowActionMode.LogOnly -> Unit
+        }
     }
 
     override fun flowViewDidPerformAction(view: AdaptyUIFlowView, action: AdaptyUIAction) {
         AppLogger.d("Flow view did perform action of view $view with action $action")
+        when (flowActionMode()) {
+            FlowActionMode.App -> Unit
+            FlowActionMode.SdkDefault -> return super.flowViewDidPerformAction(view, action)
+            FlowActionMode.LogOnly -> return
+        }
         uiCoroutineScope.launch {
             when (action) {
                 AdaptyUIAction.CloseAction, AdaptyUIAction.AndroidSystemBackAction ->
@@ -149,5 +159,13 @@ class AdaptyUIFlowsEventsObserverImpl(
 
     override fun flowViewDidDisappear(view: AdaptyUIFlowView) {
         AppLogger.d("Flow view did disappear of view $view")
+    }
+
+    override fun flowViewDidReceiveAnalyticEvent(
+        view: AdaptyUIFlowView,
+        name: String,
+        paramsJsonString: String
+    ) {
+        AppLogger.d("Flow analytic event: $name $paramsJsonString")
     }
 }

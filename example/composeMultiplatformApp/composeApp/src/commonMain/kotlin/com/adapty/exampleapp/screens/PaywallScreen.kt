@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adapty.exampleapp.AppUiEvent
 import com.adapty.exampleapp.AppUiState
 import com.adapty.exampleapp.AppViewModel
+import com.adapty.exampleapp.Constants
 import com.adapty.exampleapp.Platform
 import com.adapty.exampleapp.components.ListActionTile
 import com.adapty.exampleapp.components.ListSection
@@ -101,6 +102,54 @@ private fun PaywallsListScreen(
     onUiEvent: (AppUiEvent) -> Unit
 ) {
     LazyColumn(modifier = modifier) {
+
+        item {
+            ListSection(headerText = "Controls") {
+                ListActionTile(
+                    title = "Flow actions",
+                    subtitle = uiState.flowActionMode.title,
+                    onClick = { onUiEvent(AppUiEvent.OnClickCycleFlowActionMode) }
+                )
+                ListActionTile(
+                    title = "Custom tags",
+                    subtitle = uiState.flowTagsPreset.title,
+                    onClick = { onUiEvent(AppUiEvent.OnClickCycleFlowTags) }
+                )
+                ListActionTile(
+                    title = "Custom timers",
+                    subtitle = uiState.flowTimersPreset.title,
+                    onClick = { onUiEvent(AppUiEvent.OnClickCycleFlowTimers) }
+                )
+                ListActionTile(
+                    title = "Custom assets",
+                    subtitle = uiState.flowAssetsPreset.title,
+                    onClick = { onUiEvent(AppUiEvent.OnClickCycleFlowAssets) }
+                )
+                ListActionTile(
+                    title = "View locale",
+                    subtitle = uiState.customPaywallLocale.ifBlank { "none" },
+                    onClick = { onUiEvent(AppUiEvent.OnClickCycleFlowLocale) }
+                )
+                ListActionTile(
+                    title = "Add example_ab_test",
+                    onClick = { onUiEvent(AppUiEvent.OnNewPaywallIdAdded(Constants.EXAMPLE_PAYWALL_ID)) }
+                )
+                ListActionTile(
+                    title = "Add no_such_placement",
+                    onClick = { onUiEvent(AppUiEvent.OnNewPaywallIdAdded("no_such_placement")) }
+                )
+                ListActionTile(
+                    title = "Present last view",
+                    isActive = uiState.lastFlowView != null,
+                    onClick = { onUiEvent(AppUiEvent.OnClickPresentLastFlowView) }
+                )
+                ListActionTile(
+                    title = "Destroy again",
+                    isActive = uiState.lastFlowView != null,
+                    onClick = { onUiEvent(AppUiEvent.OnClickDestroyLastFlowView) }
+                )
+            }
+        }
 
         items(uiState.savedPaywallIds.toList()) { id ->
             val flow = uiState.savedPaywalls[id]
