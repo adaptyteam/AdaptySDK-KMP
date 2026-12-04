@@ -14,6 +14,16 @@ import com.adapty.kmp.internal.plugin.request.asAdaptyOnboardingRequest
 import com.adapty.kmp.internal.plugin.request.asAdaptyFlowRequest
 import com.adapty.kmp.models.AdaptyErrorCode
 import com.adapty.kmp.models.AdaptyResult
+import com.adapty.kmp.internal.plugin.AdaptyPluginResultJsonResponse
+import com.adapty.kmp.internal.plugin.request.AdaptyFlowRequestResponse
+import com.adapty.kmp.internal.plugin.request.asAdaptyFlow
+import com.adapty.kmp.internal.utils.jsonInstance
+import com.adapty.kmp.models.AdaptyUIDialogActionType
+import com.adapty.kmp.models.AdaptyUIFlowView
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
@@ -291,4 +301,88 @@ class AdaptyUIImplTest {
             expectedSuccessData = Unit
         )
     }
+
+    @Test
+    fun `createFlowView method - sends layout, timeout and the native ui schema back`() = runTest {
+        val flow = jsonInstance.decodeFromString<AdaptyPluginResultJsonResponse.Success<AdaptyFlowRequestResponse>>(
+            AdaptyBridgeSamples.GET_FLOW_RESPONSE
+        ).data.asAdaptyFlow()
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyBridgeSamples.ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE)
+
+        val result = adaptyUIImpl.createFlowView(
+            flow = flow,
+            customLayoutId = "tablet_layout",
+            loadTimeout = 3.seconds,
+            preloadProducts = true
+        )
+
+        assertEquals(AdaptyPluginMethod.CREATE_FLOW_VIEW.methodName, fakeAdaptyPlugin.capturedRequestMethodName)
+        val request = fakeAdaptyPlugin.capturedRequestJson
+        assertEquals(JsonPrimitive("tablet_layout"), request["custom_layout_id"])
+        assertEquals(JsonPrimitive(3.0), request["load_timeout"])
+        assertEquals(JsonPrimitive(true), request["preload_products"])
+        assertEquals(JsonPrimitive(true), request["enable_safe_area_paddings"])
+        val sentFlow = request.getValue("flow").jsonObject
+        assertEquals(JsonPrimitive("Variation A"), sentFlow["variation_name"])
+        val uiSchema = sentFlow.getValue("ui_schema").jsonObject
+        assertEquals(
+            buildJsonArray { add(buildJsonObject { put("flow_layout_id", "layout1") }) },
+            uiSchema["layouts"]
+        )
+        val grid = uiSchema.getValue("grids").jsonArray.single().jsonObject
+        assertEquals(JsonPrimitive("all"), grid["platforms"])
+        assertEquals(buildJsonArray { add(320) }, grid["h_breakpoints"])
+        assertEquals(buildJsonArray { add(0) }, grid["cells"])
+        assertEquals(
+            AdaptyResult.Success(
+                AdaptyUIFlowView(id = "mock_flow_view_123", placementId = "test_placement", variationId = "variation_123")
+            ),
+            result
+        )
+    }
+
+    @Test
+    fun `presentFlowView method - sends page sheet style`() = runTest {
+        fakeAdaptyPlugin.simulateSuccessResponse()
+
+        adaptyUIImpl.presentFlowView(
+            view = AdaptyFakeTestData.getUIFlowView(),
+            iosPresentationStyle = AdaptyUIIOSPresentationStyle.PAGESHEET
+        )
+
+        assertEquals(JsonPrimitive("page_sheet"), fakeAdaptyPlugin.capturedRequestJson["ios_presentation_style"])
+    }
+
+    @Test
+    fun `showDialog method - omits secondary action and decodes the secondary answer`() = runTest {
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyBridgeSamples.ADAPTY_UI_SHOW_DIALOG_RESPONSE_SECONDARY)
+
+        val result = adaptyUIImpl.showDialog(
+            viewId = AdaptyFakeTestData.VIEW_ID,
+            title = "Alert",
+            content = "This is an alert",
+            primaryActionTitle = "OK",
+            secondaryActionTitle = null
+        )
+
+        val configuration = fakeAdaptyPlugin.capturedRequestJson.getValue("configuration").jsonObject
+        assertEquals(JsonPrimitive("OK"), configuration["default_action_title"])
+        assertFalse("secondary_action_title" in configuration)
+        assertEquals(AdaptyResult.Success(AdaptyUIDialogActionType.SECONDARY), result)
+    }
+
+    @Test
+    fun `openWebUrl method - sends url and open_in`() {
+        adaptyUIImpl.openWebUrl(url = "https://adapty.io", openIn = AdaptyWebPresentation.IN_APP_BROWSER)
+
+        assertEquals(AdaptyPluginMethod.OPEN_URL.methodName, fakeAdaptyPlugin.capturedRequestMethodName)
+        assertEquals(
+            buildJsonObject {
+                put("url", "https://adapty.io")
+                put("open_in", "browser_in_app")
+            },
+            fakeAdaptyPlugin.capturedRequestJson
+        )
+    }
+
 }

@@ -5,6 +5,19 @@ import com.adapty.kmp.AdaptyUIFlowsEventsObserver
 import com.adapty.kmp.AdaptyUIObserverModeResolver
 import com.adapty.kmp.AdaptyUISystemRequestsHandler
 import com.adapty.kmp.internal.AdaptyKMPInternal
+import com.adapty.kmp.OnInstallationDetailsListener
+import com.adapty.kmp.models.AdaptyErrorCode
+import com.adapty.kmp.models.AdaptyInstallationDetails
+import com.adapty.kmp.models.AdaptyOnboardingsAnalyticsEventUnknown
+import com.adapty.kmp.models.AdaptyOnboardingsEmailInput
+import com.adapty.kmp.models.AdaptyOnboardingsNumberInput
+import com.adapty.kmp.models.AdaptyPeriodUnit
+import com.adapty.kmp.models.AdaptyRenewalType
+import com.adapty.kmp.models.AdaptySubscriptionOfferIdentifier
+import com.adapty.kmp.models.AdaptySubscriptionOfferPaymentMode
+import com.adapty.kmp.models.AdaptySubscriptionOfferType
+import com.adapty.kmp.models.AdaptySubscriptionPeriod
+import kotlinx.serialization.json.putJsonObject
 import com.adapty.kmp.internal.AdaptyUIImpl
 import com.adapty.kmp.internal.plugin.AdaptyPluginEventHandler
 import com.adapty.kmp.internal.plugin.constants.AdaptyPluginEvent
@@ -1378,4 +1391,232 @@ class AdaptyEventsTest {
         val error = response.error.asAdaptyError()
         assertEquals("Test error message", error.message)
     }
+
+    // =========================================================================
+    // NATIVE BRIDGE SAMPLE TESTS
+    // =========================================================================
+
+    @Test
+    fun `flow view did perform action - decodes native system back sample`() = runTest(testDispatcher) {
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_PERFORM_ACTION, AdaptyBridgeSamples.FLOW_USER_ACTION_SYSTEM_BACK)
+        assertFlowViewId("99cc6779-cf80-4fca-ae3c-9d7a7bca0fed")
+        assertIs<AdaptyUIAction.AndroidSystemBackAction>(capturedAction)
+        assertEquals(listOf("didPerformAction"), capturedFlowEvents)
+    }
+
+    @Test
+    fun `flow view did start purchase - decodes native iOS and Android samples`() = runTest(testDispatcher) {
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_START_PURCHASE, AdaptyBridgeSamples.IOS_FLOW_PURCHASE_STARTED)
+        val iosProduct = assertNotNull(capturedProduct)
+        assertEquals("yearly.premium.6999", iosProduct.vendorProductId)
+        assertEquals("4f930955-b0e4-47c3-8bb9-abd1bbdccabd", iosProduct.adaptyProductId)
+        assertEquals(false, iosProduct.isFamilyShareable)
+        assertEquals("US", iosProduct.regionCode)
+        assertEquals(69.99, iosProduct.price.amount)
+        val iosSubscription = assertNotNull(iosProduct.subscription)
+        assertEquals("20770576", iosSubscription.groupIdentifier)
+        assertNull(iosSubscription.basePlanId)
+        val iosOffer = assertNotNull(iosSubscription.offer)
+        assertEquals(AdaptySubscriptionOfferIdentifier(id = null, type = AdaptySubscriptionOfferType.INTRODUCTORY), iosOffer.offerIdentifier)
+        assertEquals(AdaptySubscriptionOfferPaymentMode.FREE_TRIAL, iosOffer.phases.single().paymentMode)
+        assertEquals(0.0, iosOffer.phases.single().price.amount)
+
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_START_PURCHASE, AdaptyBridgeSamples.ANDROID_FLOW_PURCHASE_STARTED)
+        val androidSubscription = assertNotNull(capturedProduct?.subscription)
+        assertEquals("yearly-premium-6999-base", androidSubscription.basePlanId)
+        assertEquals(AdaptyRenewalType.AUTORENEWABLE, androidSubscription.renewalType)
+        assertNull(androidSubscription.groupIdentifier)
+        assertNull(androidSubscription.offer)
+        assertEquals(listOf("didStartPurchase", "didStartPurchase"), capturedFlowEvents)
+    }
+
+    @Test
+    fun `flow view did finish purchase - decodes native iOS success sample`() = runTest(testDispatcher) {
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_FINISH_PURCHASE, AdaptyBridgeSamples.IOS_FLOW_PURCHASE_COMPLETED_SUCCESS)
+
+        assertFlowViewId("88df97f8-ca94-43a4-bd4a-1749a89988e8")
+        val result = assertIs<AdaptyPurchaseResult.Success>(capturedPurchaseResult)
+        assertTrue(result.appleJwsTransaction!!.startsWith("eyJ0eXAiOiJKV1Qi"))
+        assertNull(result.googlePurchaseToken)
+        assertEquals("cbdabead-697c-4804-9ea5-7ccaa83411c7", result.profile.profileId)
+        val accessLevel = result.profile.accessLevels.getValue("premium")
+        assertEquals("app_store", accessLevel.store)
+        assertEquals("2025-12-26T13:36:09.931000+0000", accessLevel.activatedAt)
+        assertEquals("1000000123456789", result.profile.subscriptions.getValue("yearly.premium.6999").vendorTransactionId)
+        assertEquals("yearly.premium.6999", capturedProduct?.vendorProductId)
+    }
+
+    @Test
+    fun `flow view did finish purchase - decodes native Android success sample`() = runTest(testDispatcher) {
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_FINISH_PURCHASE, AdaptyBridgeSamples.ANDROID_FLOW_PURCHASE_COMPLETED_SUCCESS)
+
+        val result = assertIs<AdaptyPurchaseResult.Success>(capturedPurchaseResult)
+        assertTrue(result.googlePurchaseToken!!.startsWith("abcdefghijklmnopqrs."))
+        assertNull(result.appleJwsTransaction)
+        assertEquals("play_store", result.profile.accessLevels.getValue("premium").store)
+        val product = assertNotNull(capturedProduct)
+        assertEquals("weekly.premium.599", product.vendorProductId)
+        assertEquals("EUR", product.price.currencyCode)
+        assertEquals("€", product.price.currencySymbol)
+        assertTrue(product.payloadData!!.contains('\n'))
+        assertEquals("http://paywalls-14c3d623-2f3a-455a-aa86-ef83dff6913b.fnlfx.com/trest2", product.webPurchaseUrl)
+        assertEquals("weekly-premium-599-base", product.subscription?.basePlanId)
+        assertEquals(AdaptySubscriptionPeriod(unit = AdaptyPeriodUnit.WEEK, numberOfUnits = 1), product.subscription?.period)
+    }
+
+    @Test
+    fun `flow view did receive analytic event - passes native params through`() = runTest(testDispatcher) {
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_RECEIVE_ANALYTIC_EVENT, AdaptyBridgeSamples.FLOW_ANALYTIC_EVENT)
+
+        assertFlowViewId(AdaptyBridgeSamples.FLOW_VIEW_ID)
+        assertEquals("paywall_shown", capturedAnalyticName)
+        assertEquals(
+            buildJsonObject { put("source", "onboarding") },
+            jsonInstance.parseToJsonElement(capturedAnalyticParams!!)
+        )
+    }
+
+    @Test
+    fun `app review request with no registered handler triggers the native prompt`() = runTest(testDispatcher) {
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_REQUEST_APP_REVIEW, AdaptyBridgeSamples.FLOW_APP_REVIEW_REQUEST)
+
+        assertEquals(AdaptyPluginMethod.REQUEST_APP_REVIEW.methodName, fakeAdaptyPlugin.capturedRequestMethodName)
+    }
+
+    @Test
+    fun `onboarding on state updated action - decodes native input samples`() = runTest(testDispatcher) {
+        sendEventAndWait(AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION, AdaptyBridgeSamples.ONBOARDING_STATE_UPDATED_EMAIL_INPUT)
+        assertEquals("email", capturedElementId)
+        assertEquals(
+            AdaptyOnboardingsEmailInput("test@example.com"),
+            assertIs<AdaptyOnboardingsInputParams>(capturedStateParams).input
+        )
+        assertEquals(12, capturedMeta?.screenIndex)
+
+        sendEventAndWait(AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION, AdaptyBridgeSamples.ONBOARDING_STATE_UPDATED_NUMBER_INPUT)
+        assertEquals("age", capturedElementId)
+        assertEquals(
+            AdaptyOnboardingsNumberInput(25.0),
+            assertIs<AdaptyOnboardingsInputParams>(capturedStateParams).input
+        )
+    }
+
+    @Test
+    fun `onboarding on state updated action - decodes native empty multi select and partial date samples`() =
+        runTest(testDispatcher) {
+            sendEventAndWait(
+                AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION,
+                AdaptyBridgeSamples.ONBOARDING_STATE_UPDATED_MULTI_SELECT_EMPTY
+            )
+            assertEquals("goal", capturedElementId)
+            assertTrue(assertIs<AdaptyOnboardingsMultiSelectParams>(capturedStateParams).params.isEmpty())
+
+            sendEventAndWait(
+                AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION,
+                AdaptyBridgeSamples.ONBOARDING_STATE_UPDATED_DATE_PICKER_PARTIAL
+            )
+            assertEquals("birth_year", capturedElementId)
+            val date = assertIs<AdaptyOnboardingsDatePickerParams>(capturedStateParams)
+            assertNull(date.day)
+            assertNull(date.month)
+            assertEquals(1995, date.year)
+        }
+
+    @Test
+    fun `onboarding on analytics action - decodes native unknown event`() = runTest(testDispatcher) {
+        sendEventAndWait(AdaptyPluginEvent.ONBOARDING_ON_ANALYTICS_ACTION, AdaptyBridgeSamples.ONBOARDING_ANALYTICS_WITH_ELEMENT_ID)
+        assertEquals(AdaptyOnboardingsAnalyticsEventUnknown("button_clicked"), capturedEvent)
+        assertOnboardingViewId(AdaptyBridgeSamples.ONBOARDING_VIEW_ID)
+    }
+
+    @Test
+    fun `per-view onboarding observer receives only its own view's events`() = runTest(testDispatcher) {
+        val ownEvents = mutableListOf<String>()
+        val otherEvents = mutableListOf<String>()
+        fun observer(sink: MutableList<String>) = object : AdaptyUIOnboardingsEventsObserver {
+            override val mainUiScope: CoroutineScope get() = TestScope()
+            override fun onboardingViewDidFinishLoading(view: AdaptyUIOnboardingView, meta: AdaptyUIOnboardingMeta) {
+                sink.add(view.id)
+            }
+        }
+        adaptyUIImpl.registerOnboardingEventsListener(observer(ownEvents), AdaptyBridgeSamples.ONBOARDING_VIEW_ID)
+        adaptyUIImpl.registerOnboardingEventsListener(observer(otherEvents), "other_view_id")
+
+        sendEventAndWait(AdaptyPluginEvent.ONBOARDING_DID_FINISH_LOADING, AdaptyBridgeSamples.ONBOARDING_DID_FINISH_LOADING)
+
+        assertEquals(listOf(AdaptyBridgeSamples.ONBOARDING_VIEW_ID), ownEvents)
+        assertTrue(otherEvents.isEmpty())
+        adaptyUIImpl.unregisterOnboardingEventsListener(AdaptyBridgeSamples.ONBOARDING_VIEW_ID)
+        adaptyUIImpl.unregisterOnboardingEventsListener("other_view_id")
+    }
+
+    @Test
+    fun `installation details listener receives native success and fail events`() = runTest {
+        val adaptyImpl = AdaptyImpl(
+            adaptyPlugin = fakeAdaptyPlugin,
+            appMainScope = appMainScope
+        )
+        val received = mutableListOf<Any>()
+        adaptyImpl.setOnInstallationDetailsListener(object : OnInstallationDetailsListener {
+            override fun onInstallationDetailsSuccess(details: AdaptyInstallationDetails) {
+                received.add(details)
+            }
+
+            override fun onInstallationDetailsFailure(error: AdaptyError) {
+                received.add(error)
+            }
+        })
+
+        sendEventAndWait(AdaptyPluginEvent.ON_INSTALLATION_DETAILS_SUCCESS, AdaptyBridgeSamples.EVENT_INSTALLATION_DETAILS_SUCCESS)
+        testScheduler.advanceUntilIdle()
+        withContext(Dispatchers.Default) { kotlinx.coroutines.delay(500) }
+        testScheduler.advanceUntilIdle()
+        sendEventAndWait(AdaptyPluginEvent.ON_INSTALLATION_DETAILS_FAIL, AdaptyBridgeSamples.EVENT_INSTALLATION_DETAILS_FAIL)
+        testScheduler.advanceUntilIdle()
+        withContext(Dispatchers.Default) { kotlinx.coroutines.delay(500) }
+        testScheduler.advanceUntilIdle()
+
+        assertEquals(2, received.size)
+        assertEquals("some-install-id", assertIs<AdaptyInstallationDetails>(received[0]).installId)
+        assertEquals(AdaptyErrorCode.SERVER_ERROR, assertIs<AdaptyError>(received[1]).code)
+    }
+
+    // =========================================================================
+    // VALUES THIS SDK VERSION DOESN'T KNOW
+    // =========================================================================
+
+    @Test
+    fun `onboarding state update with an element or input type this version doesn't know is dropped, later events arrive`() =
+        runTest(testDispatcher) {
+            sendEventAndWait(
+                AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION,
+                AdaptyPluginResponseTemplate.getEventJsonString(
+                    AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION,
+                    mapOf("element_type" to "future_element")
+                )
+            )
+            val futureInput = buildJsonObject {
+                putJsonObject("view") { put("id", AdaptyFakeTestData.EVENT_VIEW_ID); put("placement_id", "p"); put("variation_id", "v") }
+                putJsonObject("meta") {
+                    put("onboarding_id", AdaptyFakeTestData.ONBOARDING_ID)
+                    put("screen_cid", AdaptyFakeTestData.SCREEN_CLIENT_ID)
+                    put("screen_index", 0)
+                    put("total_screens", 1)
+                }
+                putJsonObject("action") {
+                    put("element_id", "element-id")
+                    put("element_type", "input")
+                    putJsonObject("value") { put("type", "future_input"); put("value", "QA") }
+                }
+            }.toString()
+            sendEventAndWait(AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION, futureInput)
+            assertTrue(capturedOnboardingEvents.isEmpty())
+
+            sendEventAndWait(
+                AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION,
+                AdaptyPluginResponseTemplate.getEventJsonString(AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION)
+            )
+            assertEquals(listOf("onStateUpdatedAction"), capturedOnboardingEvents)
+        }
+
 }
