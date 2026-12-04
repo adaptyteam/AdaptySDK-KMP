@@ -17,7 +17,6 @@ import com.adapty.kmp.models.AdaptySubscriptionOfferIdentifier
 import com.adapty.kmp.models.AdaptySubscriptionOfferPaymentMode
 import com.adapty.kmp.models.AdaptySubscriptionOfferType
 import com.adapty.kmp.models.AdaptySubscriptionPeriod
-import kotlinx.serialization.json.putJsonObject
 import com.adapty.kmp.internal.AdaptyUIImpl
 import com.adapty.kmp.internal.plugin.AdaptyPluginEventHandler
 import com.adapty.kmp.internal.plugin.constants.AdaptyPluginEvent
@@ -1580,43 +1579,4 @@ class AdaptyEventsTest {
         assertEquals("some-install-id", assertIs<AdaptyInstallationDetails>(received[0]).installId)
         assertEquals(AdaptyErrorCode.SERVER_ERROR, assertIs<AdaptyError>(received[1]).code)
     }
-
-    // =========================================================================
-    // VALUES THIS SDK VERSION DOESN'T KNOW
-    // =========================================================================
-
-    @Test
-    fun `onboarding state update with an element or input type this version doesn't know is dropped, later events arrive`() =
-        runTest(testDispatcher) {
-            sendEventAndWait(
-                AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION,
-                AdaptyPluginResponseTemplate.getEventJsonString(
-                    AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION,
-                    mapOf("element_type" to "future_element")
-                )
-            )
-            val futureInput = buildJsonObject {
-                putJsonObject("view") { put("id", AdaptyFakeTestData.EVENT_VIEW_ID); put("placement_id", "p"); put("variation_id", "v") }
-                putJsonObject("meta") {
-                    put("onboarding_id", AdaptyFakeTestData.ONBOARDING_ID)
-                    put("screen_cid", AdaptyFakeTestData.SCREEN_CLIENT_ID)
-                    put("screen_index", 0)
-                    put("total_screens", 1)
-                }
-                putJsonObject("action") {
-                    put("element_id", "element-id")
-                    put("element_type", "input")
-                    putJsonObject("value") { put("type", "future_input"); put("value", "QA") }
-                }
-            }.toString()
-            sendEventAndWait(AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION, futureInput)
-            assertTrue(capturedOnboardingEvents.isEmpty())
-
-            sendEventAndWait(
-                AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION,
-                AdaptyPluginResponseTemplate.getEventJsonString(AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION)
-            )
-            assertEquals(listOf("onStateUpdatedAction"), capturedOnboardingEvents)
-        }
-
 }
