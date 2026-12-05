@@ -126,6 +126,11 @@ private fun PaywallsListScreen(
                     onClick = { onUiEvent(AppUiEvent.OnClickCycleFlowAssets) }
                 )
                 ListActionTile(
+                    title = "Load timeout",
+                    subtitle = uiState.flowLoadTimeout?.toString() ?: "Default (5s)",
+                    onClick = { onUiEvent(AppUiEvent.OnClickCycleFlowLoadTimeout) }
+                )
+                ListActionTile(
                     title = "View locale",
                     subtitle = uiState.customPaywallLocale.ifBlank { "none" },
                     onClick = { onUiEvent(AppUiEvent.OnClickCycleFlowLocale) }

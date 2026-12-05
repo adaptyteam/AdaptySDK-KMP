@@ -15,6 +15,7 @@ import com.adapty.kmp.models.AdaptyUIIOSPresentationStyle
 import com.adapty.kmp.models.AdaptyWebPresentation
 import com.adapty.kmp.models.AdaptyUIFlowView
 import com.adapty.kmp.models.AdaptyUIOnboardingView
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 data class AppUiState(
@@ -45,6 +46,7 @@ data class AppUiState(
     val flowTagsPreset: FlowTagsPreset = FlowTagsPreset.Default,
     val flowTimersPreset: FlowTimersPreset = FlowTimersPreset.Default,
     val flowAssetsPreset: FlowAssetsPreset = FlowAssetsPreset.Default,
+    val flowLoadTimeout: Duration? = null,
     val onboardingActionMode: FlowActionMode = FlowActionMode.App,
     val onboardingLinksPresentation: AdaptyWebPresentation = AdaptyWebPresentation.IN_APP_BROWSER,
     val onboardingDefaultAudience: Boolean = false,
@@ -177,6 +179,7 @@ sealed interface AppUiEvent {
     data object OnClickCycleFlowTags : AppUiEvent
     data object OnClickCycleFlowTimers : AppUiEvent
     data object OnClickCycleFlowAssets : AppUiEvent
+    data object OnClickCycleFlowLoadTimeout : AppUiEvent
     data object OnClickCycleFlowLocale : AppUiEvent
     data object OnClickCycleOnboardingActionMode : AppUiEvent
     data object OnClickToggleOnboardingLinks : AppUiEvent

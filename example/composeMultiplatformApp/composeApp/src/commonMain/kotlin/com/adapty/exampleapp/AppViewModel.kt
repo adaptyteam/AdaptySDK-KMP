@@ -17,6 +17,7 @@ import com.adapty.kmp.models.AdaptyInstallationDetails
 import com.adapty.kmp.models.AdaptyInstallationStatusDetermined
 import com.adapty.kmp.models.AdaptyOnboarding
 import com.adapty.kmp.models.AdaptyPaywallProduct
+import com.adapty.kmp.models.AdaptyPaywallFetchPolicy
 import com.adapty.kmp.models.AdaptyProfile
 import com.adapty.kmp.models.AdaptyProfileParameters
 import com.adapty.kmp.models.AdaptyPurchaseParameters
@@ -39,6 +40,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import com.adapty.kmp.models.AdaptyUIFlowView
@@ -333,6 +335,13 @@ class AppViewModel : ViewModel() {
                 AppLogger.d("Custom assets: ${uiState.value.flowAssetsPreset.title}")
             }
 
+            AppUiEvent.OnClickCycleFlowLoadTimeout -> {
+                _uiState.update {
+                    it.copy(flowLoadTimeout = listOf(null, 2.seconds, 200.milliseconds).after(it.flowLoadTimeout))
+                }
+                AppLogger.d("Flow load timeout: ${uiState.value.flowLoadTimeout ?: "default"}")
+            }
+
             AppUiEvent.OnClickCycleFlowLocale -> {
                 _uiState.update {
                     it.copy(customPaywallLocale = listOf("", "ar", "fr", "en").after(it.customPaywallLocale))
@@ -426,6 +435,14 @@ class AppViewModel : ViewModel() {
 
     private fun <T> List<T>.after(item: T): T = this[(indexOf(item) + 1) % size]
 
+    private suspend fun getFlow(
+        placementId: String,
+        fetchPolicy: AdaptyPaywallFetchPolicy = AdaptyPaywallFetchPolicy.Default
+    ): AdaptyResult<AdaptyFlow> {
+        val loadTimeout = _uiState.value.flowLoadTimeout ?: return Adapty.getFlow(placementId, fetchPolicy)
+        return Adapty.getFlow(placementId, fetchPolicy, loadTimeout)
+    }
+
     private fun loadSavedPaywalls() = viewModelScope.launch {
         _uiState.value.savedPaywallIds.forEach { id ->
             loadPaywallData(id)
@@ -440,7 +457,7 @@ class AppViewModel : ViewModel() {
 
     private fun loadPaywallData(id: String) = viewModelScope.launch {
 
-        Adapty.getFlow(placementId = id)
+        getFlow(placementId = id)
             .onSuccess {
                 _uiState.update { currentUiState ->
                     val updatedPaywalls = currentUiState.savedPaywalls.toMutableMap()
@@ -789,7 +806,7 @@ class AppViewModel : ViewModel() {
         AppLogger.d("Fetching custom flow...")
         _uiState.update { it.copy(isLoading = true) }
         var flow: AdaptyFlow? = null
-        Adapty.getFlow(
+        getFlow(
             placementId = customPaywallId,
             fetchPolicy = _uiState.value.selectedPolicy.toAdaptyPaywallFetchPolicy()
 

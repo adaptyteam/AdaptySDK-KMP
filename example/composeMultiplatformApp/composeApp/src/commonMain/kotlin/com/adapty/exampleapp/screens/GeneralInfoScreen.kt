@@ -794,14 +794,12 @@ private fun PaywallContentSection(
                     product = product,
                     onClick = { onUiEvent(AppUiEvent.OnClickProduct(product)) },
                     onOpenWebPaywall = { onUiEvent(AppUiEvent.OnClickOpenWebPaywallForProduct(product)) },
-                    onBuyAsUpgrade = if (getPlatform() == Platform.Android) {
-                        {
-                            val oldVendorProductId = products
-                                .firstOrNull { it.vendorProductId != product.vendorProductId }
-                                ?.vendorProductId
-                            onUiEvent(AppUiEvent.OnClickBuyAsUpgrade(product, oldVendorProductId))
-                        }
-                    } else null
+                    onBuyAsUpgrade = {
+                        val oldVendorProductId = products
+                            .firstOrNull { it.vendorProductId != product.vendorProductId }
+                            ?.vendorProductId
+                        onUiEvent(AppUiEvent.OnClickBuyAsUpgrade(product, oldVendorProductId))
+                    }
                 )
             }
         }
