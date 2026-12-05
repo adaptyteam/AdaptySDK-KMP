@@ -44,8 +44,8 @@ internal inline fun <reified T> String?.asAdaptyResultJsonResponse(): AdaptyPlug
         )
     )
 
-    val jsonElement = json.parseToJsonElement(jsonString).jsonObject
     return try {
+        val jsonElement = json.parseToJsonElement(jsonString).jsonObject
         when {
             AdaptyPluginResultJsonResponse.KEY_ERROR in jsonElement -> {
                 val error =
@@ -91,7 +91,18 @@ internal fun <T, R> AdaptyPluginResultJsonResponse<T>?.asAdaptyResult(transform:
     if (this == null) return AdaptyResult.Error(error = internalPluginError)
 
     return when (this) {
-        is AdaptyPluginResultJsonResponse.Success -> AdaptyResult.Success(transform(data))
+        is AdaptyPluginResultJsonResponse.Success -> try {
+            AdaptyResult.Success(transform(data))
+        } catch (e: Exception) {
+            AdaptyResult.Error(
+                error = AdaptyError(
+                    code = AdaptyErrorCode.INTERNAL_PLUGIN_ERROR,
+                    message = "Internal plugin error while parsing response",
+                    detail = e.message,
+                )
+            )
+        }
+
         is AdaptyPluginResultJsonResponse.Error -> AdaptyResult.Error(error = error.asAdaptyError())
     }
 }

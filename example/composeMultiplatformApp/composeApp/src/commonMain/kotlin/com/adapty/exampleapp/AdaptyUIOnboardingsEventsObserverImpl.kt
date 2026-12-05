@@ -29,6 +29,7 @@ import kotlinx.coroutines.MainScope
 
 class AdaptyUIOnboardingsEventsObserverImpl(
     private val uiCoroutineScope: CoroutineScope = MainScope(),
+    private val actionMode: () -> FlowActionMode = { FlowActionMode.App },
 ) : AdaptyUIOnboardingsEventsObserver {
 
     override val mainUiScope: CoroutineScope get() = uiCoroutineScope
@@ -53,6 +54,7 @@ class AdaptyUIOnboardingsEventsObserverImpl(
         actionId: String
     ) {
         AppLogger.d("Onboarding view on close action of view $view with meta $meta and actionId $actionId")
+        if (actionMode() == FlowActionMode.SdkDefault) super.onboardingViewOnCloseAction(view, meta, actionId)
     }
 
     override fun onboardingViewOnPaywallAction(
@@ -61,6 +63,7 @@ class AdaptyUIOnboardingsEventsObserverImpl(
         actionId: String
     ) {
         AppLogger.d("Onboarding view on paywall action of view $view with meta $meta and actionId $actionId")
+        if (actionMode() == FlowActionMode.SdkDefault) super.onboardingViewOnPaywallAction(view, meta, actionId)
     }
 
     override fun onboardingViewOnCustomAction(

@@ -33,7 +33,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,7 +47,6 @@ import com.adapty.kmp.models.exceptionOrNull
 import com.adapty.kmp.models.getOrNull
 import kmpadapty.example.composeapp.generated.resources.Res
 import kmpadapty.example.composeapp.generated.resources.ic_close
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 
 
@@ -99,10 +97,10 @@ fun ListSection(
 @Composable
 fun ListProductTile(
     product: AdaptyPaywallProduct,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    onOpenWebPaywall: () -> Unit = {},
+    onBuyAsUpgrade: (() -> Unit)? = null
 ) {
-    val coroutineScope = rememberCoroutineScope()
-
     Card(
         modifier = Modifier
             .padding(8.dp)
@@ -164,14 +162,15 @@ fun ListProductTile(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Button(
-                onClick = {
-                    coroutineScope.launch {
-                        Adapty.openWebPaywall(product = product)
-                    }
-                }
-            ) {
+            Button(onClick = onOpenWebPaywall) {
                 Text("Open Web Paywall (with product)")
+            }
+
+            if (onBuyAsUpgrade != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Button(onClick = onBuyAsUpgrade) {
+                    Text("Buy as upgrade (prorated)")
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))

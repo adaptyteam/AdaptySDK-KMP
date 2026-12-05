@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.adapty.exampleapp.AppUiEvent
 import com.adapty.exampleapp.AppUiState
 import com.adapty.exampleapp.AppViewModel
+import com.adapty.exampleapp.Constants
 import com.adapty.exampleapp.Platform
 import com.adapty.exampleapp.components.ListActionTile
 import com.adapty.exampleapp.components.ListSection
@@ -34,7 +35,6 @@ import com.adapty.exampleapp.components.ListTextTile
 import com.adapty.exampleapp.components.ListToggleTile
 import com.adapty.exampleapp.getPlatform
 import com.adapty.kmp.models.AdaptyUIIOSPresentationStyle
-import com.adapty.kmp.models.AdaptyWebPresentation
 
 @Composable
 fun OnBoardingScreen(
@@ -123,6 +123,30 @@ private fun OnboardingListScreen(
                     onChanged = { onUiEvent(AppUiEvent.OnChangeOnboardingLocale(it)) },
                     placeholder = "Enter onboarding locale (e.g., en, es, fr)"
                 )
+                ListActionTile(
+                    title = "Add onboarding example_ab_test",
+                    onClick = { onUiEvent(AppUiEvent.OnNewOnboardingIdAdded(Constants.EXAMPLE_PAYWALL_ID)) }
+                )
+                ListActionTile(
+                    title = "Onboarding actions",
+                    subtitle = uiState.onboardingActionMode.title,
+                    onClick = { onUiEvent(AppUiEvent.OnClickCycleOnboardingActionMode) }
+                )
+                ListActionTile(
+                    title = "Onboarding links",
+                    subtitle = uiState.onboardingLinksPresentation.name,
+                    onClick = { onUiEvent(AppUiEvent.OnClickToggleOnboardingLinks) }
+                )
+                ListActionTile(
+                    title = "Load (default audience)",
+                    subtitle = uiState.onboardingDefaultAudience.toString(),
+                    onClick = { onUiEvent(AppUiEvent.OnClickToggleOnboardingDefaultAudience) }
+                )
+                ListActionTile(
+                    title = "Present last onboarding",
+                    isActive = uiState.lastOnboardingView != null,
+                    onClick = { onUiEvent(AppUiEvent.OnClickPresentLastOnboarding) }
+                )
             }
         }
 
@@ -167,7 +191,7 @@ private fun OnboardingListScreen(
                                     AppUiEvent.OnClickPresentOnboarding(
                                         onboarding = onboarding,
                                         presentationStyle = AdaptyUIIOSPresentationStyle.FULLSCREEN,
-                                        externalUrlsPresentation = AdaptyWebPresentation.IN_APP_BROWSER
+                                        externalUrlsPresentation = uiState.onboardingLinksPresentation
                                     )
                                 )
                             }
@@ -182,7 +206,7 @@ private fun OnboardingListScreen(
                                         AppUiEvent.OnClickPresentOnboarding(
                                             onboarding = onboarding,
                                             presentationStyle = AdaptyUIIOSPresentationStyle.PAGESHEET,
-                                            externalUrlsPresentation = AdaptyWebPresentation.IN_APP_BROWSER
+                                            externalUrlsPresentation = uiState.onboardingLinksPresentation
                                         )
                                     )
                                 }
