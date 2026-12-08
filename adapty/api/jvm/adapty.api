@@ -395,6 +395,7 @@ public final class com/adapty/kmp/models/AdaptyErrorCode : java/lang/Enum {
 	public static final field AUTHENTICATION_ERROR Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field BAD_REQUEST Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field BILLING_ERROR Lcom/adapty/kmp/models/AdaptyErrorCode;
+	public static final field BILLING_NETWORK_ERROR Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field BILLING_PLAN_UNAVAILABLE Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field BILLING_SERVICE_DISCONNECTED Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field BILLING_SERVICE_TIMEOUT Lcom/adapty/kmp/models/AdaptyErrorCode;
@@ -412,6 +413,7 @@ public final class com/adapty/kmp/models/AdaptyErrorCode : java/lang/Enum {
 	public static final field EMPTY_RESULT Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field ENCODING_FAILED Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field FEATURE_NOT_SUPPORTED Lcom/adapty/kmp/models/AdaptyErrorCode;
+	public static final field FETCH_SUBSCRIPTION_STATUS_FAILED Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field FETCH_TIMEOUT_ERROR Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field INTERNAL_PLUGIN_ERROR Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field INVALID_ACTION_URL Lcom/adapty/kmp/models/AdaptyErrorCode;
@@ -433,6 +435,7 @@ public final class com/adapty/kmp/models/AdaptyErrorCode : java/lang/Enum {
 	public static final field PAYMENT_CANCELLED Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field PAYMENT_INVALID Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field PAYMENT_NOT_ALLOWED Lcom/adapty/kmp/models/AdaptyErrorCode;
+	public static final field PAYMENT_PENDING_ERROR Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field PENDING_PURCHASE Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field PLATFORM_NOT_SUPPORTED Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field PLATFORM_VIEW Lcom/adapty/kmp/models/AdaptyErrorCode;
@@ -446,7 +449,9 @@ public final class com/adapty/kmp/models/AdaptyErrorCode : java/lang/Enum {
 	public static final field RESOLVER_FAILURE Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field SERVER_ERROR Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field UNAUTHORIZED_REQUEST_DATA Lcom/adapty/kmp/models/AdaptyErrorCode;
+	public static final field UNIDENTIFIED_USER_LOGOUT Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field UNKNOWN Lcom/adapty/kmp/models/AdaptyErrorCode;
+	public static final field UNKNOWN_TRANSACTION_ID Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field UNSUPPORTED_DATA Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field UNSUPPORTED_URL_SCHEME Lcom/adapty/kmp/models/AdaptyErrorCode;
 	public static final field WEB_KIT Lcom/adapty/kmp/models/AdaptyErrorCode;

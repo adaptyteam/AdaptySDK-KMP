@@ -10,7 +10,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.doubleOrNull
@@ -77,14 +76,7 @@ internal fun JsonObject.toMapOfAny(): Map<String, Any> = this.mapValues { (_, va
         }
 
         is JsonObject -> value.toMapOfAny()
-        is JsonArray -> value.map { element ->
-
-            when (element) {
-                is JsonPrimitive -> element.contentOrNull ?: element.toString()
-                is JsonObject -> element.toMapOfAny()
-                else -> element.toString()
-            }
-        }
+        is JsonArray -> value.map { it.toAnyOrNull() }
 
         else -> value.toString()
     }

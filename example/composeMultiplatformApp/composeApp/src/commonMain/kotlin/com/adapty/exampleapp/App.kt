@@ -69,12 +69,14 @@ fun App() {
                 AdaptyUIFlowsEventsObserverImpl(
                     uiCoroutineScope = coroutineScope,
                     uriHandler = localUriHandler,
-                    isKeptAlive = appViewModel::isKeptAlive
+                    isKeptAlive = appViewModel::isKeptAlive,
+                    flowActionMode = appViewModel::flowActionMode
                 )
             )
             AdaptyUI.setOnboardingsEventsObserver(
                 AdaptyUIOnboardingsEventsObserverImpl(
-                    uiCoroutineScope = coroutineScope
+                    uiCoroutineScope = coroutineScope,
+                    actionMode = appViewModel::onboardingActionMode
                 )
             )
         }
