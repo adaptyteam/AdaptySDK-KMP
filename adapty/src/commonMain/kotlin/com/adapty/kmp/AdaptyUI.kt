@@ -6,6 +6,7 @@ import com.adapty.kmp.internal.AdaptyUIImpl
 import com.adapty.kmp.models.AdaptyCustomAsset
 import com.adapty.kmp.models.AdaptyErrorCode
 import com.adapty.kmp.models.AdaptyFlow
+import com.adapty.kmp.models.AdaptyUILocalizationStrategy
 import com.adapty.kmp.models.AdaptyOnboarding
 import com.adapty.kmp.models.AdaptyProductIdentifier
 import com.adapty.kmp.models.AdaptyPurchaseParameters
@@ -161,13 +162,32 @@ internal interface AdaptyUIContract {
 
 
     /**
-     * Creates a flow view that can be presented to the user (cross_platform 4.0.0).
+     * Creates a flow view that can be presented to the user.
      *
      * @param flow The [AdaptyFlow] model used to build the view.
+     * @param preferredLocales The user's locales in order of preference, for example the device
+     * languages. Pass an empty list to show the flow's default localization.
+     * [AdaptyUIFlowView.locale] reports the localization that was chosen.
+     * @param localizationStrategy How [preferredLocales] are matched to the flow's localizations.
      * @param customLayoutId The id of a custom layout to render instead of the one resolved
      * automatically for the current device
      * @return [AdaptyResult] containing the created [AdaptyUIFlowView] or an error.
      */
+    suspend fun createFlowView(
+        flow: AdaptyFlow,
+        preferredLocales: List<String>,
+        localizationStrategy: AdaptyUILocalizationStrategy = AdaptyUILocalizationStrategy.AUTO,
+        customLayoutId: String? = null,
+        loadTimeout: Duration? = null,
+        preloadProducts: Boolean = false,
+        customTags: Map<String, String>? = null,
+        customTimers: Map<String, LocalDateTime>? = null,
+        customAssets: Map<String, AdaptyCustomAsset>? = null,
+        productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? = null
+    ): AdaptyResult<AdaptyUIFlowView>
+
+    /** Pre-4.6.0 signature, kept so binaries compiled against it keep linking. */
+    @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
     suspend fun createFlowView(
         flow: AdaptyFlow,
         locale: String? = null,
@@ -178,7 +198,17 @@ internal interface AdaptyUIContract {
         customTimers: Map<String, LocalDateTime>? = null,
         customAssets: Map<String, AdaptyCustomAsset>? = null,
         productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? = null
-    ): AdaptyResult<AdaptyUIFlowView>
+    ): AdaptyResult<AdaptyUIFlowView> = createFlowView(
+        flow = flow,
+        preferredLocales = listOfNotNull(locale),
+        customLayoutId = customLayoutId,
+        loadTimeout = loadTimeout,
+        preloadProducts = preloadProducts,
+        customTags = customTags,
+        customTimers = customTimers,
+        customAssets = customAssets,
+        productPurchaseParams = productPurchaseParams,
+    )
 
     /** Presents the provided flow view (cross_platform 4.0.0). */
     suspend fun presentFlowView(

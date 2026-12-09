@@ -184,6 +184,7 @@ private fun NativeUIExampleApp() {
                                                 context = context,
                                                 viewModelStoreOwner = activity,
                                                 flow = flow,
+                                                preferredLocales = listOf(java.util.Locale.getDefault().toLanguageTag()),
                                                 observer = object : AdaptyUIFlowsEventsObserver {
                                                     override fun flowViewDidPerformAction(
                                                         view: AdaptyUIFlowView,
