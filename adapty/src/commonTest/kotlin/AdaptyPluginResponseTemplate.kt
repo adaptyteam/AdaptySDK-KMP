@@ -35,6 +35,7 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 
 object AdaptyPluginResponseTemplate {
 
@@ -478,6 +479,7 @@ object AdaptyPluginResponseTemplate {
             buildFlowViewWebPaymentEvent(params)
 
         AdaptyPluginEvent.FLOW_VIEW_DID_ASK_PERMISSION -> buildFlowViewAskPermissionEvent(params)
+        AdaptyPluginEvent.FLOW_VIEW_DID_ASK_LOCALIZATION -> buildFlowViewAskLocalizationEvent(params)
         AdaptyPluginEvent.FLOW_VIEW_DID_REQUEST_APP_REVIEW -> buildFlowViewOnlyEvent()
         AdaptyPluginEvent.FLOW_VIEW_OBSERVER_DID_INITIATE_PURCHASE -> buildFlowViewObserverPurchaseEvent()
         AdaptyPluginEvent.FLOW_VIEW_OBSERVER_DID_INITIATE_RESTORE -> buildFlowViewObserverRestoreEvent()
@@ -672,6 +674,20 @@ object AdaptyPluginResponseTemplate {
             put("permission", permission)
         }.toString()
     }
+
+    // Sent before the view exists, so it carries no view.
+    @Suppress("UNCHECKED_CAST")
+    private fun buildFlowViewAskLocalizationEvent(params: Map<String, Any?>): String = buildJsonObject {
+        put("event_id", params["event_id"] as? String ?: "loc_event_1")
+        put("resolver_id", params["resolver_id"] as? String ?: "kmp_0")
+        putJsonArray("preferred_locales") {
+            (params["preferred_locales"] as? List<String> ?: listOf("pt-BR", "en")).forEach { add(it) }
+        }
+        putJsonArray("locales") {
+            (params["locales"] as? List<String> ?: listOf("en", "pt")).forEach { add(it) }
+        }
+        (params["default_locale"] as? String)?.let { put("default_locale", it) }
+    }.toString()
 
     private fun buildFlowViewObserverPurchaseEvent(
         eventId: String = "observer_event_1"

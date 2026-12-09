@@ -1,5 +1,6 @@
 import com.adapty.kmp.internal.AdaptyKMPInternal
 import com.adapty.kmp.internal.AdaptyUIImpl
+import com.adapty.kmp.internal.AdaptyUILocalizationResolvers
 import com.adapty.kmp.internal.plugin.constants.AdaptyPluginMethod
 import com.adapty.kmp.internal.plugin.request.AdaptyUICreateOnboardingViewRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyUICreateFlowViewRequest
@@ -7,6 +8,7 @@ import com.adapty.kmp.internal.plugin.request.AdaptyUIDialogRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyUIDestroyViewRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyUIDismissViewRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyUIIOSPresentationStyleRequest
+import com.adapty.kmp.internal.plugin.request.AdaptyUILocalizationStrategyRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyUIPresentViewRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyUIShowDialogRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyWebPresentationRequest
@@ -20,6 +22,8 @@ import com.adapty.kmp.internal.plugin.request.asAdaptyFlow
 import com.adapty.kmp.internal.utils.jsonInstance
 import com.adapty.kmp.models.AdaptyUIDialogActionType
 import com.adapty.kmp.models.AdaptyUIFlowView
+import com.adapty.kmp.models.AdaptyUILocalizationResolver
+import com.adapty.kmp.models.AdaptyUILocalizationStrategy
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -70,12 +74,13 @@ class AdaptyUIImplTest {
 
         fakeAdaptyPlugin.verifyApiCallResultBehavior(
             apiCall = {
-                adaptyUIImpl.createFlowView(flow = flow, locale = AdaptyFakeTestData.LOCALE)
+                adaptyUIImpl.createFlowView(flow = flow, preferredLocales = listOf(AdaptyFakeTestData.LOCALE))
             },
             method = AdaptyPluginMethod.CREATE_FLOW_VIEW,
             param = AdaptyUICreateFlowViewRequest(
                 flow = flow.asAdaptyFlowRequest(),
-                locale = AdaptyFakeTestData.LOCALE,
+                preferredLocales = listOf(AdaptyFakeTestData.LOCALE),
+                localizationStrategy = AdaptyUILocalizationStrategyRequest(resolver = "auto"),
                 loadTimeOutInSeconds = null,
                 preloadProducts = false
             ),
@@ -311,6 +316,7 @@ class AdaptyUIImplTest {
 
         val result = adaptyUIImpl.createFlowView(
             flow = flow,
+            preferredLocales = emptyList(),
             customLayoutId = "tablet_layout",
             loadTimeout = 3.seconds,
             preloadProducts = true
@@ -333,12 +339,50 @@ class AdaptyUIImplTest {
         assertEquals(JsonPrimitive("all"), grid["platforms"])
         assertEquals(buildJsonArray { add(320) }, grid["h_breakpoints"])
         assertEquals(buildJsonArray { add(0) }, grid["cells"])
+        assertEquals(buildJsonArray { add("en"); add("pt-BR") }, uiSchema["locales"])
+        assertEquals(JsonPrimitive("en"), uiSchema["default_locale"])
         assertEquals(
             AdaptyResult.Success(
                 AdaptyUIFlowView(id = "mock_flow_view_123", placementId = "test_placement", variationId = "variation_123")
             ),
             result
         )
+    }
+
+    @Test
+    fun `createFlowView method - sends preferred locales and built-in strategy without custom id`() = runTest {
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE)
+
+        adaptyUIImpl.createFlowView(
+            flow = AdaptyFakeTestData.getFlow(),
+            preferredLocales = listOf("pt-BR", "en"),
+            localizationStrategy = AdaptyUILocalizationStrategy.SYSTEM
+        )
+
+        val request = fakeAdaptyPlugin.capturedRequestJson
+        assertEquals(buildJsonArray { add("pt-BR"); add("en") }, request["preferred_locales"])
+        assertEquals(buildJsonObject { put("resolver", "system") }, request["localization_strategy"])
+    }
+
+    @OptIn(AdaptyKMPInternal::class)
+    @Test
+    fun `createFlowView method - custom strategy sends its resolver id and unregisters it after the call`() = runTest {
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE)
+
+        adaptyUIImpl.createFlowView(
+            flow = AdaptyFakeTestData.getFlow(),
+            preferredLocales = listOf("en"),
+            localizationStrategy = AdaptyUILocalizationStrategy.custom(
+                resolver = { _, _ -> "en" },
+                fallbackResolver = AdaptyUILocalizationResolver.LEGACY
+            )
+        )
+
+        val strategy = fakeAdaptyPlugin.capturedRequestJson.getValue("localization_strategy").jsonObject
+        assertEquals(JsonPrimitive("legacy"), strategy["resolver"])
+        val customId = strategy.getValue("custom_id").jsonPrimitive.content
+        assertTrue(customId.startsWith("kmp_"))
+        assertNull(AdaptyUILocalizationResolvers.resolverFor(customId))
     }
 
     @Test

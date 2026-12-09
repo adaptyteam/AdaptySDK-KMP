@@ -27,6 +27,7 @@ import com.adapty.kmp.models.AdaptyUIIOSPresentationStyle
 import com.adapty.kmp.models.AdaptyWebPresentation
 import com.adapty.kmp.models.onError
 import com.adapty.kmp.models.onSuccess
+import androidx.compose.ui.text.intl.LocaleList
 import kmpadapty.example.composeapp.generated.resources.Res
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.delay
@@ -494,12 +495,17 @@ class AppViewModel : ViewModel() {
 
     }
 
+    // The locale typed on the Paywall screen, or else the device's locales.
+    private fun preferredLocales(): List<String> =
+        _uiState.value.customPaywallLocale.takeIf { it.isNotBlank() }?.let { listOf(it) }
+            ?: LocaleList.current.localeList.map { it.toLanguageTag() }
+
     private fun presentPaywallView(flow: AdaptyFlow) =
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             AdaptyUI.createFlowView(
                 flow = flow,
-                locale = _uiState.value.customPaywallLocale.takeIf { it.isNotBlank() }
+                preferredLocales = preferredLocales()
             )
                 .onSuccess { view ->
                     _uiState.update { it.copy(lastFlowView = view) }
@@ -515,7 +521,7 @@ class AppViewModel : ViewModel() {
         // Release the previously kept view first: it was dismissed with destroy = false.
         _uiState.value.keptAliveFlowView?.destroy()
         _uiState.update { it.copy(keptAliveFlowView = null) }
-        AdaptyUI.createFlowView(flow = flow)
+        AdaptyUI.createFlowView(flow = flow, preferredLocales = preferredLocales())
             .onSuccess { view ->
                 _uiState.update { it.copy(keptAliveFlowView = view, lastFlowView = view) }
                 view.present()
@@ -593,12 +599,12 @@ class AppViewModel : ViewModel() {
             ) + state.flowTagsPreset.tags
             val customTimers = customTimers(state.flowTimersPreset)
             val customAssets = customAssets(state.flowAssetsPreset)
-            val locale = state.customPaywallLocale.takeIf { it.isNotBlank() }
-            AppLogger.d("createFlowView locale=$locale customTags=$customTags customTimers(UTC)=$customTimers customAssets=${customAssets.keys}")
+            val preferredLocales = preferredLocales()
+            AppLogger.d("createFlowView preferredLocales=$preferredLocales customTags=$customTags customTimers(UTC)=$customTimers customAssets=${customAssets.keys}")
 
             AdaptyUI.createFlowView(
                 flow = flow,
-                locale = locale,
+                preferredLocales = preferredLocales,
                 preloadProducts = loadProducts,
                 customTags = customTags,
                 customTimers = customTimers,

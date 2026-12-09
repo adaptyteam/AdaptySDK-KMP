@@ -499,7 +499,9 @@ internal object AdaptyFakeTestData {
         "variations": [$FLOW_VARIATION],
         "ui_schema": {
             "layouts": [{"flow_layout_id": "layout1"}],
-            "grids": [{"platforms": "all", "h_breakpoints": [320], "cells": [0]}]
+            "grids": [{"platforms": "all", "h_breakpoints": [320], "cells": [0]}],
+            "locales": ["en", "pt-BR"],
+            "default_locale": "en"
         },
         "response_created_at": 1704067200000
     }}"""

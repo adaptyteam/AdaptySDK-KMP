@@ -4,6 +4,7 @@
 package com.adapty.kmp
 
 import com.adapty.kmp.internal.AdaptyKMPInternal
+import com.adapty.kmp.internal.AdaptyUILocalizationResolvers
 import com.adapty.kmp.internal.plugin.AdaptyPluginEventHandler
 import com.adapty.kmp.internal.plugin.request.createFlowViewRequestJsonString
 import com.adapty.kmp.internal.plugin.request.createOnboardingViewRequestJsonString
@@ -12,6 +13,7 @@ import com.adapty.kmp.models.AdaptyFlow
 import com.adapty.kmp.models.AdaptyOnboarding
 import com.adapty.kmp.models.AdaptyProductIdentifier
 import com.adapty.kmp.models.AdaptyPurchaseParameters
+import com.adapty.kmp.models.AdaptyUILocalizationStrategy
 import com.adapty.kmp.models.AdaptyWebPresentation
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.datetime.LocalDateTime
@@ -26,13 +28,17 @@ import platform.UIKit.UIViewController
  *
  * @param flow The [AdaptyFlow] to display.
  * @param observer An [AdaptyUIFlowsEventsObserver] to receive flow lifecycle and interaction events.
+ * @param preferredLocales The user's locales in order of preference. Pass an empty list to show
+ * the flow's default localization.
+ * @param localizationStrategy How [preferredLocales] are matched to the flow's localizations.
  *
  * @return [AdaptyNativeFlowView] wrapping the native [UIViewController].
  */
 public fun AdaptyUI.createNativeFlowView(
     flow: AdaptyFlow,
     observer: AdaptyUIFlowsEventsObserver,
-    locale: String? = null,
+    preferredLocales: List<String>,
+    localizationStrategy: AdaptyUILocalizationStrategy = AdaptyUILocalizationStrategy.AUTO,
     customLayoutId: String? = null,
     customTags: Map<String, String>? = null,
     customTimers: Map<String, LocalDateTime>? = null,
@@ -40,9 +46,12 @@ public fun AdaptyUI.createNativeFlowView(
     productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? = null,
 ): AdaptyNativeFlowView {
     val viewId = flow.createNativePlatformViewId()
+    val resolverId = localizationStrategy.customResolver?.let { AdaptyUILocalizationResolvers.register(it) }
     val jsonString = createFlowViewRequestJsonString(
         flow = flow,
-        locale = locale,
+        preferredLocales = preferredLocales,
+        localizationStrategy = localizationStrategy,
+        resolverId = resolverId,
         customLayoutId = customLayoutId,
         customTags = customTags,
         customTimers = customTimers,
@@ -65,9 +74,32 @@ public fun AdaptyUI.createNativeFlowView(
 
     return AdaptyNativeFlowView(
         viewController = viewController,
-        viewId = viewId
+        viewId = viewId,
+        resolverId = resolverId,
     )
 }
+
+/** Pre-4.6.0 signature, kept so binaries compiled against it keep linking. */
+@Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+public fun AdaptyUI.createNativeFlowView(
+    flow: AdaptyFlow,
+    observer: AdaptyUIFlowsEventsObserver,
+    locale: String? = null,
+    customLayoutId: String? = null,
+    customTags: Map<String, String>? = null,
+    customTimers: Map<String, LocalDateTime>? = null,
+    customAssets: Map<String, AdaptyCustomAsset>? = null,
+    productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? = null,
+): AdaptyNativeFlowView = createNativeFlowView(
+    flow = flow,
+    observer = observer,
+    preferredLocales = listOfNotNull(locale),
+    customLayoutId = customLayoutId,
+    customTags = customTags,
+    customTimers = customTimers,
+    customAssets = customAssets,
+    productPurchaseParams = productPurchaseParams,
+)
 
 /**
  * Creates a native iOS [UIViewController] containing an onboarding view that can be

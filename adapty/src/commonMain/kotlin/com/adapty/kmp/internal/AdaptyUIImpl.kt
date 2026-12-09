@@ -16,6 +16,9 @@ import com.adapty.kmp.internal.plugin.execute
 import com.adapty.kmp.internal.plugin.constants.AdaptyPluginEvent
 import com.adapty.kmp.internal.plugin.constants.AdaptyPluginMethod
 import com.adapty.kmp.internal.plugin.request.AdaptyFlowAnswerPermissionRequest
+import com.adapty.kmp.internal.plugin.request.AdaptyFlowAnswerLocalizationRequest
+import com.adapty.kmp.internal.plugin.request.AdaptyUILocalizationStrategyRequest
+import com.adapty.kmp.internal.plugin.request.asAdaptyUILocalizationStrategyRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyObserverEventRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyUIOpenUrlRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyUICreateOnboardingViewRequest
@@ -46,6 +49,7 @@ import com.adapty.kmp.internal.plugin.response.AdaptyOnboardingViewEventOnCustom
 import com.adapty.kmp.internal.plugin.response.AdaptyOnboardingViewEventOnPaywallActionResponse
 import com.adapty.kmp.internal.plugin.response.AdaptyOnboardingViewEventOnStateUpdatedActionResponse
 import com.adapty.kmp.internal.plugin.response.AdaptyFlowViewDidAskPermissionResponse
+import com.adapty.kmp.internal.plugin.response.AdaptyFlowViewDidAskLocalizationResponse
 import com.adapty.kmp.internal.plugin.response.AdaptyFlowViewDidReceiveAnalyticEventResponse
 import com.adapty.kmp.internal.plugin.response.AdaptyFlowViewObserverDidInitiatePurchaseResponse
 import com.adapty.kmp.internal.plugin.response.AdaptyFlowViewObserverDidInitiateRestoreResponse
@@ -88,6 +92,8 @@ import com.adapty.kmp.models.AdaptyUIAction
 import com.adapty.kmp.models.AdaptyUIDialogActionType
 import com.adapty.kmp.models.AdaptyUIFlowView
 import com.adapty.kmp.models.AdaptyUIIOSPresentationStyle
+import com.adapty.kmp.models.AdaptyUILocalizationSource
+import com.adapty.kmp.models.AdaptyUILocalizationStrategy
 import com.adapty.kmp.models.AdaptyUIOnboardingView
 import com.adapty.kmp.models.AdaptyUIPermissionResult
 import com.adapty.kmp.models.AdaptyWebPresentation
@@ -206,7 +212,40 @@ internal class AdaptyUIImpl(
 
     override suspend fun createFlowView(
         flow: AdaptyFlow,
-        locale: String?,
+        preferredLocales: List<String>,
+        localizationStrategy: AdaptyUILocalizationStrategy,
+        customLayoutId: String?,
+        loadTimeout: Duration?,
+        preloadProducts: Boolean,
+        customTags: Map<String, String>?,
+        customTimers: Map<String, LocalDateTime>?,
+        customAssets: Map<String, AdaptyCustomAsset>?,
+        productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>?
+    ): AdaptyResult<AdaptyUIFlowView> {
+        // Native asks a custom resolver only while the view is being created.
+        val resolverId = localizationStrategy.customResolver?.let { AdaptyUILocalizationResolvers.register(it) }
+        try {
+            return createFlowView(
+                flow = flow,
+                preferredLocales = preferredLocales,
+                localizationStrategy = localizationStrategy.asAdaptyUILocalizationStrategyRequest(resolverId),
+                customLayoutId = customLayoutId,
+                loadTimeout = loadTimeout,
+                preloadProducts = preloadProducts,
+                customTags = customTags,
+                customTimers = customTimers,
+                customAssets = customAssets,
+                productPurchaseParams = productPurchaseParams,
+            )
+        } finally {
+            resolverId?.let { AdaptyUILocalizationResolvers.unregister(it) }
+        }
+    }
+
+    private suspend fun createFlowView(
+        flow: AdaptyFlow,
+        preferredLocales: List<String>,
+        localizationStrategy: AdaptyUILocalizationStrategyRequest,
         customLayoutId: String?,
         loadTimeout: Duration?,
         preloadProducts: Boolean,
@@ -219,7 +258,8 @@ internal class AdaptyUIImpl(
             method = AdaptyPluginMethod.CREATE_FLOW_VIEW,
             request = AdaptyUICreateFlowViewRequest(
                 flow = flow.asAdaptyFlowRequest(),
-                locale = locale,
+                preferredLocales = preferredLocales,
+                localizationStrategy = localizationStrategy,
                 customLayoutId = customLayoutId,
                 loadTimeOutInSeconds = loadTimeout?.inWholeMilliseconds?.toDouble()?.div(1000.0),
                 preloadProducts = preloadProducts,
@@ -300,6 +340,14 @@ internal class AdaptyUIImpl(
                 status = if (granted) "granted" else "denied",
                 detail = detail
             ),
+            onResult = {}
+        )
+    }
+
+    private fun answerLocalization(eventId: String, result: String?) {
+        adaptyPlugin.execute<AdaptyFlowAnswerLocalizationRequest, Unit>(
+            method = AdaptyPluginMethod.FLOW_VIEW_DID_ANSWER_LOCALIZATION,
+            request = AdaptyFlowAnswerLocalizationRequest(eventId = eventId, result = result),
             onResult = {}
         )
     }
@@ -500,6 +548,25 @@ internal class AdaptyUIImpl(
                         )
                         answerPermission(it.eventId, result.isGranted, result.detail)
                     }
+                }
+            }
+
+            AdaptyPluginEvent.FLOW_VIEW_DID_ASK_LOCALIZATION -> {
+                dataJsonString.decodeJsonSafely<AdaptyFlowViewDidAskLocalizationResponse> {
+                    val result = try {
+                        AdaptyUILocalizationResolvers.resolverFor(it.resolverId)?.resolve(
+                            preferredLocales = it.preferredLocales,
+                            source = AdaptyUILocalizationSource(
+                                locales = it.locales,
+                                defaultLocale = it.defaultLocale,
+                            ),
+                        )
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        logger.log("AdaptyUIImpl, custom localization resolver threw: $e")
+                        null
+                    }
+                    answerLocalization(it.eventId, result)
                 }
             }
 

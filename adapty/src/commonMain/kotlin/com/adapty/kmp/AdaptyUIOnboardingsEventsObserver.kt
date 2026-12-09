@@ -123,7 +123,7 @@ public interface AdaptyUIOnboardingsEventsObserver {
 
     private suspend fun presentPaywall(placementId: String) {
         Adapty.getFlow(placementId).onSuccess { flow ->
-            AdaptyUI.createFlowView(flow)
+            AdaptyUI.createFlowView(flow, preferredLocales = emptyList())
                 .onSuccess { flowView -> flowView.present() }
                 .onError { logger.log("Error while presenting paywall: $it") }
         }.onError { error ->

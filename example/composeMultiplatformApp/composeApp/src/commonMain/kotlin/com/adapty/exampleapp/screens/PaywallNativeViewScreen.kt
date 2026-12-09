@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.intl.LocaleList
 import com.adapty.exampleapp.AppLogger
 import com.adapty.kmp.models.AdaptyCustomAsset
 import com.adapty.kmp.models.AdaptyFlow
@@ -69,6 +70,7 @@ fun PaywallNativeViewScreen(
         AdaptyUIFlowPlatformView(
             modifier = Modifier.fillMaxSize().padding(paddingValues),
             flow = flow,
+            preferredLocales = LocaleList.current.localeList.map { it.toLanguageTag() },
             customTags = customTags,
             customTimers = customTimers,
             customAssets = customAssets,

@@ -1,5 +1,7 @@
 package com.adapty.kmp
 
+import com.adapty.kmp.internal.AdaptyKMPInternal
+import com.adapty.kmp.internal.AdaptyUILocalizationResolvers
 import platform.UIKit.UIViewController
 
 /**
@@ -18,11 +20,14 @@ import platform.UIKit.UIViewController
 public class AdaptyNativeFlowView internal constructor(
     public val viewController: UIViewController,
     private val viewId: String,
+    private val resolverId: String? = null,
 ) {
     /**
      * Cleans up the native flow view by unregistering its event listener.
      */
+    @OptIn(AdaptyKMPInternal::class)
     public fun dispose() {
         AdaptyUI.unregisterFlowEventsListener(viewId)
+        resolverId?.let { AdaptyUILocalizationResolvers.unregister(it) }
     }
 }

@@ -18,6 +18,8 @@ import com.adapty.kmp.models.AdaptySubscriptionOfferPaymentMode
 import com.adapty.kmp.models.AdaptySubscriptionOfferType
 import com.adapty.kmp.models.AdaptySubscriptionPeriod
 import com.adapty.kmp.internal.AdaptyUIImpl
+import com.adapty.kmp.internal.AdaptyUILocalizationResolvers
+import com.adapty.kmp.models.AdaptyUILocalizationSource
 import com.adapty.kmp.internal.plugin.AdaptyPluginEventHandler
 import com.adapty.kmp.internal.plugin.constants.AdaptyPluginEvent
 import com.adapty.kmp.internal.plugin.constants.AdaptyPluginMethod
@@ -892,6 +894,77 @@ class AdaptyEventsTest {
             AdaptyPluginMethod.FLOW_VIEW_DID_ANSWER_PERMISSION.methodName,
             fakeAdaptyPlugin.capturedRequestMethodName
         )
+    }
+
+    @Test
+    fun `localization request is answered with the custom resolver result`() = runTest(testDispatcher) {
+        fakeAdaptyPlugin.simulateSuccessResponse()
+        var capturedLocales: List<String>? = null
+        var capturedSource: AdaptyUILocalizationSource? = null
+        val resolverId = AdaptyUILocalizationResolvers.register { preferredLocales, source ->
+            capturedLocales = preferredLocales
+            capturedSource = source
+            "pt"
+        }
+
+        sendEventAndWait(
+            AdaptyPluginEvent.FLOW_VIEW_DID_ASK_LOCALIZATION,
+            AdaptyPluginResponseTemplate.getEventJsonString(
+                AdaptyPluginEvent.FLOW_VIEW_DID_ASK_LOCALIZATION,
+                mapOf("event_id" to "loc_event_7", "resolver_id" to resolverId, "default_locale" to "en")
+            )
+        )
+        AdaptyUILocalizationResolvers.unregister(resolverId)
+
+        assertEquals(listOf("pt-BR", "en"), capturedLocales)
+        assertEquals(AdaptyUILocalizationSource(locales = listOf("en", "pt"), defaultLocale = "en"), capturedSource)
+        assertEquals(
+            AdaptyPluginMethod.FLOW_VIEW_DID_ANSWER_LOCALIZATION.methodName,
+            fakeAdaptyPlugin.capturedRequestMethodName
+        )
+        assertEquals(
+            buildJsonObject {
+                put("event_id", "loc_event_7")
+                put("result", "pt")
+            },
+            fakeAdaptyPlugin.capturedRequestJson
+        )
+    }
+
+    @Test
+    fun `localization request for an unknown resolver is answered without a result`() = runTest(testDispatcher) {
+        fakeAdaptyPlugin.simulateSuccessResponse()
+
+        sendEventAndWait(
+            AdaptyPluginEvent.FLOW_VIEW_DID_ASK_LOCALIZATION,
+            AdaptyPluginResponseTemplate.getEventJsonString(
+                AdaptyPluginEvent.FLOW_VIEW_DID_ASK_LOCALIZATION,
+                mapOf("event_id" to "loc_event_8", "resolver_id" to "unknown")
+            )
+        )
+
+        assertEquals(
+            AdaptyPluginMethod.FLOW_VIEW_DID_ANSWER_LOCALIZATION.methodName,
+            fakeAdaptyPlugin.capturedRequestMethodName
+        )
+        assertEquals(buildJsonObject { put("event_id", "loc_event_8") }, fakeAdaptyPlugin.capturedRequestJson)
+    }
+
+    @Test
+    fun `localization resolver that throws is answered without a result`() = runTest(testDispatcher) {
+        fakeAdaptyPlugin.simulateSuccessResponse()
+        val resolverId = AdaptyUILocalizationResolvers.register { _, _ -> error("resolver failed") }
+
+        sendEventAndWait(
+            AdaptyPluginEvent.FLOW_VIEW_DID_ASK_LOCALIZATION,
+            AdaptyPluginResponseTemplate.getEventJsonString(
+                AdaptyPluginEvent.FLOW_VIEW_DID_ASK_LOCALIZATION,
+                mapOf("event_id" to "loc_event_9", "resolver_id" to resolverId)
+            )
+        )
+        AdaptyUILocalizationResolvers.unregister(resolverId)
+
+        assertEquals(buildJsonObject { put("event_id", "loc_event_9") }, fakeAdaptyPlugin.capturedRequestJson)
     }
 
     @Test

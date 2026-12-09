@@ -43,6 +43,7 @@ internal enum class AdaptyPluginMethod(val methodName: String) {
     OPEN_URL("adapty_ui_open_url"),
     REQUEST_APP_REVIEW("adapty_ui_request_app_review"),
     FLOW_VIEW_DID_ANSWER_PERMISSION("flow_view_did_answer_permission"),
+    FLOW_VIEW_DID_ANSWER_LOCALIZATION("flow_view_did_answer_localization"),
     OBSERVER_PURCHASE_DID_START("observer_purchase_did_start"),
     OBSERVER_PURCHASE_DID_FINISH("observer_purchase_did_finish"),
     OBSERVER_RESTORE_DID_START("observer_restore_did_start"),

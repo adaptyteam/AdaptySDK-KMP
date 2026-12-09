@@ -25,6 +25,12 @@ internal data class AdaptyFlowLayoutsConfigurationRequestResponse(
 
     @SerialName("grids")
     val grids: List<Grid> = emptyList(),
+
+    @SerialName("locales")
+    val locales: List<String>? = null,
+
+    @SerialName("default_locale")
+    val defaultLocale: String? = null,
 ) {
     @Serializable
     internal data class Layout(
