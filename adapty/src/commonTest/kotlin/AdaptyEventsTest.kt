@@ -904,28 +904,31 @@ class AdaptyEventsTest {
         val resolverId = AdaptyUILocalizationResolvers.register { preferredLocales, source ->
             capturedLocales = preferredLocales
             capturedSource = source
-            "pt"
+            AdaptyFakeTestData.SECOND_LOCALE
         }
 
         sendEventAndWait(
             AdaptyPluginEvent.FLOW_VIEW_DID_ASK_LOCALIZATION,
             AdaptyPluginResponseTemplate.getEventJsonString(
                 AdaptyPluginEvent.FLOW_VIEW_DID_ASK_LOCALIZATION,
-                mapOf("event_id" to "loc_event_7", "resolver_id" to resolverId, "default_locale" to "en")
+                mapOf("resolver_id" to resolverId, "default_locale" to AdaptyFakeTestData.LOCALE)
             )
         )
         AdaptyUILocalizationResolvers.unregister(resolverId)
 
-        assertEquals(listOf("pt-BR", "en"), capturedLocales)
-        assertEquals(AdaptyUILocalizationSource(locales = listOf("en", "pt"), defaultLocale = "en"), capturedSource)
+        assertEquals(AdaptyFakeTestData.PREFERRED_LOCALES, capturedLocales)
+        assertEquals(AdaptyUILocalizationSource(
+                locales = AdaptyFakeTestData.FLOW_LOCALES,
+                defaultLocale = AdaptyFakeTestData.LOCALE
+            ), capturedSource)
         assertEquals(
             AdaptyPluginMethod.FLOW_VIEW_DID_ANSWER_LOCALIZATION.methodName,
             fakeAdaptyPlugin.capturedRequestMethodName
         )
         assertEquals(
             buildJsonObject {
-                put("event_id", "loc_event_7")
-                put("result", "pt")
+                put("event_id", AdaptyFakeTestData.LOCALIZATION_EVENT_ID)
+                put("result", AdaptyFakeTestData.SECOND_LOCALE)
             },
             fakeAdaptyPlugin.capturedRequestJson
         )
@@ -939,7 +942,7 @@ class AdaptyEventsTest {
             AdaptyPluginEvent.FLOW_VIEW_DID_ASK_LOCALIZATION,
             AdaptyPluginResponseTemplate.getEventJsonString(
                 AdaptyPluginEvent.FLOW_VIEW_DID_ASK_LOCALIZATION,
-                mapOf("event_id" to "loc_event_8", "resolver_id" to "unknown")
+                mapOf("resolver_id" to AdaptyFakeTestData.UNKNOWN_RESOLVER_ID)
             )
         )
 
@@ -947,7 +950,7 @@ class AdaptyEventsTest {
             AdaptyPluginMethod.FLOW_VIEW_DID_ANSWER_LOCALIZATION.methodName,
             fakeAdaptyPlugin.capturedRequestMethodName
         )
-        assertEquals(buildJsonObject { put("event_id", "loc_event_8") }, fakeAdaptyPlugin.capturedRequestJson)
+        assertEquals(buildJsonObject { put("event_id", AdaptyFakeTestData.LOCALIZATION_EVENT_ID) }, fakeAdaptyPlugin.capturedRequestJson)
     }
 
     @Test
@@ -959,12 +962,12 @@ class AdaptyEventsTest {
             AdaptyPluginEvent.FLOW_VIEW_DID_ASK_LOCALIZATION,
             AdaptyPluginResponseTemplate.getEventJsonString(
                 AdaptyPluginEvent.FLOW_VIEW_DID_ASK_LOCALIZATION,
-                mapOf("event_id" to "loc_event_9", "resolver_id" to resolverId)
+                mapOf("resolver_id" to resolverId)
             )
         )
         AdaptyUILocalizationResolvers.unregister(resolverId)
 
-        assertEquals(buildJsonObject { put("event_id", "loc_event_9") }, fakeAdaptyPlugin.capturedRequestJson)
+        assertEquals(buildJsonObject { put("event_id", AdaptyFakeTestData.LOCALIZATION_EVENT_ID) }, fakeAdaptyPlugin.capturedRequestJson)
     }
 
     @Test

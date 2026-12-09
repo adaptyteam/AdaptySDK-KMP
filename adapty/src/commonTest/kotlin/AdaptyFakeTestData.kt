@@ -51,6 +51,13 @@ internal object AdaptyFakeTestData {
     const val PLACEMENT_ID = "test_placement_id_#3"
     const val SECOND_PLACEMENT_ID = "test_placement_id_#4"
     const val LOCALE = "en"
+    const val SECOND_LOCALE = "pt-BR"
+    val PREFERRED_LOCALES = listOf(SECOND_LOCALE, LOCALE)
+    val FLOW_LOCALES = listOf(LOCALE, SECOND_LOCALE)
+    const val LOCALIZATION_EVENT_ID = "test_localization_event_id_#1"
+    const val CUSTOM_RESOLVER_ID_PREFIX = "kmp_"
+    const val CUSTOM_RESOLVER_ID = "${CUSTOM_RESOLVER_ID_PREFIX}0"
+    const val UNKNOWN_RESOLVER_ID = "test_unknown_resolver_id"
 
     const val ONBOARDING_SCREEN_NAME = "onboarding_screen_name_#1"
     const val ONBOARDING_NAME = "onboarding_name_#4"
@@ -500,8 +507,8 @@ internal object AdaptyFakeTestData {
         "ui_schema": {
             "layouts": [{"flow_layout_id": "layout1"}],
             "grids": [{"platforms": "all", "h_breakpoints": [320], "cells": [0]}],
-            "locales": ["en", "pt-BR"],
-            "default_locale": "en"
+            "locales": ["$LOCALE", "$SECOND_LOCALE"],
+            "default_locale": "$LOCALE"
         },
         "response_created_at": 1704067200000
     }}"""

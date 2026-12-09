@@ -341,8 +341,11 @@ class AdaptyUIImplTest {
         assertEquals(JsonPrimitive("all"), grid["platforms"])
         assertEquals(buildJsonArray { add(320) }, grid["h_breakpoints"])
         assertEquals(buildJsonArray { add(0) }, grid["cells"])
-        assertEquals(buildJsonArray { add("en"); add("pt-BR") }, uiSchema["locales"])
-        assertEquals(JsonPrimitive("en"), uiSchema["default_locale"])
+        assertEquals(
+            buildJsonArray { AdaptyFakeTestData.FLOW_LOCALES.forEach { add(it) } },
+            uiSchema["locales"]
+        )
+        assertEquals(JsonPrimitive(AdaptyFakeTestData.LOCALE), uiSchema["default_locale"])
         assertEquals(
             AdaptyResult.Success(
                 AdaptyUIFlowView(id = "mock_flow_view_123", placementId = "test_placement", variationId = "variation_123")
@@ -357,12 +360,15 @@ class AdaptyUIImplTest {
 
         adaptyUIImpl.createFlowView(
             flow = AdaptyFakeTestData.getFlow(),
-            preferredLocales = listOf("pt-BR", "en"),
+            preferredLocales = AdaptyFakeTestData.PREFERRED_LOCALES,
             localizationStrategy = AdaptyUILocalizationStrategy.SYSTEM
         )
 
         val request = fakeAdaptyPlugin.capturedRequestJson
-        assertEquals(buildJsonArray { add("pt-BR"); add("en") }, request["preferred_locales"])
+        assertEquals(
+            buildJsonArray { AdaptyFakeTestData.PREFERRED_LOCALES.forEach { add(it) } },
+            request["preferred_locales"]
+        )
         assertEquals(buildJsonObject { put("resolver", "system") }, request["localization_strategy"])
     }
 
@@ -373,9 +379,9 @@ class AdaptyUIImplTest {
 
         adaptyUIImpl.createFlowView(
             flow = AdaptyFakeTestData.getFlow(),
-            preferredLocales = listOf("en"),
+            preferredLocales = AdaptyFakeTestData.PREFERRED_LOCALES,
             localizationStrategy = AdaptyUILocalizationStrategy.custom(
-                resolver = { _, _ -> "en" },
+                resolver = { _, _ -> AdaptyFakeTestData.LOCALE },
                 fallbackResolver = AdaptyUILocalizationResolver.LEGACY
             )
         )
@@ -383,7 +389,7 @@ class AdaptyUIImplTest {
         val strategy = fakeAdaptyPlugin.capturedRequestJson.getValue("localization_strategy").jsonObject
         assertEquals(JsonPrimitive("legacy"), strategy["resolver"])
         val customId = strategy.getValue("custom_id").jsonPrimitive.content
-        assertTrue(customId.startsWith("kmp_"))
+        assertTrue(customId.startsWith(AdaptyFakeTestData.CUSTOM_RESOLVER_ID_PREFIX))
         assertNull(AdaptyUILocalizationResolvers.resolverFor(customId))
     }
 

@@ -678,13 +678,13 @@ object AdaptyPluginResponseTemplate {
     // Sent before the view exists, so it carries no view.
     @Suppress("UNCHECKED_CAST")
     private fun buildFlowViewAskLocalizationEvent(params: Map<String, Any?>): String = buildJsonObject {
-        put("event_id", params["event_id"] as? String ?: "loc_event_1")
-        put("resolver_id", params["resolver_id"] as? String ?: "kmp_0")
+        put("event_id", params["event_id"] as? String ?: AdaptyFakeTestData.LOCALIZATION_EVENT_ID)
+        put("resolver_id", params["resolver_id"] as? String ?: AdaptyFakeTestData.CUSTOM_RESOLVER_ID)
         putJsonArray("preferred_locales") {
-            (params["preferred_locales"] as? List<String> ?: listOf("pt-BR", "en")).forEach { add(it) }
+            (params["preferred_locales"] as? List<String> ?: AdaptyFakeTestData.PREFERRED_LOCALES).forEach { add(it) }
         }
         putJsonArray("locales") {
-            (params["locales"] as? List<String> ?: listOf("en", "pt")).forEach { add(it) }
+            (params["locales"] as? List<String> ?: AdaptyFakeTestData.FLOW_LOCALES).forEach { add(it) }
         }
         (params["default_locale"] as? String)?.let { put("default_locale", it) }
     }.toString()
