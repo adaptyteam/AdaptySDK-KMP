@@ -99,6 +99,7 @@ import com.adapty.kmp.models.AdaptyUIPermissionResult
 import com.adapty.kmp.models.AdaptyWebPresentation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.catch
@@ -223,7 +224,9 @@ internal class AdaptyUIImpl(
         productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>?
     ): AdaptyResult<AdaptyUIFlowView> {
         // Native asks a custom resolver only while the view is being created.
-        val resolverId = localizationStrategy.customResolver?.let { AdaptyUILocalizationResolvers.register(it) }
+        val resolverId = localizationStrategy.customResolver?.let {
+            withContext(mainDispatcher) { AdaptyUILocalizationResolvers.register(it) }
+        }
         try {
             return createFlowView(
                 flow = flow,
@@ -238,7 +241,9 @@ internal class AdaptyUIImpl(
                 productPurchaseParams = productPurchaseParams,
             )
         } finally {
-            resolverId?.let { AdaptyUILocalizationResolvers.unregister(it) }
+            resolverId?.let {
+                withContext(NonCancellable + mainDispatcher) { AdaptyUILocalizationResolvers.unregister(it) }
+            }
         }
     }
 

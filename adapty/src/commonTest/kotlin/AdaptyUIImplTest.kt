@@ -42,6 +42,7 @@ import com.adapty.kmp.models.AdaptyUIIOSPresentationStyle
 import com.adapty.kmp.models.AdaptyWebPresentation
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -53,11 +54,12 @@ class AdaptyUIImplTest {
 
     private lateinit var fakeAdaptyPlugin: FakeAdaptyPlugin
     private lateinit var adaptyUIImpl: AdaptyUIImpl
+    private lateinit var testDispatcher: TestDispatcher
 
     @BeforeTest
     fun setUp() {
         fakeAdaptyPlugin = FakeAdaptyPlugin()
-        val testDispatcher = StandardTestDispatcher()
+        testDispatcher = StandardTestDispatcher()
         adaptyUIImpl = AdaptyUIImpl(
             adaptyPlugin = fakeAdaptyPlugin,
             appMainScope = TestScope(),
@@ -366,7 +368,7 @@ class AdaptyUIImplTest {
 
     @OptIn(AdaptyKMPInternal::class)
     @Test
-    fun `createFlowView method - custom strategy sends its resolver id and unregisters it after the call`() = runTest {
+    fun `createFlowView method - custom strategy sends its resolver id and unregisters it after the call`() = runTest(testDispatcher) {
         fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE)
 
         adaptyUIImpl.createFlowView(
