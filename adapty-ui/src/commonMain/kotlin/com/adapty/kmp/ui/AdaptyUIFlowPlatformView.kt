@@ -98,7 +98,7 @@ public fun AdaptyUIFlowPlatformView(
     }
 
 
-    val viewId = rememberSaveable(setupArgs) { flow.createNativePlatformViewId() }
+    val viewId = rememberSaveable(setupArgs, hasCustomResolver) { flow.createNativePlatformViewId() }
 
     val currentLocalizationStrategy by rememberUpdatedState(localizationStrategy)
     val resolverId = remember(viewId, hasCustomResolver) {
