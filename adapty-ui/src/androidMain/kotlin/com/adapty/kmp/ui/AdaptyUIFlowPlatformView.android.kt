@@ -22,6 +22,7 @@ import com.adapty.kmp.models.AdaptyCustomAsset
 import com.adapty.kmp.models.AdaptyFlow
 import com.adapty.kmp.models.AdaptyProductIdentifier
 import com.adapty.kmp.models.AdaptyPurchaseParameters
+import com.adapty.kmp.models.AdaptyUILocalizationStrategy
 import com.adapty.ui.AdaptyFlowView
 import kotlinx.datetime.LocalDateTime
 
@@ -30,7 +31,9 @@ import kotlinx.datetime.LocalDateTime
 internal actual fun AdaptyUIFlowPlatformView(
     flow: AdaptyFlow,
     viewId: String,
-    locale: String?,
+    preferredLocales: List<String>,
+    localizationStrategy: AdaptyUILocalizationStrategy,
+    resolverId: String?,
     customLayoutId: String?,
     modifier: Modifier,
     customTags: Map<String, String>?,
@@ -52,7 +55,9 @@ internal actual fun AdaptyUIFlowPlatformView(
                     viewModelStoreOwner = viewModelStoreOwner,
                     args = createFlowViewRequestJsonString(
                         flow = flow,
-                        locale = locale,
+                        preferredLocales = preferredLocales,
+                        localizationStrategy = localizationStrategy,
+                        resolverId = resolverId,
                         customLayoutId = customLayoutId,
                         customTags = customTags,
                         customTimers = customTimers,

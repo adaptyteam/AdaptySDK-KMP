@@ -10,6 +10,7 @@ import com.adapty.internal.crossplatform.ui.OnboardingUiManager
 import com.adapty.internal.crossplatform.ui.FlowUiManager
 import com.adapty.internal.utils.InternalAdaptyApi
 import com.adapty.kmp.internal.AdaptyKMPInternal
+import com.adapty.kmp.internal.AdaptyUILocalizationResolvers
 import com.adapty.kmp.internal.plugin.AdaptyPluginEventHandler
 import com.adapty.kmp.internal.plugin.request.createFlowViewRequestJsonString
 import com.adapty.kmp.internal.plugin.request.createOnboardingViewRequestJsonString
@@ -18,6 +19,7 @@ import com.adapty.kmp.models.AdaptyFlow
 import com.adapty.kmp.models.AdaptyOnboarding
 import com.adapty.kmp.models.AdaptyProductIdentifier
 import com.adapty.kmp.models.AdaptyPurchaseParameters
+import com.adapty.kmp.models.AdaptyUILocalizationStrategy
 import com.adapty.kmp.models.AdaptyWebPresentation
 import com.adapty.ui.AdaptyFlowView
 import com.adapty.ui.onboardings.AdaptyOnboardingView
@@ -33,6 +35,9 @@ import kotlinx.datetime.LocalDateTime
  * @param viewModelStoreOwner A [ViewModelStoreOwner] (typically an Activity or Fragment).
  * @param flow The [AdaptyFlow] to display.
  * @param observer An [AdaptyUIFlowsEventsObserver] to receive flow lifecycle and interaction events.
+ * @param preferredLocales The user's locales in order of preference. Pass an empty list to show
+ * the flow's default localization.
+ * @param localizationStrategy How [preferredLocales] are matched to the flow's localizations.
  *
  * @return [AdaptyNativeFlowView] wrapping the native Android view.
  */
@@ -41,7 +46,8 @@ public fun AdaptyUI.createNativeFlowView(
     viewModelStoreOwner: ViewModelStoreOwner?,
     flow: AdaptyFlow,
     observer: AdaptyUIFlowsEventsObserver,
-    locale: String? = null,
+    preferredLocales: List<String>,
+    localizationStrategy: AdaptyUILocalizationStrategy = AdaptyUILocalizationStrategy.AUTO,
     customLayoutId: String? = null,
     customTags: Map<String, String>? = null,
     customTimers: Map<String, LocalDateTime>? = null,
@@ -50,6 +56,7 @@ public fun AdaptyUI.createNativeFlowView(
     androidEnableSafeArea: Boolean = false,
 ): AdaptyNativeFlowView {
     val viewId = flow.createNativePlatformViewId()
+    val resolverId = localizationStrategy.customResolver?.let { AdaptyUILocalizationResolvers.register(it) }
     val flowUiManager: FlowUiManager? by safeInject<FlowUiManager>()
 
     registerFlowEventsListener(observer = observer, viewId = viewId)
@@ -60,7 +67,9 @@ public fun AdaptyUI.createNativeFlowView(
             viewModelStoreOwner = viewModelStoreOwner,
             args = createFlowViewRequestJsonString(
                 flow = flow,
-                locale = locale,
+                preferredLocales = preferredLocales,
+                localizationStrategy = localizationStrategy,
+                resolverId = resolverId,
                 customLayoutId = customLayoutId,
                 customTags = customTags,
                 customTimers = customTimers,
@@ -80,9 +89,38 @@ public fun AdaptyUI.createNativeFlowView(
     return AdaptyNativeFlowView(
         flowView = flowView,
         viewId = viewId,
-        flowUiManager = flowUiManager
+        flowUiManager = flowUiManager,
+        resolverId = resolverId,
     )
 }
+
+/** Pre-4.6.0 signature, kept so binaries compiled against it keep linking. */
+@Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+public fun AdaptyUI.createNativeFlowView(
+    context: Context,
+    viewModelStoreOwner: ViewModelStoreOwner?,
+    flow: AdaptyFlow,
+    observer: AdaptyUIFlowsEventsObserver,
+    locale: String? = null,
+    customLayoutId: String? = null,
+    customTags: Map<String, String>? = null,
+    customTimers: Map<String, LocalDateTime>? = null,
+    customAssets: Map<String, AdaptyCustomAsset>? = null,
+    productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? = null,
+    androidEnableSafeArea: Boolean = false,
+): AdaptyNativeFlowView = createNativeFlowView(
+    context = context,
+    viewModelStoreOwner = viewModelStoreOwner,
+    flow = flow,
+    observer = observer,
+    preferredLocales = listOfNotNull(locale),
+    customLayoutId = customLayoutId,
+    customTags = customTags,
+    customTimers = customTimers,
+    customAssets = customAssets,
+    productPurchaseParams = productPurchaseParams,
+    androidEnableSafeArea = androidEnableSafeArea,
+)
 
 /**
  * Creates a native Android [AdaptyOnboardingView] that can be embedded directly in an

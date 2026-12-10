@@ -7,6 +7,7 @@ import com.adapty.kmp.models.AdaptyCustomAsset
 import com.adapty.kmp.models.AdaptyFlow
 import com.adapty.kmp.models.AdaptyProductIdentifier
 import com.adapty.kmp.models.AdaptyPurchaseParameters
+import com.adapty.kmp.models.AdaptyUILocalizationStrategy
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -14,7 +15,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data class AdaptyUICreateFlowViewRequest(
     @SerialName("flow") val flow: AdaptyFlowRequestResponse,
-    @SerialName("locale") val locale: String? = null,
+    @SerialName("preferred_locales") val preferredLocales: List<String>,
+    @SerialName("localization_strategy") val localizationStrategy: AdaptyUILocalizationStrategyRequest,
     @SerialName("custom_layout_id") val customLayoutId: String? = null,
     @SerialName("load_timeout") val loadTimeOutInSeconds: Double?,
     @SerialName("preload_products") val preloadProducts: Boolean = false,
@@ -28,7 +30,9 @@ internal data class AdaptyUICreateFlowViewRequest(
 @AdaptyKMPInternal
 public fun createFlowViewRequestJsonString(
     flow: AdaptyFlow,
-    locale: String? = null,
+    preferredLocales: List<String>,
+    localizationStrategy: AdaptyUILocalizationStrategy,
+    resolverId: String?,
     customLayoutId: String? = null,
     customTags: Map<String, String>?,
     customTimers: Map<String, LocalDateTime>?,
@@ -37,7 +41,8 @@ public fun createFlowViewRequestJsonString(
     enableSafeAreaPaddings: Boolean = true
 ): String = createFlowViewRequestJsonString(
     flow = flow.asAdaptyFlowRequest(),
-    locale = locale,
+    preferredLocales = preferredLocales,
+    localizationStrategy = localizationStrategy.asAdaptyUILocalizationStrategyRequest(resolverId),
     customLayoutId = customLayoutId,
     customTags = customTags,
     customTimers = customTimers,
@@ -48,7 +53,8 @@ public fun createFlowViewRequestJsonString(
 
 private fun createFlowViewRequestJsonString(
     flow: AdaptyFlowRequestResponse,
-    locale: String? = null,
+    preferredLocales: List<String>,
+    localizationStrategy: AdaptyUILocalizationStrategyRequest,
     customLayoutId: String? = null,
     customTags: Map<String, String>?,
     customTimers: Map<String, LocalDateTime>?,
@@ -59,7 +65,8 @@ private fun createFlowViewRequestJsonString(
 
     val request = AdaptyUICreateFlowViewRequest(
         flow = flow,
-        locale = locale,
+        preferredLocales = preferredLocales,
+        localizationStrategy = localizationStrategy,
         customLayoutId = customLayoutId,
         loadTimeOutInSeconds = null,
         customTags = customTags,

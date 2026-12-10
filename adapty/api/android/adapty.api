@@ -55,7 +55,8 @@ public final class com/adapty/kmp/AdaptyNativeOnboardingView {
 
 public final class com/adapty/kmp/AdaptyUI : com/adapty/kmp/AdaptyUIContract {
 	public static final field INSTANCE Lcom/adapty/kmp/AdaptyUI;
-	public fun createFlowView-8_Fu-04 (Lcom/adapty/kmp/models/AdaptyFlow;Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Duration;ZLjava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun createFlowView-8_Fu-04 (Lcom/adapty/kmp/models/AdaptyFlow;Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Duration;ZLjava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun createFlowView-ujR_GnE (Lcom/adapty/kmp/models/AdaptyFlow;Ljava/util/List;Lcom/adapty/kmp/models/AdaptyUILocalizationStrategy;Ljava/lang/String;Lkotlin/time/Duration;ZLjava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun createOnboardingView (Lcom/adapty/kmp/models/AdaptyOnboarding;Lcom/adapty/kmp/models/AdaptyWebPresentation;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun destroyFlowView (Lcom/adapty/kmp/models/AdaptyUIFlowView;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public synthetic fun dismissFlowView (Lcom/adapty/kmp/models/AdaptyUIFlowView;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -78,8 +79,10 @@ public final class com/adapty/kmp/AdaptyUI : com/adapty/kmp/AdaptyUIContract {
 }
 
 public final class com/adapty/kmp/AdaptyUIExt_androidKt {
-	public static final fun createNativeFlowView (Lcom/adapty/kmp/AdaptyUI;Landroid/content/Context;Landroidx/lifecycle/ViewModelStoreOwner;Lcom/adapty/kmp/models/AdaptyFlow;Lcom/adapty/kmp/AdaptyUIFlowsEventsObserver;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Z)Lcom/adapty/kmp/AdaptyNativeFlowView;
+	public static final synthetic fun createNativeFlowView (Lcom/adapty/kmp/AdaptyUI;Landroid/content/Context;Landroidx/lifecycle/ViewModelStoreOwner;Lcom/adapty/kmp/models/AdaptyFlow;Lcom/adapty/kmp/AdaptyUIFlowsEventsObserver;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Z)Lcom/adapty/kmp/AdaptyNativeFlowView;
+	public static final fun createNativeFlowView (Lcom/adapty/kmp/AdaptyUI;Landroid/content/Context;Landroidx/lifecycle/ViewModelStoreOwner;Lcom/adapty/kmp/models/AdaptyFlow;Lcom/adapty/kmp/AdaptyUIFlowsEventsObserver;Ljava/util/List;Lcom/adapty/kmp/models/AdaptyUILocalizationStrategy;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Z)Lcom/adapty/kmp/AdaptyNativeFlowView;
 	public static synthetic fun createNativeFlowView$default (Lcom/adapty/kmp/AdaptyUI;Landroid/content/Context;Landroidx/lifecycle/ViewModelStoreOwner;Lcom/adapty/kmp/models/AdaptyFlow;Lcom/adapty/kmp/AdaptyUIFlowsEventsObserver;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ZILjava/lang/Object;)Lcom/adapty/kmp/AdaptyNativeFlowView;
+	public static synthetic fun createNativeFlowView$default (Lcom/adapty/kmp/AdaptyUI;Landroid/content/Context;Landroidx/lifecycle/ViewModelStoreOwner;Lcom/adapty/kmp/models/AdaptyFlow;Lcom/adapty/kmp/AdaptyUIFlowsEventsObserver;Ljava/util/List;Lcom/adapty/kmp/models/AdaptyUILocalizationStrategy;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ZILjava/lang/Object;)Lcom/adapty/kmp/AdaptyNativeFlowView;
 	public static final fun createNativeOnboardingView (Lcom/adapty/kmp/AdaptyUI;Landroid/content/Context;Landroidx/lifecycle/ViewModelStoreOwner;Lcom/adapty/kmp/models/AdaptyOnboarding;Lcom/adapty/kmp/AdaptyUIOnboardingsEventsObserver;Lcom/adapty/kmp/models/AdaptyWebPresentation;)Lcom/adapty/kmp/AdaptyNativeOnboardingView;
 	public static synthetic fun createNativeOnboardingView$default (Lcom/adapty/kmp/AdaptyUI;Landroid/content/Context;Landroidx/lifecycle/ViewModelStoreOwner;Lcom/adapty/kmp/models/AdaptyOnboarding;Lcom/adapty/kmp/AdaptyUIOnboardingsEventsObserver;Lcom/adapty/kmp/models/AdaptyWebPresentation;ILjava/lang/Object;)Lcom/adapty/kmp/AdaptyNativeOnboardingView;
 }
@@ -174,6 +177,12 @@ public abstract interface class com/adapty/kmp/OnPromotedPurchaseListener {
 public abstract interface annotation class com/adapty/kmp/internal/AdaptyKMPInternal : java/lang/annotation/Annotation {
 }
 
+public final class com/adapty/kmp/internal/AdaptyUILocalizationResolvers {
+	public static final field INSTANCE Lcom/adapty/kmp/internal/AdaptyUILocalizationResolvers;
+	public final fun register (Lcom/adapty/kmp/models/AdaptyUICustomLocalizationResolver;)Ljava/lang/String;
+	public final fun unregister (Ljava/lang/String;)V
+}
+
 public final class com/adapty/kmp/internal/NoOpAdaptyPluginImpl : com/adapty/kmp/internal/plugin/AdaptyPlugin {
 	public fun <init> ()V
 	public fun executePlatformSpecific (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
@@ -190,8 +199,8 @@ public final class com/adapty/kmp/internal/plugin/request/AdaptyOnboardingReques
 }
 
 public final class com/adapty/kmp/internal/plugin/request/AdaptyUICreateFlowViewRequestKt {
-	public static final fun createFlowViewRequestJsonString (Lcom/adapty/kmp/models/AdaptyFlow;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Z)Ljava/lang/String;
-	public static synthetic fun createFlowViewRequestJsonString$default (Lcom/adapty/kmp/models/AdaptyFlow;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ZILjava/lang/Object;)Ljava/lang/String;
+	public static final fun createFlowViewRequestJsonString (Lcom/adapty/kmp/models/AdaptyFlow;Ljava/util/List;Lcom/adapty/kmp/models/AdaptyUILocalizationStrategy;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Z)Ljava/lang/String;
+	public static synthetic fun createFlowViewRequestJsonString$default (Lcom/adapty/kmp/models/AdaptyFlow;Ljava/util/List;Lcom/adapty/kmp/models/AdaptyUILocalizationStrategy;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ZILjava/lang/Object;)Ljava/lang/String;
 }
 
 public final class com/adapty/kmp/internal/plugin/request/AdaptyUICreateOnboardingViewRequestKt {
@@ -1484,6 +1493,10 @@ public final class com/adapty/kmp/models/AdaptyUIAction$OpenUrlAction : com/adap
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class com/adapty/kmp/models/AdaptyUICustomLocalizationResolver {
+	public abstract fun resolve (Ljava/util/List;Lcom/adapty/kmp/models/AdaptyUILocalizationSource;)Ljava/lang/String;
+}
+
 public final class com/adapty/kmp/models/AdaptyUIDialog {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -1542,6 +1555,47 @@ public final class com/adapty/kmp/models/AdaptyUIIOSPresentationStyle : java/lan
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/adapty/kmp/models/AdaptyUIIOSPresentationStyle;
 	public static fun values ()[Lcom/adapty/kmp/models/AdaptyUIIOSPresentationStyle;
+}
+
+public final class com/adapty/kmp/models/AdaptyUILocalizationResolver : java/lang/Enum {
+	public static final field AUTO Lcom/adapty/kmp/models/AdaptyUILocalizationResolver;
+	public static final field LEGACY Lcom/adapty/kmp/models/AdaptyUILocalizationResolver;
+	public static final field SYSTEM Lcom/adapty/kmp/models/AdaptyUILocalizationResolver;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/adapty/kmp/models/AdaptyUILocalizationResolver;
+	public static fun values ()[Lcom/adapty/kmp/models/AdaptyUILocalizationResolver;
+}
+
+public final class com/adapty/kmp/models/AdaptyUILocalizationSource {
+	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;Ljava/lang/String;)Lcom/adapty/kmp/models/AdaptyUILocalizationSource;
+	public static synthetic fun copy$default (Lcom/adapty/kmp/models/AdaptyUILocalizationSource;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/adapty/kmp/models/AdaptyUILocalizationSource;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefaultLocale ()Ljava/lang/String;
+	public final fun getLocales ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/adapty/kmp/models/AdaptyUILocalizationStrategy {
+	public static final field Companion Lcom/adapty/kmp/models/AdaptyUILocalizationStrategy$Companion;
+	public synthetic fun <init> (Lcom/adapty/kmp/models/AdaptyUILocalizationResolver;Lcom/adapty/kmp/models/AdaptyUICustomLocalizationResolver;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCustomResolver ()Lcom/adapty/kmp/models/AdaptyUICustomLocalizationResolver;
+	public final fun getResolver ()Lcom/adapty/kmp/models/AdaptyUILocalizationResolver;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/adapty/kmp/models/AdaptyUILocalizationStrategy$Companion {
+	public final fun custom (Lcom/adapty/kmp/models/AdaptyUICustomLocalizationResolver;Lcom/adapty/kmp/models/AdaptyUILocalizationResolver;)Lcom/adapty/kmp/models/AdaptyUILocalizationStrategy;
+	public static synthetic fun custom$default (Lcom/adapty/kmp/models/AdaptyUILocalizationStrategy$Companion;Lcom/adapty/kmp/models/AdaptyUICustomLocalizationResolver;Lcom/adapty/kmp/models/AdaptyUILocalizationResolver;ILjava/lang/Object;)Lcom/adapty/kmp/models/AdaptyUILocalizationStrategy;
+	public final fun getAUTO ()Lcom/adapty/kmp/models/AdaptyUILocalizationStrategy;
+	public final fun getLEGACY ()Lcom/adapty/kmp/models/AdaptyUILocalizationStrategy;
+	public final fun getSYSTEM ()Lcom/adapty/kmp/models/AdaptyUILocalizationStrategy;
 }
 
 public final class com/adapty/kmp/models/AdaptyUIOnboardingMeta {

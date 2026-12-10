@@ -405,7 +405,11 @@ object AdaptyPluginRequestTemplate {
                     request.flow
                 )
             )
-            request.locale?.let { put("locale", it) }
+            putJsonArray("preferred_locales") { request.preferredLocales.forEach { add(it) } }
+            putJsonObject("localization_strategy") {
+                put("resolver", request.localizationStrategy.resolver)
+                request.localizationStrategy.customId?.let { put("custom_id", it) }
+            }
             request.loadTimeOutInSeconds?.let { put("load_timeout", it) }
             put("preload_products", request.preloadProducts)
             request.customTags?.let {
