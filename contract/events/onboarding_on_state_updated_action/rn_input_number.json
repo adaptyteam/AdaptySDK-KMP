@@ -1,0 +1,30 @@
+{
+  "provenance": {
+    "source": "hand",
+    "native": "both"
+  },
+  "expect": null,
+  "notes": "Native bridge sample from the React Native SDK integration suite (adaptyteam/AdaptySDK-React-Native, src/__tests__/integration)",
+  "payload": {
+    "id": "onboarding_on_state_updated_action",
+    "view": {
+      "id": "C2ECBFB4-5ADA-4E42-B129-49A7977175F3",
+      "variation_id": "d7e60b9e-453a-42a1-8e80-145b3740cbbb",
+      "placement_id": "test_placement"
+    },
+    "meta": {
+      "onboarding_id": "5e8e68b1-2696-4a5d-8069-4a5f9f4ac022",
+      "screen_cid": "any",
+      "screen_index": 13,
+      "total_screens": 18
+    },
+    "action": {
+      "element_id": "age",
+      "element_type": "input",
+      "value": {
+        "type": "number",
+        "value": 25
+      }
+    }
+  }
+}

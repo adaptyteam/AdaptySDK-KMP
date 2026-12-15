@@ -1,0 +1,15 @@
+{
+  "provenance": {
+    "source": "hand",
+    "native": "both"
+  },
+  "expect": null,
+  "notes": "Native bridge sample from the React Native SDK integration suite (adaptyteam/AdaptySDK-React-Native, src/__tests__/integration)",
+  "payload": {
+    "id": "on_installation_details_fail",
+    "error": {
+      "adapty_code": 2004,
+      "message": "Failed to fetch installation details"
+    }
+  }
+}
