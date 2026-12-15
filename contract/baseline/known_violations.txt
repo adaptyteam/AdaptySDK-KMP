@@ -20,11 +20,17 @@ events/flow_view_did_start_purchase/default.android.json: $.product.subscription
 events/flow_view_did_start_purchase/default.android.json: $.product: required property 'is_family_shareable' missing
 events/flow_view_did_start_purchase/default.ios.json: $.product.subscription: required property 'base_plan_id' missing
 events/flow_view_did_start_purchase/default.ios.json: $.product.subscription: required property 'renewal_type' missing
+events/flow_view_did_start_purchase/rn_without_offer.android.json: $.product.subscription: required property 'group_identifier' missing
+events/flow_view_did_start_purchase/rn_without_offer.android.json: $.product.subscription: required property 'pricing_terms' missing
+events/flow_view_did_start_purchase/rn_without_offer.android.json: $.product: required property 'is_family_shareable' missing
 responses/get_paywall_products/default.android.json: oneOf[1] $.success[0].subscription: required property 'group_identifier' missing
 responses/get_paywall_products/default.android.json: oneOf[1] $.success[0].subscription: required property 'pricing_terms' missing
 responses/get_paywall_products/default.android.json: oneOf[1] $.success[0]: required property 'is_family_shareable' missing
 responses/get_paywall_products/default.ios.json: oneOf[1] $.success[0].subscription: required property 'base_plan_id' missing
 responses/get_paywall_products/default.ios.json: oneOf[1] $.success[0].subscription: required property 'renewal_type' missing
+responses/get_paywall_products/rn_without_currency_symbol.android.json: oneOf[1] $.success[0].subscription: required property 'group_identifier' missing
+responses/get_paywall_products/rn_without_currency_symbol.android.json: oneOf[1] $.success[0].subscription: required property 'pricing_terms' missing
+responses/get_paywall_products/rn_without_currency_symbol.android.json: oneOf[1] $.success[0]: required property 'is_family_shareable' missing
 
 # React Native iOS sample without subscription.pricing_terms, required since contract 4.3.
 events/flow_view_did_finish_purchase/rn_success.ios.json: $.product.subscription: required property 'pricing_terms' missing
@@ -47,6 +53,8 @@ responses/get_paywall_products/default.android.json: $: matches none of the 2 on
 responses/get_paywall_products/default.android.json: oneOf[0] $: required property 'error' missing
 responses/get_paywall_products/default.ios.json: $: matches none of the 2 oneOf branches
 responses/get_paywall_products/default.ios.json: oneOf[0] $: required property 'error' missing
+responses/get_paywall_products/rn_without_currency_symbol.android.json: $: matches none of the 2 oneOf branches
+responses/get_paywall_products/rn_without_currency_symbol.android.json: oneOf[0] $: required property 'error' missing
 responses/restore_purchases/premium.json: $: matches none of the 2 oneOf branches
 responses/restore_purchases/premium.json: oneOf[0] $: required property 'error' missing
 

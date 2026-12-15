@@ -1505,7 +1505,10 @@ class AdaptyEventsTest {
             AdaptySubscriptionOfferIdentifier(id = "intro-offer", type = AdaptySubscriptionOfferType.INTRODUCTORY),
             androidSubscription.offer?.offerIdentifier
         )
-        assertEquals(listOf("didStartPurchase", "didStartPurchase"), capturedFlowEvents)
+
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_START_PURCHASE, AdaptyFakeTestData.contractPayload("events/flow_view_did_start_purchase/rn_without_offer.android.json"))
+        assertNull(capturedProduct?.subscription?.offer)
+        assertEquals(listOf("didStartPurchase", "didStartPurchase", "didStartPurchase"), capturedFlowEvents)
     }
 
     @Test

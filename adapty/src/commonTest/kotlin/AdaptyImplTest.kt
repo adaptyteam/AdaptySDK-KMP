@@ -1116,6 +1116,19 @@ class AdaptyImplTest {
         assertEquals("yearly-base", androidProduct.subscription?.basePlanId)
         assertEquals(AdaptyRenewalType.AUTORENEWABLE, androidProduct.subscription?.renewalType)
         assertEquals(AdaptySubscriptionPeriod(unit = AdaptyPeriodUnit.YEAR, numberOfUnits = 1), androidProduct.subscription?.period)
+
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_paywall_products/rn_one_time.ios.json"))
+        val oneTimeResult = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
+        assertIs<AdaptyResult.Success<List<AdaptyPaywallProduct>>>(oneTimeResult)
+        val oneTimeProduct = oneTimeResult.value.single()
+        assertEquals("com.example.monthly", oneTimeProduct.vendorProductId)
+        assertEquals(AdaptyPrice(amount = 9.99, currencyCode = "USD", currencySymbol = "$", localizedString = "$9.99"), oneTimeProduct.price)
+        assertNull(oneTimeProduct.subscription)
+
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_paywall_products/rn_without_currency_symbol.android.json"))
+        val noSymbolResult = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
+        assertIs<AdaptyResult.Success<List<AdaptyPaywallProduct>>>(noSymbolResult)
+        assertNull(noSymbolResult.value.single().price.currencySymbol)
     }
 
     @Test
