@@ -1,0 +1,69 @@
+{
+  "provenance": {
+    "source": "hand",
+    "native": "both"
+  },
+  "expect": null,
+  "notes": "Native bridge sample from the React Native SDK integration suite (adaptyteam/AdaptySDK-React-Native, src/__tests__/integration)",
+  "payload": {
+    "success": {
+      "placement": {
+        "developer_id": "test_placement",
+        "ab_test_name": "test_ab",
+        "audience_name": "all_users",
+        "revision": 1,
+        "placement_audience_version_id": "v1"
+      },
+      "flow_id": "flow_test_placement",
+      "flow_name": "test_placement",
+      "variation_id": "variation_123",
+      "variation_name": "Variation A",
+      "variations": [
+        {
+          "placement": {
+            "developer_id": "test_placement",
+            "ab_test_name": "test_ab",
+            "audience_name": "all_users",
+            "revision": 1,
+            "placement_audience_version_id": "v1"
+          },
+          "paywall_id": "paywall_test_placement",
+          "paywall_name": "test_placement",
+          "variation_id": "variation_123",
+          "products": [
+            {
+              "vendor_product_id": "com.example.product",
+              "adapty_product_id": "adapty_product",
+              "access_level_id": "premium",
+              "product_type": "subscription"
+            }
+          ]
+        }
+      ],
+      "ui_schema": {
+        "layouts": [
+          {
+            "flow_layout_id": "layout1"
+          }
+        ],
+        "grids": [
+          {
+            "platforms": "all",
+            "h_breakpoints": [
+              320
+            ],
+            "cells": [
+              0
+            ]
+          }
+        ],
+        "locales": [
+          "en",
+          "pt-BR"
+        ],
+        "default_locale": "en"
+      },
+      "response_created_at": 1704067200000
+    }
+  }
+}

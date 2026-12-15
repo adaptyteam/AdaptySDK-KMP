@@ -312,9 +312,9 @@ class AdaptyUIImplTest {
     @Test
     fun `createFlowView method - sends layout, timeout and the native ui schema back`() = runTest {
         val flow = jsonInstance.decodeFromString<AdaptyPluginResultJsonResponse.Success<AdaptyFlowRequestResponse>>(
-            AdaptyFakeTestData.GET_FLOW_RESPONSE
+            AdaptyFakeTestData.contractPayload("responses/get_flow/default.json")
         ).data.asAdaptyFlow()
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE)
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/adapty_ui_create_flow_view/default.json"))
 
         val result = adaptyUIImpl.createFlowView(
             flow = flow,
@@ -348,7 +348,7 @@ class AdaptyUIImplTest {
         assertEquals(JsonPrimitive(AdaptyFakeTestData.LOCALE), uiSchema["default_locale"])
         assertEquals(
             AdaptyResult.Success(
-                AdaptyUIFlowView(id = "mock_flow_view_123", placementId = "test_placement", variationId = "variation_123")
+                AdaptyUIFlowView(id = "view-1", placementId = "placement-id", variationId = "variation-id", locale = "en")
             ),
             result
         )
@@ -356,7 +356,7 @@ class AdaptyUIImplTest {
 
     @Test
     fun `createFlowView method - sends preferred locales and built-in strategy without custom id`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE)
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/adapty_ui_create_flow_view/default.json"))
 
         adaptyUIImpl.createFlowView(
             flow = AdaptyFakeTestData.getFlow(),
@@ -375,7 +375,7 @@ class AdaptyUIImplTest {
     @OptIn(AdaptyKMPInternal::class)
     @Test
     fun `createFlowView method - custom strategy sends its resolver id and unregisters it after the call`() = runTest(testDispatcher) {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE)
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/adapty_ui_create_flow_view/default.json"))
 
         adaptyUIImpl.createFlowView(
             flow = AdaptyFakeTestData.getFlow(),
@@ -407,7 +407,7 @@ class AdaptyUIImplTest {
 
     @Test
     fun `showDialog method - omits secondary action and decodes the secondary answer`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.ADAPTY_UI_SHOW_DIALOG_RESPONSE_SECONDARY)
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/adapty_ui_show_dialog/secondary.json"))
 
         val result = adaptyUIImpl.showDialog(
             viewId = AdaptyFakeTestData.VIEW_ID,

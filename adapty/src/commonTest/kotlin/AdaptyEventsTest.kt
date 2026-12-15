@@ -1473,41 +1473,44 @@ class AdaptyEventsTest {
 
     @Test
     fun `flow view did perform action - decodes native system back sample`() = runTest(testDispatcher) {
-        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_PERFORM_ACTION, AdaptyFakeTestData.FLOW_USER_ACTION_SYSTEM_BACK)
-        assertFlowViewId("99cc6779-cf80-4fca-ae3c-9d7a7bca0fed")
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_PERFORM_ACTION, AdaptyFakeTestData.contractPayload("events/flow_view_did_perform_action/system_back.android.json"))
+        assertFlowViewId(AdaptyFakeTestData.FLOW_VIEW_ID)
         assertIs<AdaptyUIAction.AndroidSystemBackAction>(capturedAction)
         assertEquals(listOf("didPerformAction"), capturedFlowEvents)
     }
 
     @Test
     fun `flow view did start purchase - decodes native iOS and Android samples`() = runTest(testDispatcher) {
-        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_START_PURCHASE, AdaptyFakeTestData.IOS_FLOW_PURCHASE_STARTED)
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_START_PURCHASE, AdaptyFakeTestData.contractPayload("events/flow_view_did_start_purchase/default.ios.json"))
         val iosProduct = assertNotNull(capturedProduct)
-        assertEquals("yearly.premium.6999", iosProduct.vendorProductId)
-        assertEquals("4f930955-b0e4-47c3-8bb9-abd1bbdccabd", iosProduct.adaptyProductId)
+        assertEquals("com.app.yearly", iosProduct.vendorProductId)
+        assertEquals("adapty-yearly", iosProduct.adaptyProductId)
         assertEquals(false, iosProduct.isFamilyShareable)
-        assertEquals("US", iosProduct.regionCode)
-        assertEquals(69.99, iosProduct.price.amount)
+        assertEquals("DE", iosProduct.regionCode)
+        assertEquals(119.88, iosProduct.price.amount)
         val iosSubscription = assertNotNull(iosProduct.subscription)
-        assertEquals("20770576", iosSubscription.groupIdentifier)
+        assertEquals("group-1", iosSubscription.groupIdentifier)
         assertNull(iosSubscription.basePlanId)
         val iosOffer = assertNotNull(iosSubscription.offer)
         assertEquals(AdaptySubscriptionOfferIdentifier(id = null, type = AdaptySubscriptionOfferType.INTRODUCTORY), iosOffer.offerIdentifier)
         assertEquals(AdaptySubscriptionOfferPaymentMode.FREE_TRIAL, iosOffer.phases.single().paymentMode)
         assertEquals(0.0, iosOffer.phases.single().price.amount)
 
-        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_START_PURCHASE, AdaptyFakeTestData.ANDROID_FLOW_PURCHASE_STARTED)
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_START_PURCHASE, AdaptyFakeTestData.contractPayload("events/flow_view_did_start_purchase/default.android.json"))
         val androidSubscription = assertNotNull(capturedProduct?.subscription)
-        assertEquals("yearly-premium-6999-base", androidSubscription.basePlanId)
+        assertEquals("yearly-base", androidSubscription.basePlanId)
         assertEquals(AdaptyRenewalType.AUTORENEWABLE, androidSubscription.renewalType)
         assertNull(androidSubscription.groupIdentifier)
-        assertNull(androidSubscription.offer)
+        assertEquals(
+            AdaptySubscriptionOfferIdentifier(id = "intro-offer", type = AdaptySubscriptionOfferType.INTRODUCTORY),
+            androidSubscription.offer?.offerIdentifier
+        )
         assertEquals(listOf("didStartPurchase", "didStartPurchase"), capturedFlowEvents)
     }
 
     @Test
     fun `flow view did finish purchase - decodes native iOS success sample`() = runTest(testDispatcher) {
-        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_FINISH_PURCHASE, AdaptyFakeTestData.IOS_FLOW_PURCHASE_COMPLETED_SUCCESS)
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_FINISH_PURCHASE, AdaptyFakeTestData.contractPayload("events/flow_view_did_finish_purchase/rn_success.ios.json"))
 
         assertFlowViewId("88df97f8-ca94-43a4-bd4a-1749a89988e8")
         val result = assertIs<AdaptyPurchaseResult.Success>(capturedPurchaseResult)
@@ -1523,7 +1526,7 @@ class AdaptyEventsTest {
 
     @Test
     fun `flow view did finish purchase - decodes native Android success sample`() = runTest(testDispatcher) {
-        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_FINISH_PURCHASE, AdaptyFakeTestData.ANDROID_FLOW_PURCHASE_COMPLETED_SUCCESS)
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_FINISH_PURCHASE, AdaptyFakeTestData.contractPayload("events/flow_view_did_finish_purchase/rn_success.android.json"))
 
         val result = assertIs<AdaptyPurchaseResult.Success>(capturedPurchaseResult)
         assertTrue(result.googlePurchaseToken!!.startsWith("abcdefghijklmnopqrs."))
@@ -1541,37 +1544,37 @@ class AdaptyEventsTest {
 
     @Test
     fun `flow view did receive analytic event - passes native params through`() = runTest(testDispatcher) {
-        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_RECEIVE_ANALYTIC_EVENT, AdaptyFakeTestData.FLOW_ANALYTIC_EVENT)
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_RECEIVE_ANALYTIC_EVENT, AdaptyFakeTestData.contractPayload("events/flow_view_did_receive_analytic_event/default.json"))
 
         assertFlowViewId(AdaptyFakeTestData.FLOW_VIEW_ID)
-        assertEquals("paywall_shown", capturedAnalyticName)
+        assertEquals("analytic-1", capturedAnalyticName)
         assertEquals(
-            buildJsonObject { put("source", "onboarding") },
+            buildJsonObject { put("step", 3) },
             jsonInstance.parseToJsonElement(capturedAnalyticParams!!)
         )
     }
 
     @Test
     fun `app review request with no registered handler triggers the native prompt`() = runTest(testDispatcher) {
-        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_REQUEST_APP_REVIEW, AdaptyFakeTestData.FLOW_APP_REVIEW_REQUEST)
+        sendEventAndWait(AdaptyPluginEvent.FLOW_VIEW_DID_REQUEST_APP_REVIEW, AdaptyFakeTestData.contractPayload("events/flow_view_did_request_app_review/default.json"))
 
         assertEquals(AdaptyPluginMethod.REQUEST_APP_REVIEW.methodName, fakeAdaptyPlugin.capturedRequestMethodName)
     }
 
     @Test
     fun `onboarding on state updated action - decodes native input samples`() = runTest(testDispatcher) {
-        sendEventAndWait(AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION, AdaptyFakeTestData.ONBOARDING_STATE_UPDATED_EMAIL_INPUT)
-        assertEquals("email", capturedElementId)
+        sendEventAndWait(AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION, AdaptyFakeTestData.contractPayload("events/onboarding_on_state_updated_action/input_email.json"))
+        assertEquals("element-4", capturedElementId)
         assertEquals(
-            AdaptyOnboardingsEmailInput("test@example.com"),
+            AdaptyOnboardingsEmailInput("user@example.com"),
             assertIs<AdaptyOnboardingsInputParams>(capturedStateParams).input
         )
-        assertEquals(12, capturedMeta?.screenIndex)
+        assertEquals(2, capturedMeta?.screenIndex)
 
-        sendEventAndWait(AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION, AdaptyFakeTestData.ONBOARDING_STATE_UPDATED_NUMBER_INPUT)
-        assertEquals("age", capturedElementId)
+        sendEventAndWait(AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION, AdaptyFakeTestData.contractPayload("events/onboarding_on_state_updated_action/input_number.json"))
+        assertEquals("element-3", capturedElementId)
         assertEquals(
-            AdaptyOnboardingsNumberInput(25.0),
+            AdaptyOnboardingsNumberInput(12.5),
             assertIs<AdaptyOnboardingsInputParams>(capturedStateParams).input
         )
     }
@@ -1581,14 +1584,14 @@ class AdaptyEventsTest {
         runTest(testDispatcher) {
             sendEventAndWait(
                 AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION,
-                AdaptyFakeTestData.ONBOARDING_STATE_UPDATED_MULTI_SELECT_EMPTY
+                AdaptyFakeTestData.contractPayload("events/onboarding_on_state_updated_action/multi_select_empty.json")
             )
             assertEquals("goal", capturedElementId)
             assertTrue(assertIs<AdaptyOnboardingsMultiSelectParams>(capturedStateParams).params.isEmpty())
 
             sendEventAndWait(
                 AdaptyPluginEvent.ONBOARDING_ON_STATE_UPDATED_ACTION,
-                AdaptyFakeTestData.ONBOARDING_STATE_UPDATED_DATE_PICKER_PARTIAL
+                AdaptyFakeTestData.contractPayload("events/onboarding_on_state_updated_action/date_picker_partial.json")
             )
             assertEquals("birth_year", capturedElementId)
             val date = assertIs<AdaptyOnboardingsDatePickerParams>(capturedStateParams)
@@ -1599,8 +1602,8 @@ class AdaptyEventsTest {
 
     @Test
     fun `onboarding on analytics action - decodes native unknown event`() = runTest(testDispatcher) {
-        sendEventAndWait(AdaptyPluginEvent.ONBOARDING_ON_ANALYTICS_ACTION, AdaptyFakeTestData.ONBOARDING_ANALYTICS_WITH_ELEMENT_ID)
-        assertEquals(AdaptyOnboardingsAnalyticsEventUnknown("button_clicked"), capturedEvent)
+        sendEventAndWait(AdaptyPluginEvent.ONBOARDING_ON_ANALYTICS_ACTION, AdaptyFakeTestData.contractPayload("events/onboarding_on_analytics_action/unknown_name.json"))
+        assertEquals(AdaptyOnboardingsAnalyticsEventUnknown("future_event"), capturedEvent)
         assertOnboardingViewId(AdaptyFakeTestData.ONBOARDING_VIEW_ID)
     }
 
@@ -1617,7 +1620,7 @@ class AdaptyEventsTest {
         adaptyUIImpl.registerOnboardingEventsListener(observer(ownEvents), AdaptyFakeTestData.ONBOARDING_VIEW_ID)
         adaptyUIImpl.registerOnboardingEventsListener(observer(otherEvents), "other_view_id")
 
-        sendEventAndWait(AdaptyPluginEvent.ONBOARDING_DID_FINISH_LOADING, AdaptyFakeTestData.ONBOARDING_DID_FINISH_LOADING)
+        sendEventAndWait(AdaptyPluginEvent.ONBOARDING_DID_FINISH_LOADING, AdaptyFakeTestData.contractPayload("events/onboarding_did_finish_loading/default.json"))
 
         assertEquals(listOf(AdaptyFakeTestData.ONBOARDING_VIEW_ID), ownEvents)
         assertTrue(otherEvents.isEmpty())
@@ -1642,17 +1645,17 @@ class AdaptyEventsTest {
             }
         })
 
-        sendEventAndWait(AdaptyPluginEvent.ON_INSTALLATION_DETAILS_SUCCESS, AdaptyFakeTestData.EVENT_INSTALLATION_DETAILS_SUCCESS)
+        sendEventAndWait(AdaptyPluginEvent.ON_INSTALLATION_DETAILS_SUCCESS, AdaptyFakeTestData.contractPayload("events/on_installation_details_success/default.json"))
         testScheduler.advanceUntilIdle()
         withContext(Dispatchers.Default) { kotlinx.coroutines.delay(500) }
         testScheduler.advanceUntilIdle()
-        sendEventAndWait(AdaptyPluginEvent.ON_INSTALLATION_DETAILS_FAIL, AdaptyFakeTestData.EVENT_INSTALLATION_DETAILS_FAIL)
+        sendEventAndWait(AdaptyPluginEvent.ON_INSTALLATION_DETAILS_FAIL, AdaptyFakeTestData.contractPayload("events/on_installation_details_fail/default.json"))
         testScheduler.advanceUntilIdle()
         withContext(Dispatchers.Default) { kotlinx.coroutines.delay(500) }
         testScheduler.advanceUntilIdle()
 
         assertEquals(2, received.size)
-        assertEquals("some-install-id", assertIs<AdaptyInstallationDetails>(received[0]).installId)
+        assertEquals("install-1", assertIs<AdaptyInstallationDetails>(received[0]).installId)
         assertEquals(AdaptyErrorCode.SERVER_ERROR, assertIs<AdaptyError>(received[1]).code)
     }
 }
