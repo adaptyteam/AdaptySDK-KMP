@@ -232,6 +232,18 @@ final enum class com.adapty.kmp.models/AdaptyUIIOSPresentationStyle : kotlin/Enu
     final fun values(): kotlin/Array<com.adapty.kmp.models/AdaptyUIIOSPresentationStyle> // com.adapty.kmp.models/AdaptyUIIOSPresentationStyle.values|values#static(){}[0]
 }
 
+final enum class com.adapty.kmp.models/AdaptyUILocalizationResolver : kotlin/Enum<com.adapty.kmp.models/AdaptyUILocalizationResolver> { // com.adapty.kmp.models/AdaptyUILocalizationResolver|null[0]
+    enum entry AUTO // com.adapty.kmp.models/AdaptyUILocalizationResolver.AUTO|null[0]
+    enum entry LEGACY // com.adapty.kmp.models/AdaptyUILocalizationResolver.LEGACY|null[0]
+    enum entry SYSTEM // com.adapty.kmp.models/AdaptyUILocalizationResolver.SYSTEM|null[0]
+
+    final val entries // com.adapty.kmp.models/AdaptyUILocalizationResolver.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.adapty.kmp.models/AdaptyUILocalizationResolver> // com.adapty.kmp.models/AdaptyUILocalizationResolver.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.adapty.kmp.models/AdaptyUILocalizationResolver // com.adapty.kmp.models/AdaptyUILocalizationResolver.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.adapty.kmp.models/AdaptyUILocalizationResolver> // com.adapty.kmp.models/AdaptyUILocalizationResolver.values|values#static(){}[0]
+}
+
 final enum class com.adapty.kmp.models/AdaptyWebPresentation : kotlin/Enum<com.adapty.kmp.models/AdaptyWebPresentation> { // com.adapty.kmp.models/AdaptyWebPresentation|null[0]
     enum entry EXTERNAL_BROWSER // com.adapty.kmp.models/AdaptyWebPresentation.EXTERNAL_BROWSER|null[0]
     enum entry IN_APP_BROWSER // com.adapty.kmp.models/AdaptyWebPresentation.IN_APP_BROWSER|null[0]
@@ -241,6 +253,10 @@ final enum class com.adapty.kmp.models/AdaptyWebPresentation : kotlin/Enum<com.a
 
     final fun valueOf(kotlin/String): com.adapty.kmp.models/AdaptyWebPresentation // com.adapty.kmp.models/AdaptyWebPresentation.valueOf|valueOf#static(kotlin.String){}[0]
     final fun values(): kotlin/Array<com.adapty.kmp.models/AdaptyWebPresentation> // com.adapty.kmp.models/AdaptyWebPresentation.values|values#static(){}[0]
+}
+
+abstract fun interface com.adapty.kmp.models/AdaptyUICustomLocalizationResolver { // com.adapty.kmp.models/AdaptyUICustomLocalizationResolver|null[0]
+    abstract fun resolve(kotlin.collections/List<kotlin/String>, com.adapty.kmp.models/AdaptyUILocalizationSource): kotlin/String? // com.adapty.kmp.models/AdaptyUICustomLocalizationResolver.resolve|resolve(kotlin.collections.List<kotlin.String>;com.adapty.kmp.models.AdaptyUILocalizationSource){}[0]
 }
 
 abstract fun interface com.adapty.kmp/OnProfileUpdatedListener { // com.adapty.kmp/OnProfileUpdatedListener|null[0]
@@ -1626,6 +1642,44 @@ final class com.adapty.kmp.models/AdaptyUIFlowView { // com.adapty.kmp.models/Ad
     final suspend fun showDialog(kotlin/String, kotlin/String, kotlin/String, kotlin/String? = ...): com.adapty.kmp.models/AdaptyResult<com.adapty.kmp.models/AdaptyUIDialogActionType> // com.adapty.kmp.models/AdaptyUIFlowView.showDialog|showDialog(kotlin.String;kotlin.String;kotlin.String;kotlin.String?){}[0]
 }
 
+final class com.adapty.kmp.models/AdaptyUILocalizationSource { // com.adapty.kmp.models/AdaptyUILocalizationSource|null[0]
+    constructor <init>(kotlin.collections/List<kotlin/String>, kotlin/String? = ...) // com.adapty.kmp.models/AdaptyUILocalizationSource.<init>|<init>(kotlin.collections.List<kotlin.String>;kotlin.String?){}[0]
+
+    final val defaultLocale // com.adapty.kmp.models/AdaptyUILocalizationSource.defaultLocale|{}defaultLocale[0]
+        final fun <get-defaultLocale>(): kotlin/String? // com.adapty.kmp.models/AdaptyUILocalizationSource.defaultLocale.<get-defaultLocale>|<get-defaultLocale>(){}[0]
+    final val locales // com.adapty.kmp.models/AdaptyUILocalizationSource.locales|{}locales[0]
+        final fun <get-locales>(): kotlin.collections/List<kotlin/String> // com.adapty.kmp.models/AdaptyUILocalizationSource.locales.<get-locales>|<get-locales>(){}[0]
+
+    final fun component1(): kotlin.collections/List<kotlin/String> // com.adapty.kmp.models/AdaptyUILocalizationSource.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // com.adapty.kmp.models/AdaptyUILocalizationSource.component2|component2(){}[0]
+    final fun copy(kotlin.collections/List<kotlin/String> = ..., kotlin/String? = ...): com.adapty.kmp.models/AdaptyUILocalizationSource // com.adapty.kmp.models/AdaptyUILocalizationSource.copy|copy(kotlin.collections.List<kotlin.String>;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.adapty.kmp.models/AdaptyUILocalizationSource.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.adapty.kmp.models/AdaptyUILocalizationSource.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.adapty.kmp.models/AdaptyUILocalizationSource.toString|toString(){}[0]
+}
+
+final class com.adapty.kmp.models/AdaptyUILocalizationStrategy { // com.adapty.kmp.models/AdaptyUILocalizationStrategy|null[0]
+    final val customResolver // com.adapty.kmp.models/AdaptyUILocalizationStrategy.customResolver|{}customResolver[0]
+        final fun <get-customResolver>(): com.adapty.kmp.models/AdaptyUICustomLocalizationResolver? // com.adapty.kmp.models/AdaptyUILocalizationStrategy.customResolver.<get-customResolver>|<get-customResolver>(){}[0]
+    final val resolver // com.adapty.kmp.models/AdaptyUILocalizationStrategy.resolver|{}resolver[0]
+        final fun <get-resolver>(): com.adapty.kmp.models/AdaptyUILocalizationResolver // com.adapty.kmp.models/AdaptyUILocalizationStrategy.resolver.<get-resolver>|<get-resolver>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.adapty.kmp.models/AdaptyUILocalizationStrategy.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.adapty.kmp.models/AdaptyUILocalizationStrategy.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.adapty.kmp.models/AdaptyUILocalizationStrategy.toString|toString(){}[0]
+
+    final object Companion { // com.adapty.kmp.models/AdaptyUILocalizationStrategy.Companion|null[0]
+        final val AUTO // com.adapty.kmp.models/AdaptyUILocalizationStrategy.Companion.AUTO|{}AUTO[0]
+            final fun <get-AUTO>(): com.adapty.kmp.models/AdaptyUILocalizationStrategy // com.adapty.kmp.models/AdaptyUILocalizationStrategy.Companion.AUTO.<get-AUTO>|<get-AUTO>(){}[0]
+        final val LEGACY // com.adapty.kmp.models/AdaptyUILocalizationStrategy.Companion.LEGACY|{}LEGACY[0]
+            final fun <get-LEGACY>(): com.adapty.kmp.models/AdaptyUILocalizationStrategy // com.adapty.kmp.models/AdaptyUILocalizationStrategy.Companion.LEGACY.<get-LEGACY>|<get-LEGACY>(){}[0]
+        final val SYSTEM // com.adapty.kmp.models/AdaptyUILocalizationStrategy.Companion.SYSTEM|{}SYSTEM[0]
+            final fun <get-SYSTEM>(): com.adapty.kmp.models/AdaptyUILocalizationStrategy // com.adapty.kmp.models/AdaptyUILocalizationStrategy.Companion.SYSTEM.<get-SYSTEM>|<get-SYSTEM>(){}[0]
+
+        final fun custom(com.adapty.kmp.models/AdaptyUICustomLocalizationResolver, com.adapty.kmp.models/AdaptyUILocalizationResolver = ...): com.adapty.kmp.models/AdaptyUILocalizationStrategy // com.adapty.kmp.models/AdaptyUILocalizationStrategy.Companion.custom|custom(com.adapty.kmp.models.AdaptyUICustomLocalizationResolver;com.adapty.kmp.models.AdaptyUILocalizationResolver){}[0]
+    }
+}
+
 final class com.adapty.kmp.models/AdaptyUIOnboardingMeta { // com.adapty.kmp.models/AdaptyUIOnboardingMeta|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Int, kotlin/Int) // com.adapty.kmp.models/AdaptyUIOnboardingMeta.<init>|<init>(kotlin.String;kotlin.String;kotlin.Int;kotlin.Int){}[0]
 
@@ -1744,6 +1798,11 @@ final object com.adapty.kmp.internal.plugin/AdaptyPluginEventHandler { // com.ad
     final fun onNewEvent(kotlin/String?, kotlin/String) // com.adapty.kmp.internal.plugin/AdaptyPluginEventHandler.onNewEvent|onNewEvent(kotlin.String?;kotlin.String){}[0]
 }
 
+final object com.adapty.kmp.internal/AdaptyUILocalizationResolvers { // com.adapty.kmp.internal/AdaptyUILocalizationResolvers|null[0]
+    final fun register(com.adapty.kmp.models/AdaptyUICustomLocalizationResolver): kotlin/String // com.adapty.kmp.internal/AdaptyUILocalizationResolvers.register|register(com.adapty.kmp.models.AdaptyUICustomLocalizationResolver){}[0]
+    final fun unregister(kotlin/String) // com.adapty.kmp.internal/AdaptyUILocalizationResolvers.unregister|unregister(kotlin.String){}[0]
+}
+
 final object com.adapty.kmp.models/AdaptyInstallationStatusNotAvailable : com.adapty.kmp.models/AdaptyInstallationStatus { // com.adapty.kmp.models/AdaptyInstallationStatusNotAvailable|null[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.adapty.kmp.models/AdaptyInstallationStatusNotAvailable.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.adapty.kmp.models/AdaptyInstallationStatusNotAvailable.hashCode|hashCode(){}[0]
@@ -1848,6 +1907,7 @@ final object com.adapty.kmp/AdaptyUI : com.adapty.kmp/AdaptyUIContract { // com.
     final fun setSystemRequestsHandler(com.adapty.kmp/AdaptyUISystemRequestsHandler) // com.adapty.kmp/AdaptyUI.setSystemRequestsHandler|setSystemRequestsHandler(com.adapty.kmp.AdaptyUISystemRequestsHandler){}[0]
     final fun unregisterFlowEventsListener(kotlin/String) // com.adapty.kmp/AdaptyUI.unregisterFlowEventsListener|unregisterFlowEventsListener(kotlin.String){}[0]
     final fun unregisterOnboardingEventsListener(kotlin/String) // com.adapty.kmp/AdaptyUI.unregisterOnboardingEventsListener|unregisterOnboardingEventsListener(kotlin.String){}[0]
+    final suspend fun createFlowView(com.adapty.kmp.models/AdaptyFlow, kotlin.collections/List<kotlin/String>, com.adapty.kmp.models/AdaptyUILocalizationStrategy, kotlin/String?, kotlin.time/Duration?, kotlin/Boolean, kotlin.collections/Map<kotlin/String, kotlin/String>?, kotlin.collections/Map<kotlin/String, kotlinx.datetime/LocalDateTime>?, kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyCustomAsset>?, kotlin.collections/Map<com.adapty.kmp.models/AdaptyProductIdentifier, com.adapty.kmp.models/AdaptyPurchaseParameters>?): com.adapty.kmp.models/AdaptyResult<com.adapty.kmp.models/AdaptyUIFlowView> // com.adapty.kmp/AdaptyUI.createFlowView|createFlowView(com.adapty.kmp.models.AdaptyFlow;kotlin.collections.List<kotlin.String>;com.adapty.kmp.models.AdaptyUILocalizationStrategy;kotlin.String?;kotlin.time.Duration?;kotlin.Boolean;kotlin.collections.Map<kotlin.String,kotlin.String>?;kotlin.collections.Map<kotlin.String,kotlinx.datetime.LocalDateTime>?;kotlin.collections.Map<kotlin.String,com.adapty.kmp.models.AdaptyCustomAsset>?;kotlin.collections.Map<com.adapty.kmp.models.AdaptyProductIdentifier,com.adapty.kmp.models.AdaptyPurchaseParameters>?){}[0]
     final suspend fun createFlowView(com.adapty.kmp.models/AdaptyFlow, kotlin/String?, kotlin/String?, kotlin.time/Duration?, kotlin/Boolean, kotlin.collections/Map<kotlin/String, kotlin/String>?, kotlin.collections/Map<kotlin/String, kotlinx.datetime/LocalDateTime>?, kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyCustomAsset>?, kotlin.collections/Map<com.adapty.kmp.models/AdaptyProductIdentifier, com.adapty.kmp.models/AdaptyPurchaseParameters>?): com.adapty.kmp.models/AdaptyResult<com.adapty.kmp.models/AdaptyUIFlowView> // com.adapty.kmp/AdaptyUI.createFlowView|createFlowView(com.adapty.kmp.models.AdaptyFlow;kotlin.String?;kotlin.String?;kotlin.time.Duration?;kotlin.Boolean;kotlin.collections.Map<kotlin.String,kotlin.String>?;kotlin.collections.Map<kotlin.String,kotlinx.datetime.LocalDateTime>?;kotlin.collections.Map<kotlin.String,com.adapty.kmp.models.AdaptyCustomAsset>?;kotlin.collections.Map<com.adapty.kmp.models.AdaptyProductIdentifier,com.adapty.kmp.models.AdaptyPurchaseParameters>?){}[0]
     final suspend fun createOnboardingView(com.adapty.kmp.models/AdaptyOnboarding, com.adapty.kmp.models/AdaptyWebPresentation): com.adapty.kmp.models/AdaptyResult<com.adapty.kmp.models/AdaptyUIOnboardingView> // com.adapty.kmp/AdaptyUI.createOnboardingView|createOnboardingView(com.adapty.kmp.models.AdaptyOnboarding;com.adapty.kmp.models.AdaptyWebPresentation){}[0]
     final suspend fun destroyFlowView(com.adapty.kmp.models/AdaptyUIFlowView): com.adapty.kmp.models/AdaptyResult<kotlin/Unit> // com.adapty.kmp/AdaptyUI.destroyFlowView|destroyFlowView(com.adapty.kmp.models.AdaptyUIFlowView){}[0]
@@ -1866,7 +1926,7 @@ final val com.adapty.kmp.models/isSuccess // com.adapty.kmp.models/isSuccess|@co
     final fun <#A1: kotlin/Any?> (com.adapty.kmp.models/AdaptyResult<#A1>).<get-isSuccess>(): kotlin/Boolean // com.adapty.kmp.models/isSuccess.<get-isSuccess>|<get-isSuccess>@com.adapty.kmp.models.AdaptyResult<0:0>(){0§<kotlin.Any?>}[0]
 
 final fun (com.adapty.kmp.models/AdaptyOnboarding).com.adapty.kmp.internal.plugin.request/asJsonString(): kotlin/String // com.adapty.kmp.internal.plugin.request/asJsonString|asJsonString@com.adapty.kmp.models.AdaptyOnboarding(){}[0]
-final fun com.adapty.kmp.internal.plugin.request/createFlowViewRequestJsonString(com.adapty.kmp.models/AdaptyFlow, kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/String>?, kotlin.collections/Map<kotlin/String, kotlinx.datetime/LocalDateTime>?, kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyCustomAsset>?, kotlin.collections/Map<com.adapty.kmp.models/AdaptyProductIdentifier, com.adapty.kmp.models/AdaptyPurchaseParameters>?, kotlin/Boolean = ...): kotlin/String // com.adapty.kmp.internal.plugin.request/createFlowViewRequestJsonString|createFlowViewRequestJsonString(com.adapty.kmp.models.AdaptyFlow;kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>?;kotlin.collections.Map<kotlin.String,kotlinx.datetime.LocalDateTime>?;kotlin.collections.Map<kotlin.String,com.adapty.kmp.models.AdaptyCustomAsset>?;kotlin.collections.Map<com.adapty.kmp.models.AdaptyProductIdentifier,com.adapty.kmp.models.AdaptyPurchaseParameters>?;kotlin.Boolean){}[0]
+final fun com.adapty.kmp.internal.plugin.request/createFlowViewRequestJsonString(com.adapty.kmp.models/AdaptyFlow, kotlin.collections/List<kotlin/String>, com.adapty.kmp.models/AdaptyUILocalizationStrategy, kotlin/String?, kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/String>?, kotlin.collections/Map<kotlin/String, kotlinx.datetime/LocalDateTime>?, kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyCustomAsset>?, kotlin.collections/Map<com.adapty.kmp.models/AdaptyProductIdentifier, com.adapty.kmp.models/AdaptyPurchaseParameters>?, kotlin/Boolean = ...): kotlin/String // com.adapty.kmp.internal.plugin.request/createFlowViewRequestJsonString|createFlowViewRequestJsonString(com.adapty.kmp.models.AdaptyFlow;kotlin.collections.List<kotlin.String>;com.adapty.kmp.models.AdaptyUILocalizationStrategy;kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>?;kotlin.collections.Map<kotlin.String,kotlinx.datetime.LocalDateTime>?;kotlin.collections.Map<kotlin.String,com.adapty.kmp.models.AdaptyCustomAsset>?;kotlin.collections.Map<com.adapty.kmp.models.AdaptyProductIdentifier,com.adapty.kmp.models.AdaptyPurchaseParameters>?;kotlin.Boolean){}[0]
 final fun com.adapty.kmp.internal.plugin.request/createOnboardingViewRequestJsonString(com.adapty.kmp.models/AdaptyOnboarding, com.adapty.kmp.models/AdaptyWebPresentation?): kotlin/String // com.adapty.kmp.internal.plugin.request/createOnboardingViewRequestJsonString|createOnboardingViewRequestJsonString(com.adapty.kmp.models.AdaptyOnboarding;com.adapty.kmp.models.AdaptyWebPresentation?){}[0]
 final inline fun <#A: kotlin/Any?, #B: kotlin/Any?> (com.adapty.kmp.models/AdaptyResult<#A>).com.adapty.kmp.models/fold(kotlin/Function1<#A, #B>, kotlin/Function1<com.adapty.kmp.models/AdaptyError, #B>): #B // com.adapty.kmp.models/fold|fold@com.adapty.kmp.models.AdaptyResult<0:0>(kotlin.Function1<0:0,0:1>;kotlin.Function1<com.adapty.kmp.models.AdaptyError,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?> (com.adapty.kmp.models/AdaptyResult<#A>).com.adapty.kmp.models/exceptionOrNull(): com.adapty.kmp.models/AdaptyError? // com.adapty.kmp.models/exceptionOrNull|exceptionOrNull@com.adapty.kmp.models.AdaptyResult<0:0>(){0§<kotlin.Any?>}[0]
@@ -1889,6 +1949,9 @@ final class com.adapty.kmp/AdaptyNativeOnboardingView { // com.adapty.kmp/Adapty
 
     final fun dispose() // com.adapty.kmp/AdaptyNativeOnboardingView.dispose|dispose(){}[0]
 }
+
+// Targets: [ios]
+final fun (com.adapty.kmp/AdaptyUI).com.adapty.kmp/createNativeFlowView(com.adapty.kmp.models/AdaptyFlow, com.adapty.kmp/AdaptyUIFlowsEventsObserver, kotlin.collections/List<kotlin/String>, com.adapty.kmp.models/AdaptyUILocalizationStrategy = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/String>? = ..., kotlin.collections/Map<kotlin/String, kotlinx.datetime/LocalDateTime>? = ..., kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyCustomAsset>? = ..., kotlin.collections/Map<com.adapty.kmp.models/AdaptyProductIdentifier, com.adapty.kmp.models/AdaptyPurchaseParameters>? = ...): com.adapty.kmp/AdaptyNativeFlowView // com.adapty.kmp/createNativeFlowView|createNativeFlowView@com.adapty.kmp.AdaptyUI(com.adapty.kmp.models.AdaptyFlow;com.adapty.kmp.AdaptyUIFlowsEventsObserver;kotlin.collections.List<kotlin.String>;com.adapty.kmp.models.AdaptyUILocalizationStrategy;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>?;kotlin.collections.Map<kotlin.String,kotlinx.datetime.LocalDateTime>?;kotlin.collections.Map<kotlin.String,com.adapty.kmp.models.AdaptyCustomAsset>?;kotlin.collections.Map<com.adapty.kmp.models.AdaptyProductIdentifier,com.adapty.kmp.models.AdaptyPurchaseParameters>?){}[0]
 
 // Targets: [ios]
 final fun (com.adapty.kmp/AdaptyUI).com.adapty.kmp/createNativeFlowView(com.adapty.kmp.models/AdaptyFlow, com.adapty.kmp/AdaptyUIFlowsEventsObserver, kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/String>? = ..., kotlin.collections/Map<kotlin/String, kotlinx.datetime/LocalDateTime>? = ..., kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyCustomAsset>? = ..., kotlin.collections/Map<com.adapty.kmp.models/AdaptyProductIdentifier, com.adapty.kmp.models/AdaptyPurchaseParameters>? = ...): com.adapty.kmp/AdaptyNativeFlowView // com.adapty.kmp/createNativeFlowView|createNativeFlowView@com.adapty.kmp.AdaptyUI(com.adapty.kmp.models.AdaptyFlow;com.adapty.kmp.AdaptyUIFlowsEventsObserver;kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>?;kotlin.collections.Map<kotlin.String,kotlinx.datetime.LocalDateTime>?;kotlin.collections.Map<kotlin.String,com.adapty.kmp.models.AdaptyCustomAsset>?;kotlin.collections.Map<com.adapty.kmp.models.AdaptyProductIdentifier,com.adapty.kmp.models.AdaptyPurchaseParameters>?){}[0]

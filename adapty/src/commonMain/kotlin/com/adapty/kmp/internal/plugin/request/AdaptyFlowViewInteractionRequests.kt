@@ -19,3 +19,10 @@ internal data class AdaptyFlowAnswerPermissionRequest(
 internal data class AdaptyObserverEventRequest(
     @SerialName("event_id") val eventId: String,
 )
+
+/** `flow_view_did_answer_localization` request (cross_platform 4.6.0). */
+@Serializable
+internal data class AdaptyFlowAnswerLocalizationRequest(
+    @SerialName("event_id") val eventId: String,
+    @SerialName("result") val result: String? = null,
+)

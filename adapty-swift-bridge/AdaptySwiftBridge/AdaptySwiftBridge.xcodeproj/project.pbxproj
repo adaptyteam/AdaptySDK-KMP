@@ -338,7 +338,7 @@
 			repositoryURL = "https://github.com/adaptyteam/AdaptySDK-iOS.git";
 			requirement = {
 				kind = exactVersion;
-				version = 4.4.1;
+				version = 4.6.1;
 			};
 			traits = (
 			);

@@ -6,6 +6,8 @@ package com.adapty.kmp
 import android.view.View
 import com.adapty.internal.crossplatform.ui.FlowUiManager
 import com.adapty.internal.utils.InternalAdaptyApi
+import com.adapty.kmp.internal.AdaptyKMPInternal
+import com.adapty.kmp.internal.AdaptyUILocalizationResolvers
 import com.adapty.ui.AdaptyFlowView
 
 /**
@@ -23,6 +25,7 @@ public class AdaptyNativeFlowView internal constructor(
     internal val flowView: AdaptyFlowView,
     private val viewId: String,
     private val flowUiManager: FlowUiManager?,
+    private val resolverId: String? = null,
 ) {
 
     public val view: View get() = flowView
@@ -30,8 +33,10 @@ public class AdaptyNativeFlowView internal constructor(
     /**
      * Cleans up the native flow view by unregistering its event listener and releasing resources.
      */
+    @OptIn(AdaptyKMPInternal::class)
     public fun dispose() {
         AdaptyUI.unregisterFlowEventsListener(viewId)
         flowUiManager?.clearFlowView(flowView)
+        resolverId?.let { AdaptyUILocalizationResolvers.unregister(it) }
     }
 }

@@ -15,6 +15,7 @@ internal enum class AdaptyPluginEvent(val eventName: String) {
     FLOW_VIEW_DID_FAIL_LOADING_PRODUCTS("flow_view_did_fail_loading_products"),
     FLOW_VIEW_DID_FINISH_WEB_PAYMENT_NAVIGATION("flow_view_did_finish_web_payment_navigation"),
     FLOW_VIEW_DID_ASK_PERMISSION("flow_view_did_ask_permission"),
+    FLOW_VIEW_DID_ASK_LOCALIZATION("flow_view_did_ask_localization"),
     FLOW_VIEW_DID_REQUEST_APP_REVIEW("flow_view_did_request_app_review"),
     FLOW_VIEW_OBSERVER_DID_INITIATE_PURCHASE("flow_view_observer_did_initiate_purchase"),
     FLOW_VIEW_OBSERVER_DID_INITIATE_RESTORE("flow_view_observer_did_initiate_restore"),

@@ -49,6 +49,9 @@ private struct PaywallViewControllerRepresentable: UIViewControllerRepresentable
         let nativeView = AdaptyUI.shared.createNativeFlowView(
             flow: flow,
             observer: observer,
+            preferredLocales: Locale.preferredLanguages,
+            localizationStrategy: AdaptyUILocalizationStrategy.companion.AUTO,
+            customLayoutId: nil,
             customTags: nil,
             customTimers: nil,
             customAssets: nil,
