@@ -314,7 +314,7 @@ class AdaptyUIImplTest {
         val flow = jsonInstance.decodeFromString<AdaptyPluginResultJsonResponse.Success<AdaptyFlowRequestResponse>>(
             AdaptyFakeTestData.contractPayload("responses/get_flow/default.json")
         ).data.asAdaptyFlow()
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/adapty_ui_create_flow_view/default.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/adapty_ui_create_flow_view/rn_default.json"))
 
         val result = adaptyUIImpl.createFlowView(
             flow = flow,
@@ -348,7 +348,7 @@ class AdaptyUIImplTest {
         assertEquals(JsonPrimitive(AdaptyFakeTestData.LOCALE), uiSchema["default_locale"])
         assertEquals(
             AdaptyResult.Success(
-                AdaptyUIFlowView(id = "view-1", placementId = "placement-id", variationId = "variation-id", locale = "en")
+                AdaptyUIFlowView(id = "mock_flow_view_123", placementId = "test_placement", variationId = "variation_123")
             ),
             result
         )
@@ -356,7 +356,7 @@ class AdaptyUIImplTest {
 
     @Test
     fun `createFlowView method - sends preferred locales and built-in strategy without custom id`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/adapty_ui_create_flow_view/default.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/adapty_ui_create_flow_view/rn_default.json"))
 
         adaptyUIImpl.createFlowView(
             flow = AdaptyFakeTestData.getFlow(),
@@ -375,7 +375,7 @@ class AdaptyUIImplTest {
     @OptIn(AdaptyKMPInternal::class)
     @Test
     fun `createFlowView method - custom strategy sends its resolver id and unregisters it after the call`() = runTest(testDispatcher) {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/adapty_ui_create_flow_view/default.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/adapty_ui_create_flow_view/rn_default.json"))
 
         adaptyUIImpl.createFlowView(
             flow = AdaptyFakeTestData.getFlow(),

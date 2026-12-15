@@ -1,0 +1,17 @@
+{
+  "provenance": {
+    "source": "hand",
+    "native": "both"
+  },
+  "expect": null,
+  "notes": "Native bridge sample from the React Native SDK integration suite (adaptyteam/AdaptySDK-React-Native, src/__tests__/integration)",
+  "payload": {
+    "id": "on_installation_details_success",
+    "details": {
+      "app_launch_count": 8,
+      "payload": "{}",
+      "install_time": "2025-12-16T12:08:41.041Z",
+      "install_id": "some-install-id"
+    }
+  }
+}

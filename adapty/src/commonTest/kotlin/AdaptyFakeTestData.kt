@@ -481,7 +481,7 @@ internal object AdaptyFakeTestData {
 
     const val IOS_APP_ACCOUNT_TOKEN = "5F1E1D5C-0B4C-4E8B-9C3A-2D7F6A1B8E90"
 
-    const val FLOW_VIEW_ID = "view-1"
+    const val FLOW_VIEW_ID = "9EC086AC-BE4F-4FB2-AABE-8AD31AF03BDF"
 
-    const val ONBOARDING_VIEW_ID = "view-1"
+    const val ONBOARDING_VIEW_ID = "C2ECBFB4-5ADA-4E42-B129-49A7977175F3"
 }

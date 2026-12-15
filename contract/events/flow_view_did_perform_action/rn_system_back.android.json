@@ -1,0 +1,19 @@
+{
+  "provenance": {
+    "source": "hand",
+    "native": "android"
+  },
+  "expect": null,
+  "notes": "Native bridge sample from the React Native SDK integration suite (adaptyteam/AdaptySDK-React-Native, src/__tests__/integration)",
+  "payload": {
+    "view": {
+      "id": "99cc6779-cf80-4fca-ae3c-9d7a7bca0fed",
+      "placement_id": "AdaptyRnSdkExample1",
+      "variation_id": "a24a2d05-93fe-4bcc-a76e-eef7690a436c"
+    },
+    "action": {
+      "type": "system_back"
+    },
+    "id": "flow_view_did_perform_action"
+  }
+}

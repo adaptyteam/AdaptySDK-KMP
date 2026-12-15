@@ -1042,15 +1042,15 @@ class AdaptyImplTest {
 
     @Test
     fun `getCurrentInstallationStatus method - decodes native samples`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_current_installation_status/default.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_current_installation_status/rn_default.json"))
         val determined = adaptyImpl.getCurrentInstallationStatus()
         assertIs<AdaptyResult.Success<AdaptyInstallationStatus>>(determined)
         val status = determined.value
         assertIs<AdaptyInstallationStatusDetermined>(status)
-        assertEquals("install-1", status.details.installId)
-        assertEquals(LocalDateTime(2026, 8, 24, 9, 34, 24, 727_000_000), status.details.installTime)
-        assertEquals(4, status.details.appLaunchCount)
-        assertEquals("""{"campaign":"campaign-1"}""", status.details.payload?.jsonString)
+        assertEquals("install_abc123", status.details.installId)
+        assertEquals(LocalDateTime(2024, 1, 15, 10, 30, 0), status.details.installTime)
+        assertEquals(42, status.details.appLaunchCount)
+        assertEquals("test_payload_data", status.details.payload?.jsonString)
 
         fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_current_installation_status/not_determined.json"))
         assertEquals(AdaptyResult.Success(AdaptyInstallationStatusNotDetermined), adaptyImpl.getCurrentInstallationStatus())
@@ -1092,43 +1092,30 @@ class AdaptyImplTest {
 
     @Test
     fun `getPaywallProducts method - decodes native product samples`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_paywall_products/default.ios.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_paywall_products/rn_default.ios.json"))
         val result = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
         assertIs<AdaptyResult.Success<List<AdaptyPaywallProduct>>>(result)
         val product = result.value.single()
-        assertEquals("com.app.yearly", product.vendorProductId)
-        assertEquals("adapty-yearly", product.adaptyProductId)
+        assertEquals("com.example.monthly", product.vendorProductId)
+        assertEquals("monthly_id", product.adaptyProductId)
         assertEquals("premium", product.accessLevelId)
-        assertEquals("annual", product.productType)
+        assertEquals("subscription", product.productType)
         assertEquals(0, product.paywallProductIndex)
-        assertEquals("variation-id", product.paywallVariationId)
-        assertEquals("ab-test", product.paywallABTestName)
-        assertEquals("Paywall", product.paywallName)
-        assertEquals("Premium", product.localizedTitle)
-        assertEquals(AdaptyPrice(amount = 119.88, currencyCode = "EUR", currencySymbol = "€", localizedString = "119,88 €"), product.price)
-        assertEquals("group-1", product.subscription?.groupIdentifier)
+        assertEquals("test_variation_123", product.paywallVariationId)
+        assertEquals("test_ab", product.paywallABTestName)
+        assertEquals("Test Flow", product.paywallName)
+        assertEquals("Premium Monthly", product.localizedTitle)
+        assertEquals(AdaptyPrice(amount = 9.99, currencyCode = "USD", currencySymbol = "$", localizedString = "$9.99"), product.price)
+        assertNull(product.subscription)
 
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_paywall_products/default.android.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_paywall_products/rn_default.android.json"))
         val androidResult = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
         assertIs<AdaptyResult.Success<List<AdaptyPaywallProduct>>>(androidResult)
         val androidProduct = androidResult.value.single()
-        assertEquals("€", androidProduct.price.currencySymbol)
+        assertNull(androidProduct.price.currencySymbol)
         assertEquals("yearly-base", androidProduct.subscription?.basePlanId)
         assertEquals(AdaptyRenewalType.AUTORENEWABLE, androidProduct.subscription?.renewalType)
         assertEquals(AdaptySubscriptionPeriod(unit = AdaptyPeriodUnit.YEAR, numberOfUnits = 1), androidProduct.subscription?.period)
-
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_paywall_products/rn_one_time.ios.json"))
-        val oneTimeResult = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
-        assertIs<AdaptyResult.Success<List<AdaptyPaywallProduct>>>(oneTimeResult)
-        val oneTimeProduct = oneTimeResult.value.single()
-        assertEquals("com.example.monthly", oneTimeProduct.vendorProductId)
-        assertEquals(AdaptyPrice(amount = 9.99, currencyCode = "USD", currencySymbol = "$", localizedString = "$9.99"), oneTimeProduct.price)
-        assertNull(oneTimeProduct.subscription)
-
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_paywall_products/rn_without_currency_symbol.android.json"))
-        val noSymbolResult = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
-        assertIs<AdaptyResult.Success<List<AdaptyPaywallProduct>>>(noSymbolResult)
-        assertNull(noSymbolResult.value.single().price.currencySymbol)
     }
 
     @Test
