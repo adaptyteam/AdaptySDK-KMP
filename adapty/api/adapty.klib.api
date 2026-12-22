@@ -1926,7 +1926,7 @@ final object com.adapty.kmp/Adapty : com.adapty.kmp/AdaptyContract { // com.adap
     final suspend fun getPaywallProducts(com.adapty.kmp.models/AdaptyFlow): com.adapty.kmp.models/AdaptyResult<kotlin.collections/List<com.adapty.kmp.models/AdaptyPaywallProduct>> // com.adapty.kmp/Adapty.getPaywallProducts|getPaywallProducts(com.adapty.kmp.models.AdaptyFlow){}[0]
     final suspend fun getPendingStoreMessageTypes(): com.adapty.kmp.models/AdaptyResult<kotlin.collections/List<com.adapty.kmp.models/AdaptyStoreMessageType>?> // com.adapty.kmp/Adapty.getPendingStoreMessageTypes|getPendingStoreMessageTypes(){}[0]
     final suspend fun getProfile(): com.adapty.kmp.models/AdaptyResult<com.adapty.kmp.models/AdaptyProfile> // com.adapty.kmp/Adapty.getProfile|getProfile(){}[0]
-    final suspend fun getServerRefundSaverSettings(): com.adapty.kmp.models/AdaptyResult<com.adapty.kmp.models/AdaptyRefundSaverSettings?> // com.adapty.kmp/Adapty.getServerRefundSaverSettings|getServerRefundSaverSettings(){}[0]
+    final suspend fun getServerRefundSaverSettings(): com.adapty.kmp.models/AdaptyResult<com.adapty.kmp.models/AdaptyRefundSaverSettings> // com.adapty.kmp/Adapty.getServerRefundSaverSettings|getServerRefundSaverSettings(){}[0]
     final suspend fun identify(kotlin/String, kotlin/String?, kotlin/String?): com.adapty.kmp.models/AdaptyResult<kotlin/Unit> // com.adapty.kmp/Adapty.identify|identify(kotlin.String;kotlin.String?;kotlin.String?){}[0]
     final suspend fun isActivated(): kotlin/Boolean // com.adapty.kmp/Adapty.isActivated|isActivated(){}[0]
     final suspend fun logShowFlow(com.adapty.kmp.models/AdaptyFlow): com.adapty.kmp.models/AdaptyResult<kotlin/Unit> // com.adapty.kmp/Adapty.logShowFlow|logShowFlow(com.adapty.kmp.models.AdaptyFlow){}[0]
