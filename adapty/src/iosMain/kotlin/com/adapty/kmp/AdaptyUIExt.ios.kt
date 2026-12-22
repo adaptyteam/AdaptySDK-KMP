@@ -8,6 +8,7 @@ import com.adapty.kmp.internal.AdaptyUILocalizationResolvers
 import com.adapty.kmp.internal.plugin.AdaptyPluginEventHandler
 import com.adapty.kmp.internal.plugin.request.createFlowViewRequestJsonString
 import com.adapty.kmp.internal.plugin.request.createOnboardingViewRequestJsonString
+import com.adapty.kmp.internal.utils.toJsonElementOrThrow
 import com.adapty.kmp.models.AdaptyCustomAsset
 import com.adapty.kmp.models.AdaptyFlow
 import com.adapty.kmp.models.AdaptyOnboarding
@@ -48,6 +49,7 @@ public fun AdaptyUI.createNativeFlowView(
     productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? = null,
     startPayload: Map<String, Any?>? = null,
 ): AdaptyNativeFlowView {
+    startPayload?.toJsonElementOrThrow()
     val viewId = flow.createNativePlatformViewId()
     val resolverId = localizationStrategy.customResolver?.let { AdaptyUILocalizationResolvers.register(it) }
     val jsonString = createFlowViewRequestJsonString(
