@@ -1113,15 +1113,18 @@ final class com.adapty.kmp.models/AdaptyProfile { // com.adapty.kmp.models/Adapt
         final fun <get-profileId>(): kotlin/String // com.adapty.kmp.models/AdaptyProfile.profileId.<get-profileId>|<get-profileId>(){}[0]
     final val subscriptions // com.adapty.kmp.models/AdaptyProfile.subscriptions|{}subscriptions[0]
         final fun <get-subscriptions>(): kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyProfile.Subscription> // com.adapty.kmp.models/AdaptyProfile.subscriptions.<get-subscriptions>|<get-subscriptions>(){}[0]
+    final val virtualCurrencies // com.adapty.kmp.models/AdaptyProfile.virtualCurrencies|{}virtualCurrencies[0]
+        final fun <get-virtualCurrencies>(): kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyVirtualCurrencyBalance> // com.adapty.kmp.models/AdaptyProfile.virtualCurrencies.<get-virtualCurrencies>|<get-virtualCurrencies>(){}[0]
 
     final fun component1(): kotlin/String // com.adapty.kmp.models/AdaptyProfile.component1|component1(){}[0]
+    final fun component10(): kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyVirtualCurrencyBalance> // com.adapty.kmp.models/AdaptyProfile.component10|component10(){}[0]
     final fun component3(): kotlin/String? // com.adapty.kmp.models/AdaptyProfile.component3|component3(){}[0]
     final fun component4(): kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyProfile.AccessLevel> // com.adapty.kmp.models/AdaptyProfile.component4|component4(){}[0]
     final fun component5(): kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyProfile.Subscription> // com.adapty.kmp.models/AdaptyProfile.component5|component5(){}[0]
     final fun component6(): kotlin.collections/Map<kotlin/String, kotlin.collections/List<com.adapty.kmp.models/AdaptyProfile.NonSubscription>> // com.adapty.kmp.models/AdaptyProfile.component6|component6(){}[0]
     final fun component7(): kotlin.collections/Map<kotlin/String, kotlin/Any> // com.adapty.kmp.models/AdaptyProfile.component7|component7(){}[0]
     final fun component9(): kotlin.collections/List<com.adapty.kmp.models/AdaptyExternalAttributionProvider> // com.adapty.kmp.models/AdaptyProfile.component9|component9(){}[0]
-    final fun copy(kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyProfile.AccessLevel> = ..., kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyProfile.Subscription> = ..., kotlin.collections/Map<kotlin/String, kotlin.collections/List<com.adapty.kmp.models/AdaptyProfile.NonSubscription>> = ..., kotlin.collections/Map<kotlin/String, kotlin/Any> = ..., kotlin/Boolean = ..., kotlin.collections/List<com.adapty.kmp.models/AdaptyExternalAttributionProvider> = ...): com.adapty.kmp.models/AdaptyProfile // com.adapty.kmp.models/AdaptyProfile.copy|copy(kotlin.String;kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.String,com.adapty.kmp.models.AdaptyProfile.AccessLevel>;kotlin.collections.Map<kotlin.String,com.adapty.kmp.models.AdaptyProfile.Subscription>;kotlin.collections.Map<kotlin.String,kotlin.collections.List<com.adapty.kmp.models.AdaptyProfile.NonSubscription>>;kotlin.collections.Map<kotlin.String,kotlin.Any>;kotlin.Boolean;kotlin.collections.List<com.adapty.kmp.models.AdaptyExternalAttributionProvider>){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyProfile.AccessLevel> = ..., kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyProfile.Subscription> = ..., kotlin.collections/Map<kotlin/String, kotlin.collections/List<com.adapty.kmp.models/AdaptyProfile.NonSubscription>> = ..., kotlin.collections/Map<kotlin/String, kotlin/Any> = ..., kotlin/Boolean = ..., kotlin.collections/List<com.adapty.kmp.models/AdaptyExternalAttributionProvider> = ..., kotlin.collections/Map<kotlin/String, com.adapty.kmp.models/AdaptyVirtualCurrencyBalance> = ...): com.adapty.kmp.models/AdaptyProfile // com.adapty.kmp.models/AdaptyProfile.copy|copy(kotlin.String;kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.String,com.adapty.kmp.models.AdaptyProfile.AccessLevel>;kotlin.collections.Map<kotlin.String,com.adapty.kmp.models.AdaptyProfile.Subscription>;kotlin.collections.Map<kotlin.String,kotlin.collections.List<com.adapty.kmp.models.AdaptyProfile.NonSubscription>>;kotlin.collections.Map<kotlin.String,kotlin.Any>;kotlin.Boolean;kotlin.collections.List<com.adapty.kmp.models.AdaptyExternalAttributionProvider>;kotlin.collections.Map<kotlin.String,com.adapty.kmp.models.AdaptyVirtualCurrencyBalance>){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.adapty.kmp.models/AdaptyProfile.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.adapty.kmp.models/AdaptyProfile.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.adapty.kmp.models/AdaptyProfile.toString|toString(){}[0]
@@ -1428,6 +1431,45 @@ final class com.adapty.kmp.models/AdaptyPurchaseParameters { // com.adapty.kmp.m
         final fun setIsOfferPersonalized(kotlin/Boolean?): com.adapty.kmp.models/AdaptyPurchaseParameters.Builder // com.adapty.kmp.models/AdaptyPurchaseParameters.Builder.setIsOfferPersonalized|setIsOfferPersonalized(kotlin.Boolean?){}[0]
         final fun setSubscriptionUpdateParams(com.adapty.kmp.models/AdaptyAndroidSubscriptionUpdateParameters?): com.adapty.kmp.models/AdaptyPurchaseParameters.Builder // com.adapty.kmp.models/AdaptyPurchaseParameters.Builder.setSubscriptionUpdateParams|setSubscriptionUpdateParams(com.adapty.kmp.models.AdaptyAndroidSubscriptionUpdateParameters?){}[0]
     }
+}
+
+final class com.adapty.kmp.models/AdaptyRefundPreference { // com.adapty.kmp.models/AdaptyRefundPreference|null[0]
+    constructor <init>(kotlin/String) // com.adapty.kmp.models/AdaptyRefundPreference.<init>|<init>(kotlin.String){}[0]
+
+    final val value // com.adapty.kmp.models/AdaptyRefundPreference.value|{}value[0]
+        final fun <get-value>(): kotlin/String // com.adapty.kmp.models/AdaptyRefundPreference.value.<get-value>|<get-value>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.adapty.kmp.models/AdaptyRefundPreference.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.adapty.kmp.models/AdaptyRefundPreference.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.adapty.kmp.models/AdaptyRefundPreference.toString|toString(){}[0]
+
+    final object Companion { // com.adapty.kmp.models/AdaptyRefundPreference.Companion|null[0]
+        final val DECLINE // com.adapty.kmp.models/AdaptyRefundPreference.Companion.DECLINE|{}DECLINE[0]
+            final fun <get-DECLINE>(): com.adapty.kmp.models/AdaptyRefundPreference // com.adapty.kmp.models/AdaptyRefundPreference.Companion.DECLINE.<get-DECLINE>|<get-DECLINE>(){}[0]
+        final val GRANT // com.adapty.kmp.models/AdaptyRefundPreference.Companion.GRANT|{}GRANT[0]
+            final fun <get-GRANT>(): com.adapty.kmp.models/AdaptyRefundPreference // com.adapty.kmp.models/AdaptyRefundPreference.Companion.GRANT.<get-GRANT>|<get-GRANT>(){}[0]
+        final val GRANT_PRORATED // com.adapty.kmp.models/AdaptyRefundPreference.Companion.GRANT_PRORATED|{}GRANT_PRORATED[0]
+            final fun <get-GRANT_PRORATED>(): com.adapty.kmp.models/AdaptyRefundPreference // com.adapty.kmp.models/AdaptyRefundPreference.Companion.GRANT_PRORATED.<get-GRANT_PRORATED>|<get-GRANT_PRORATED>(){}[0]
+        final val NO_PREFERENCE // com.adapty.kmp.models/AdaptyRefundPreference.Companion.NO_PREFERENCE|{}NO_PREFERENCE[0]
+            final fun <get-NO_PREFERENCE>(): com.adapty.kmp.models/AdaptyRefundPreference // com.adapty.kmp.models/AdaptyRefundPreference.Companion.NO_PREFERENCE.<get-NO_PREFERENCE>|<get-NO_PREFERENCE>(){}[0]
+    }
+}
+
+final class com.adapty.kmp.models/AdaptyRefundSaverSettings { // com.adapty.kmp.models/AdaptyRefundSaverSettings|null[0]
+    final val appDefaultCollectingRefundDataConsent // com.adapty.kmp.models/AdaptyRefundSaverSettings.appDefaultCollectingRefundDataConsent|{}appDefaultCollectingRefundDataConsent[0]
+        final fun <get-appDefaultCollectingRefundDataConsent>(): kotlin/Boolean // com.adapty.kmp.models/AdaptyRefundSaverSettings.appDefaultCollectingRefundDataConsent.<get-appDefaultCollectingRefundDataConsent>|<get-appDefaultCollectingRefundDataConsent>(){}[0]
+    final val collectingRefundDataConsent // com.adapty.kmp.models/AdaptyRefundSaverSettings.collectingRefundDataConsent|{}collectingRefundDataConsent[0]
+        final fun <get-collectingRefundDataConsent>(): kotlin/Boolean? // com.adapty.kmp.models/AdaptyRefundSaverSettings.collectingRefundDataConsent.<get-collectingRefundDataConsent>|<get-collectingRefundDataConsent>(){}[0]
+    final val refundPreference // com.adapty.kmp.models/AdaptyRefundSaverSettings.refundPreference|{}refundPreference[0]
+        final fun <get-refundPreference>(): com.adapty.kmp.models/AdaptyRefundPreference // com.adapty.kmp.models/AdaptyRefundSaverSettings.refundPreference.<get-refundPreference>|<get-refundPreference>(){}[0]
+
+    final fun component1(): kotlin/Boolean? // com.adapty.kmp.models/AdaptyRefundSaverSettings.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // com.adapty.kmp.models/AdaptyRefundSaverSettings.component2|component2(){}[0]
+    final fun component3(): com.adapty.kmp.models/AdaptyRefundPreference // com.adapty.kmp.models/AdaptyRefundSaverSettings.component3|component3(){}[0]
+    final fun copy(kotlin/Boolean? = ..., kotlin/Boolean = ..., com.adapty.kmp.models/AdaptyRefundPreference = ...): com.adapty.kmp.models/AdaptyRefundSaverSettings // com.adapty.kmp.models/AdaptyRefundSaverSettings.copy|copy(kotlin.Boolean?;kotlin.Boolean;com.adapty.kmp.models.AdaptyRefundPreference){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.adapty.kmp.models/AdaptyRefundSaverSettings.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.adapty.kmp.models/AdaptyRefundSaverSettings.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.adapty.kmp.models/AdaptyRefundSaverSettings.toString|toString(){}[0]
 }
 
 final class com.adapty.kmp.models/AdaptyRemoteConfig { // com.adapty.kmp.models/AdaptyRemoteConfig|null[0]
@@ -1794,6 +1836,17 @@ final class com.adapty.kmp.models/AdaptyUIPermissionResult { // com.adapty.kmp.m
     }
 }
 
+final class com.adapty.kmp.models/AdaptyVirtualCurrencyBalance { // com.adapty.kmp.models/AdaptyVirtualCurrencyBalance|null[0]
+    final val available // com.adapty.kmp.models/AdaptyVirtualCurrencyBalance.available|{}available[0]
+        final fun <get-available>(): kotlin/Long // com.adapty.kmp.models/AdaptyVirtualCurrencyBalance.available.<get-available>|<get-available>(){}[0]
+
+    final fun component1(): kotlin/Long // com.adapty.kmp.models/AdaptyVirtualCurrencyBalance.component1|component1(){}[0]
+    final fun copy(kotlin/Long = ...): com.adapty.kmp.models/AdaptyVirtualCurrencyBalance // com.adapty.kmp.models/AdaptyVirtualCurrencyBalance.copy|copy(kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.adapty.kmp.models/AdaptyVirtualCurrencyBalance.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.adapty.kmp.models/AdaptyVirtualCurrencyBalance.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.adapty.kmp.models/AdaptyVirtualCurrencyBalance.toString|toString(){}[0]
+}
+
 final object com.adapty.kmp.internal.plugin/AdaptyPluginEventHandler { // com.adapty.kmp.internal.plugin/AdaptyPluginEventHandler|null[0]
     final fun onNewEvent(kotlin/String?, kotlin/String) // com.adapty.kmp.internal.plugin/AdaptyPluginEventHandler.onNewEvent|onNewEvent(kotlin.String?;kotlin.String){}[0]
 }
@@ -1873,6 +1926,7 @@ final object com.adapty.kmp/Adapty : com.adapty.kmp/AdaptyContract { // com.adap
     final suspend fun getPaywallProducts(com.adapty.kmp.models/AdaptyFlow): com.adapty.kmp.models/AdaptyResult<kotlin.collections/List<com.adapty.kmp.models/AdaptyPaywallProduct>> // com.adapty.kmp/Adapty.getPaywallProducts|getPaywallProducts(com.adapty.kmp.models.AdaptyFlow){}[0]
     final suspend fun getPendingStoreMessageTypes(): com.adapty.kmp.models/AdaptyResult<kotlin.collections/List<com.adapty.kmp.models/AdaptyStoreMessageType>?> // com.adapty.kmp/Adapty.getPendingStoreMessageTypes|getPendingStoreMessageTypes(){}[0]
     final suspend fun getProfile(): com.adapty.kmp.models/AdaptyResult<com.adapty.kmp.models/AdaptyProfile> // com.adapty.kmp/Adapty.getProfile|getProfile(){}[0]
+    final suspend fun getServerRefundSaverSettings(): com.adapty.kmp.models/AdaptyResult<com.adapty.kmp.models/AdaptyRefundSaverSettings> // com.adapty.kmp/Adapty.getServerRefundSaverSettings|getServerRefundSaverSettings(){}[0]
     final suspend fun identify(kotlin/String, kotlin/String?, kotlin/String?): com.adapty.kmp.models/AdaptyResult<kotlin/Unit> // com.adapty.kmp/Adapty.identify|identify(kotlin.String;kotlin.String?;kotlin.String?){}[0]
     final suspend fun isActivated(): kotlin/Boolean // com.adapty.kmp/Adapty.isActivated|isActivated(){}[0]
     final suspend fun logShowFlow(com.adapty.kmp.models/AdaptyFlow): com.adapty.kmp.models/AdaptyResult<kotlin/Unit> // com.adapty.kmp/Adapty.logShowFlow|logShowFlow(com.adapty.kmp.models.AdaptyFlow){}[0]
@@ -1894,6 +1948,7 @@ final object com.adapty.kmp/Adapty : com.adapty.kmp/AdaptyContract { // com.adap
     final suspend fun updateExternalAttribution(kotlin.collections/Map<kotlin/String, kotlin/Any>, com.adapty.kmp.models/AdaptyExternalAttributionProvider): com.adapty.kmp.models/AdaptyResult<kotlin/Unit> // com.adapty.kmp/Adapty.updateExternalAttribution|updateExternalAttribution(kotlin.collections.Map<kotlin.String,kotlin.Any>;com.adapty.kmp.models.AdaptyExternalAttributionProvider){}[0]
     final suspend fun updateProfile(com.adapty.kmp.models/AdaptyProfileParameters): com.adapty.kmp.models/AdaptyResult<kotlin/Unit> // com.adapty.kmp/Adapty.updateProfile|updateProfile(com.adapty.kmp.models.AdaptyProfileParameters){}[0]
     final suspend fun updateRefundPreference(com.adapty.kmp.models/AdaptyIosRefundPreference): com.adapty.kmp.models/AdaptyResult<kotlin/Boolean> // com.adapty.kmp/Adapty.updateRefundPreference|updateRefundPreference(com.adapty.kmp.models.AdaptyIosRefundPreference){}[0]
+    final suspend fun updateRefundPreference(com.adapty.kmp.models/AdaptyRefundPreference): com.adapty.kmp.models/AdaptyResult<kotlin/Boolean> // com.adapty.kmp/Adapty.updateRefundPreference|updateRefundPreference(com.adapty.kmp.models.AdaptyRefundPreference){}[0]
 }
 
 final object com.adapty.kmp/AdaptyUI : com.adapty.kmp/AdaptyUIContract { // com.adapty.kmp/AdaptyUI|null[0]

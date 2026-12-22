@@ -19,6 +19,8 @@ import com.adapty.kmp.models.AdaptyProfileParameters
 import com.adapty.kmp.models.AdaptyPromotedProduct
 import com.adapty.kmp.models.AdaptyPurchaseParameters
 import com.adapty.kmp.models.AdaptyPurchaseResult
+import com.adapty.kmp.models.AdaptyRefundPreference
+import com.adapty.kmp.models.AdaptyRefundSaverSettings
 import com.adapty.kmp.models.AdaptyResult
 import com.adapty.kmp.models.AdaptyStoreMessageType
 import com.adapty.kmp.models.AdaptyWebPresentation
@@ -528,10 +530,21 @@ internal interface AdaptyContract {
     suspend fun presentCodeRedemptionSheet(): AdaptyResult<Unit>
 
     /** Ios ONLY. Updates the refund preference for iOS. */
+    suspend fun updateRefundPreference(preference: AdaptyRefundPreference): AdaptyResult<Boolean>
+
+    /** Ios ONLY. Updates the refund preference for iOS. */
+    @Deprecated("Use updateRefundPreference(AdaptyRefundPreference)")
     suspend fun updateRefundPreference(preference: AdaptyIosRefundPreference): AdaptyResult<Boolean>
 
     /** Ios ONLY. Updates the user's consent for collecting refund data on iOS. */
     suspend fun updateCollectingRefundDataConsent(consent: Boolean): AdaptyResult<Boolean>
+
+    /**
+     * Ios ONLY. Gets the profile's Refund Saver settings stored on the Adapty server.
+     *
+     * On Android it returns a [com.adapty.kmp.models.AdaptyErrorCode.DEVELOPER_ERROR].
+     */
+    suspend fun getServerRefundSaverSettings(): AdaptyResult<AdaptyRefundSaverSettings>
 
     /**
      * Gets the types of store messages currently waiting in the SDK queue.

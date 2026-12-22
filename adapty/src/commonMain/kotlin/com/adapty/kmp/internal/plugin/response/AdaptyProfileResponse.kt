@@ -38,6 +38,9 @@ internal data class AdaptyProfileResponse(
 
     @SerialName("applied_attribution_sources")
     val appliedExternalAttributionProviders: List<String>? = null,
+
+    @SerialName("virtual_currencies")
+    val virtualCurrencies: Map<String, AdaptyVirtualCurrencyBalanceResponse>? = null,
 )
 
 internal fun AdaptyProfileResponse.asAdaptyProfile(): AdaptyProfile {
@@ -55,5 +58,6 @@ internal fun AdaptyProfileResponse.asAdaptyProfile(): AdaptyProfile {
         isTestUser = isTestUser,
         appliedExternalAttributionProviders = appliedExternalAttributionProviders
             ?.map { AdaptyExternalAttributionProvider(it) } ?: emptyList(),
+        virtualCurrencies = virtualCurrencies?.mapValues { it.value.asAdaptyVirtualCurrencyBalance() } ?: emptyMap(),
     )
 }

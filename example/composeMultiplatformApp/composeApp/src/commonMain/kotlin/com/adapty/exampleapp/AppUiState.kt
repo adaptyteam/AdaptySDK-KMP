@@ -4,7 +4,8 @@ import com.adapty.kmp.models.AdaptyInstallationStatus
 import com.adapty.kmp.models.AdaptyExternalAttributionProvider
 import com.adapty.kmp.models.AdaptyFlow
 import com.adapty.kmp.models.AdaptyInstallationStatusNotDetermined
-import com.adapty.kmp.models.AdaptyIosRefundPreference
+import com.adapty.kmp.models.AdaptyRefundPreference
+import com.adapty.kmp.models.AdaptyRefundSaverSettings
 import com.adapty.kmp.models.AdaptyLogLevel
 import com.adapty.kmp.models.AdaptyOnboarding
 import com.adapty.kmp.models.AdaptyPaywallFetchPolicy
@@ -20,6 +21,7 @@ import kotlin.time.Duration.Companion.seconds
 
 data class AppUiState(
     val adaptyProfile: AdaptyProfile? = null,
+    val refundSaverSettings: AdaptyRefundSaverSettings? = null,
     val installationStatus: AdaptyInstallationStatus = AdaptyInstallationStatusNotDetermined,
     val examplePaywall: AdaptyFlow? = null,
     val examplePaywallProducts: List<AdaptyPaywallProduct> = emptyList(),
@@ -156,10 +158,11 @@ sealed interface AppUiEvent {
     ) : AppUiEvent
     data class OnClickCustomPaywallIdInputChanged(val value: String) : AppUiEvent
     data class OnClickCustomPaywallLocaleInputChanged(val value: String) : AppUiEvent
-    data class OnClickUpdateRefundPreference(val refundPreference: AdaptyIosRefundPreference) :
+    data class OnClickUpdateRefundPreference(val refundPreference: AdaptyRefundPreference) :
         AppUiEvent
 
     data class OnClickUpdateConsent(val consent: Boolean) : AppUiEvent
+    data object OnClickGetRefundSaverSettings : AppUiEvent
     data class OnNewPaywallIdAdded(val paywallId: String) : AppUiEvent
     data class OnClickPresentPaywallView(val flow: AdaptyFlow) : AppUiEvent
 

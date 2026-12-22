@@ -19,7 +19,6 @@ import com.adapty.kmp.internal.plugin.request.AdaptyPurchaseParametersRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyReportTransactionRequest
 import com.adapty.kmp.internal.plugin.request.AdaptySetIntegrationIdentifierRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyShowStoreMessagesRequest
-import com.adapty.kmp.internal.plugin.request.AdaptyIosRefundPreferenceRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyUICreateOnboardingViewRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyUICreateFlowViewRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyUIDestroyViewRequest
@@ -51,6 +50,7 @@ object AdaptyPluginRequestTemplate {
         AdaptyPluginMethod.IDENTIFY -> getIdentifyRequestJsonString(param as String)
         AdaptyPluginMethod.UPDATE_PROFILE -> getUpdateProfileRequestJsonString(param as AdaptyProfileParameters)
         AdaptyPluginMethod.GET_PROFILE -> getEmptyJsonObjectString()
+        AdaptyPluginMethod.GET_SERVER_REFUND_SAVER_SETTINGS -> getEmptyJsonObjectString()
         AdaptyPluginMethod.RESTORE_PURCHASES -> getEmptyJsonObjectString()
         AdaptyPluginMethod.LOGOUT -> getEmptyJsonObjectString()
         AdaptyPluginMethod.SET_INTEGRATION_IDENTIFIER -> getIntegrationIdentifierRequestJsonString(
@@ -386,7 +386,7 @@ object AdaptyPluginRequestTemplate {
 
     private fun getUpdateRefundPreferenceRequestJsonString(request: AdaptyIosUpdateRefundPreferenceRequest): String {
         return buildJsonObject {
-            put("refund_preference", request.refundPreference.toSerialName())
+            put("refund_preference", request.refundPreference)
         }.toString()
     }
 
@@ -489,11 +489,5 @@ object AdaptyPluginRequestTemplate {
     private fun AdaptyWebPresentationRequest.toSerialName(): String = when (this) {
         AdaptyWebPresentationRequest.EXTERNAL_BROWSER -> "browser_out_app"
         AdaptyWebPresentationRequest.IN_APP_BROWSER -> "browser_in_app"
-    }
-
-    private fun AdaptyIosRefundPreferenceRequest.toSerialName(): String = when (this) {
-        AdaptyIosRefundPreferenceRequest.NO_PREFERENCE -> "no_preference"
-        AdaptyIosRefundPreferenceRequest.GRANT -> "grant"
-        AdaptyIosRefundPreferenceRequest.DECLINE -> "decline"
     }
 }

@@ -11,6 +11,7 @@ public final class com/adapty/kmp/Adapty : com/adapty/kmp/AdaptyContract {
 	public fun getPaywallProducts (Lcom/adapty/kmp/models/AdaptyFlow;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun getPendingStoreMessageTypes (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun getProfile (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getServerRefundSaverSettings (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun identify (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun isActivated (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun logShowFlow (Lcom/adapty/kmp/models/AdaptyFlow;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -36,6 +37,7 @@ public final class com/adapty/kmp/Adapty : com/adapty/kmp/AdaptyContract {
 	public fun updateExternalAttribution (Ljava/util/Map;Lcom/adapty/kmp/models/AdaptyExternalAttributionProvider;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun updateProfile (Lcom/adapty/kmp/models/AdaptyProfileParameters;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun updateRefundPreference (Lcom/adapty/kmp/models/AdaptyIosRefundPreference;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun updateRefundPreference (Lcom/adapty/kmp/models/AdaptyRefundPreference;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/adapty/kmp/AdaptyExt_androidKt {
@@ -971,14 +973,15 @@ public final class com/adapty/kmp/models/AdaptyProductSubscription {
 
 public final class com/adapty/kmp/models/AdaptyProfile {
 	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/util/Map;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/util/Map;
 	public final fun component5 ()Ljava/util/Map;
 	public final fun component6 ()Ljava/util/Map;
 	public final fun component7 ()Ljava/util/Map;
 	public final fun component9 ()Ljava/util/List;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ZLjava/util/List;)Lcom/adapty/kmp/models/AdaptyProfile;
-	public static synthetic fun copy$default (Lcom/adapty/kmp/models/AdaptyProfile;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ZLjava/util/List;ILjava/lang/Object;)Lcom/adapty/kmp/models/AdaptyProfile;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ZLjava/util/List;Ljava/util/Map;)Lcom/adapty/kmp/models/AdaptyProfile;
+	public static synthetic fun copy$default (Lcom/adapty/kmp/models/AdaptyProfile;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;ZLjava/util/List;Ljava/util/Map;ILjava/lang/Object;)Lcom/adapty/kmp/models/AdaptyProfile;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAccessLevels ()Ljava/util/Map;
 	public final fun getAppliedExternalAttributionProviders ()Ljava/util/List;
@@ -987,6 +990,7 @@ public final class com/adapty/kmp/models/AdaptyProfile {
 	public final fun getNonSubscriptions ()Ljava/util/Map;
 	public final fun getProfileId ()Ljava/lang/String;
 	public final fun getSubscriptions ()Ljava/util/Map;
+	public final fun getVirtualCurrencies ()Ljava/util/Map;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -1245,6 +1249,36 @@ public final class com/adapty/kmp/models/AdaptyPurchaseResult$Success : com/adap
 public final class com/adapty/kmp/models/AdaptyPurchaseResult$UserCanceled : com/adapty/kmp/models/AdaptyPurchaseResult {
 	public static final field INSTANCE Lcom/adapty/kmp/models/AdaptyPurchaseResult$UserCanceled;
 	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/adapty/kmp/models/AdaptyRefundPreference {
+	public static final field Companion Lcom/adapty/kmp/models/AdaptyRefundPreference$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/adapty/kmp/models/AdaptyRefundPreference$Companion {
+	public final fun getDECLINE ()Lcom/adapty/kmp/models/AdaptyRefundPreference;
+	public final fun getGRANT ()Lcom/adapty/kmp/models/AdaptyRefundPreference;
+	public final fun getGRANT_PRORATED ()Lcom/adapty/kmp/models/AdaptyRefundPreference;
+	public final fun getNO_PREFERENCE ()Lcom/adapty/kmp/models/AdaptyRefundPreference;
+}
+
+public final class com/adapty/kmp/models/AdaptyRefundSaverSettings {
+	public final fun component1 ()Ljava/lang/Boolean;
+	public final fun component2 ()Z
+	public final fun component3 ()Lcom/adapty/kmp/models/AdaptyRefundPreference;
+	public final fun copy (Ljava/lang/Boolean;ZLcom/adapty/kmp/models/AdaptyRefundPreference;)Lcom/adapty/kmp/models/AdaptyRefundSaverSettings;
+	public static synthetic fun copy$default (Lcom/adapty/kmp/models/AdaptyRefundSaverSettings;Ljava/lang/Boolean;ZLcom/adapty/kmp/models/AdaptyRefundPreference;ILjava/lang/Object;)Lcom/adapty/kmp/models/AdaptyRefundSaverSettings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppDefaultCollectingRefundDataConsent ()Z
+	public final fun getCollectingRefundDataConsent ()Ljava/lang/Boolean;
+	public final fun getRefundPreference ()Lcom/adapty/kmp/models/AdaptyRefundPreference;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -1681,6 +1715,16 @@ public final class com/adapty/kmp/models/AdaptyUIPermissionResult$Companion {
 	public static synthetic fun denied$default (Lcom/adapty/kmp/models/AdaptyUIPermissionResult$Companion;Ljava/lang/String;ILjava/lang/Object;)Lcom/adapty/kmp/models/AdaptyUIPermissionResult;
 	public final fun granted (Ljava/lang/String;)Lcom/adapty/kmp/models/AdaptyUIPermissionResult;
 	public static synthetic fun granted$default (Lcom/adapty/kmp/models/AdaptyUIPermissionResult$Companion;Ljava/lang/String;ILjava/lang/Object;)Lcom/adapty/kmp/models/AdaptyUIPermissionResult;
+}
+
+public final class com/adapty/kmp/models/AdaptyVirtualCurrencyBalance {
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/adapty/kmp/models/AdaptyVirtualCurrencyBalance;
+	public static synthetic fun copy$default (Lcom/adapty/kmp/models/AdaptyVirtualCurrencyBalance;JILjava/lang/Object;)Lcom/adapty/kmp/models/AdaptyVirtualCurrencyBalance;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAvailable ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/adapty/kmp/models/AdaptyWebPresentation : java/lang/Enum {
