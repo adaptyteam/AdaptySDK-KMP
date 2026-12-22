@@ -171,6 +171,9 @@ internal interface AdaptyUIContract {
      * @param localizationStrategy How [preferredLocales] are matched to the flow's localizations.
      * @param customLayoutId The id of a custom layout to render instead of the one resolved
      * automatically for the current device
+     * @param startPayload JSON-compatible values the flow script reads at start from
+     * `SDKEnv.startPayload`, for example to pick the start screen. A value that can't be encoded
+     * to JSON fails the call with [com.adapty.kmp.models.AdaptyErrorCode.WRONG_PARAMETER].
      * @return [AdaptyResult] containing the created [AdaptyUIFlowView] or an error.
      */
     suspend fun createFlowView(
@@ -183,8 +186,36 @@ internal interface AdaptyUIContract {
         customTags: Map<String, String>? = null,
         customTimers: Map<String, LocalDateTime>? = null,
         customAssets: Map<String, AdaptyCustomAsset>? = null,
-        productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? = null
+        productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? = null,
+        startPayload: Map<String, Any?>? = null,
     ): AdaptyResult<AdaptyUIFlowView>
+
+    /** Pre-4.8.0 signature, kept so binaries compiled against it keep linking. */
+    @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+    suspend fun createFlowView(
+        flow: AdaptyFlow,
+        preferredLocales: List<String>,
+        localizationStrategy: AdaptyUILocalizationStrategy = AdaptyUILocalizationStrategy.AUTO,
+        customLayoutId: String? = null,
+        loadTimeout: Duration? = null,
+        preloadProducts: Boolean = false,
+        customTags: Map<String, String>? = null,
+        customTimers: Map<String, LocalDateTime>? = null,
+        customAssets: Map<String, AdaptyCustomAsset>? = null,
+        productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? = null
+    ): AdaptyResult<AdaptyUIFlowView> = createFlowView(
+        flow = flow,
+        preferredLocales = preferredLocales,
+        localizationStrategy = localizationStrategy,
+        customLayoutId = customLayoutId,
+        loadTimeout = loadTimeout,
+        preloadProducts = preloadProducts,
+        customTags = customTags,
+        customTimers = customTimers,
+        customAssets = customAssets,
+        productPurchaseParams = productPurchaseParams,
+        startPayload = null,
+    )
 
     /** Pre-4.6.0 signature, kept so binaries compiled against it keep linking. */
     @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)

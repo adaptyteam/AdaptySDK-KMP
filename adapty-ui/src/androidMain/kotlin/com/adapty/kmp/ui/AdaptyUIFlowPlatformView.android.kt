@@ -40,7 +40,8 @@ internal actual fun AdaptyUIFlowPlatformView(
     customTimers: Map<String, LocalDateTime>?,
     customAssets: Map<String, AdaptyCustomAsset>?,
     productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>?,
-    androidEnableSafeArea: Boolean
+    androidEnableSafeArea: Boolean,
+    startPayload: Map<String, Any?>?,
 ) {
 
     val viewModelStoreOwner = LocalActivity.current as? ViewModelStoreOwner ?: return
@@ -63,7 +64,8 @@ internal actual fun AdaptyUIFlowPlatformView(
                         customTimers = customTimers,
                         customAssets = customAssets,
                         productPurchaseParams = productPurchaseParams,
-                        enableSafeAreaPaddings = androidEnableSafeArea
+                        enableSafeAreaPaddings = androidEnableSafeArea,
+                        startPayload = startPayload,
                     ),
                     id = viewId,
                     platformViewOnEvent = { eventViewId, eventId, eventData ->
