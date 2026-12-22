@@ -406,7 +406,7 @@
 			repositoryURL = "https://github.com/adaptyteam/AdaptySDK-iOS.git";
 			requirement = {
 				kind = exactVersion;
-				version = 4.6.1;
+				version = 4.8.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

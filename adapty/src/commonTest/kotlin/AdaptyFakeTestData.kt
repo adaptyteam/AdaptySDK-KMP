@@ -32,6 +32,9 @@ import com.adapty.kmp.models.AdaptySubscriptionPricingTerms
 import com.adapty.kmp.models.AdaptyUIDialogActionType
 import com.adapty.kmp.models.AdaptyUIOnboardingView
 import com.adapty.kmp.models.AdaptyUIFlowView
+import com.adapty.kmp.models.AdaptyRefundPreference
+import com.adapty.kmp.models.AdaptyRefundSaverSettings
+import com.adapty.kmp.models.AdaptyVirtualCurrencyBalance
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -191,7 +194,11 @@ internal object AdaptyFakeTestData {
             subscriptions = subscriptions,
             nonSubscriptions = mapOf(),
             customAttributes = customAttributes,
-            isTestUser = false
+            isTestUser = false,
+            virtualCurrencies = mapOf(
+                "coins" to AdaptyVirtualCurrencyBalance(available = 120),
+                "Coins" to AdaptyVirtualCurrencyBalance(available = 0),
+            ),
         )
     }
 
@@ -417,6 +424,19 @@ internal object AdaptyFakeTestData {
     fun getSuccessPurchaseResult(): AdaptyPurchaseResult {
         return AdaptyPurchaseResult.Success(profile = getProfile())
     }
+
+    fun getRefundSaverSettings(): AdaptyRefundSaverSettings = AdaptyRefundSaverSettings(
+        collectingRefundDataConsent = true,
+        appDefaultCollectingRefundDataConsent = false,
+        refundPreference = AdaptyRefundPreference.DECLINE,
+    )
+
+    const val UNKNOWN_REFUND_PREFERENCE = "grant_if_asked_twice"
+
+    const val GET_SERVER_REFUND_SAVER_SETTINGS_RESPONSE_WITHOUT_CONSENT = """{"success": {
+        "collecting_refund_data_default": true,
+        "refund_preference": "$UNKNOWN_REFUND_PREFERENCE"
+    }}"""
 
     fun getStoreMessageTypes(): List<AdaptyStoreMessageType> = listOf(
         AdaptyStoreMessageType.GENERIC,

@@ -19,6 +19,8 @@ package com.adapty.kmp.models
  * @property appliedExternalAttributionProviders The external attribution providers that have been
  * applied to this profile. Unknown or future provider ids arrive unchanged — see
  * [AdaptyExternalAttributionProvider].
+ * @property virtualCurrencies The profile's virtual currency balances, keyed by currency id.
+ * Empty when the server reports none. A currency missing from the map has an unknown balance, not 0.
  */
 public data class AdaptyProfile internal constructor(
     public val profileId: String,
@@ -30,6 +32,7 @@ public data class AdaptyProfile internal constructor(
     public val customAttributes: Map<String, Any>,
     internal val isTestUser: Boolean,
     public val appliedExternalAttributionProviders: List<AdaptyExternalAttributionProvider> = emptyList(),
+    public val virtualCurrencies: Map<String, AdaptyVirtualCurrencyBalance> = emptyMap(),
 ) {
 
     /**

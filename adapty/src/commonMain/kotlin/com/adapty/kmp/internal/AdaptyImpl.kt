@@ -43,7 +43,7 @@ import com.adapty.kmp.internal.plugin.request.AdaptyUpdateProfileRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyWebPaywallRequest
 import com.adapty.kmp.internal.plugin.request.asAdaptyConfigurationRequest
 import com.adapty.kmp.internal.plugin.request.asAdaptyCustomerIdentityRequest
-import com.adapty.kmp.internal.plugin.request.asAdaptyIosRefundPreferenceRequest
+import com.adapty.kmp.internal.plugin.request.asAdaptyRefundPreference
 import com.adapty.kmp.internal.plugin.request.asAdaptyLogLevelRequest
 import com.adapty.kmp.internal.plugin.request.asAdaptyOnboarding
 import com.adapty.kmp.internal.plugin.request.asAdaptyPaywallFetchPolicyRequest
@@ -54,6 +54,8 @@ import com.adapty.kmp.internal.plugin.request.asAdaptyUpdateProfileRequest
 import com.adapty.kmp.internal.plugin.request.asAdaptyWebPresentationRequest
 import com.adapty.kmp.internal.plugin.response.AdaptyGetCurrentInstallationStatusResponse
 import com.adapty.kmp.internal.plugin.response.AdaptyPaywallProductResponse
+import com.adapty.kmp.internal.plugin.response.AdaptyRefundSaverSettingsResponse
+import com.adapty.kmp.internal.plugin.response.asAdaptyRefundSaverSettings
 import com.adapty.kmp.internal.plugin.response.AdaptyProfileResponse
 import com.adapty.kmp.internal.plugin.response.AdaptyPurchaseResultResponse
 import com.adapty.kmp.internal.plugin.response.asAdaptyInstallationStatus
@@ -82,6 +84,8 @@ import com.adapty.kmp.models.AdaptyProfileParameters
 import com.adapty.kmp.models.AdaptyPromotedProduct
 import com.adapty.kmp.models.AdaptyPurchaseParameters
 import com.adapty.kmp.models.AdaptyPurchaseResult
+import com.adapty.kmp.models.AdaptyRefundPreference
+import com.adapty.kmp.models.AdaptyRefundSaverSettings
 import com.adapty.kmp.models.AdaptyResult
 import com.adapty.kmp.models.AdaptyStoreMessageType
 import com.adapty.kmp.models.AdaptyWebPresentation
@@ -416,7 +420,7 @@ internal class AdaptyImpl(
         ).asAdaptyResult { }
     }
 
-    override suspend fun updateRefundPreference(preference: AdaptyIosRefundPreference): AdaptyResult<Boolean> {
+    override suspend fun updateRefundPreference(preference: AdaptyRefundPreference): AdaptyResult<Boolean> {
         if (isAndroidPlatform) return AdaptyResult.Error(
             AdaptyError(
                 code = AdaptyErrorCode.DEVELOPER_ERROR,
@@ -427,11 +431,14 @@ internal class AdaptyImpl(
             .awaitExecute<AdaptyIosUpdateRefundPreferenceRequest, Boolean>(
                 method = AdaptyPluginMethod.UPDATE_REFUND_PREFERENCE,
                 request = AdaptyIosUpdateRefundPreferenceRequest(
-                    refundPreference = preference.asAdaptyIosRefundPreferenceRequest()
+                    refundPreference = preference.value
                 )
             )
             .asAdaptyResult { it }
     }
+
+    override suspend fun updateRefundPreference(preference: AdaptyIosRefundPreference): AdaptyResult<Boolean> =
+        updateRefundPreference(preference.asAdaptyRefundPreference())
 
     override suspend fun updateCollectingRefundDataConsent(consent: Boolean): AdaptyResult<Boolean> {
         if (isAndroidPlatform) return AdaptyResult.Error(
@@ -446,6 +453,16 @@ internal class AdaptyImpl(
                 request = AdaptyIosUpdateCollectingRefundDataRequest(consent = consent)
             )
             .asAdaptyResult { it }
+    }
+
+    override suspend fun getServerRefundSaverSettings(): AdaptyResult<AdaptyRefundSaverSettings?> {
+        if (isAndroidPlatform) return AdaptyResult.Success(null)
+        return adaptyPlugin
+            .awaitExecute<Unit, AdaptyRefundSaverSettingsResponse>(
+                method = AdaptyPluginMethod.GET_SERVER_REFUND_SAVER_SETTINGS,
+                request = Unit
+            )
+            .asAdaptyResult { it.asAdaptyRefundSaverSettings() }
     }
 
     override suspend fun getPendingStoreMessageTypes(): AdaptyResult<List<AdaptyStoreMessageType>?> {

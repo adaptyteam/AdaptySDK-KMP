@@ -278,6 +278,12 @@ class AppViewModel : ViewModel() {
                 }
             }
 
+            is AppUiEvent.OnClickGetRefundSaverSettings -> {
+                Adapty.getServerRefundSaverSettings()
+                    .onSuccess { settings -> _uiState.update { it.copy(refundSaverSettings = settings) } }
+                    .onError { error -> _uiState.update { it.copy(error = error) } }
+            }
+
             is AppUiEvent.OnClickUpdateRefundPreference -> {
                 Adapty.updateRefundPreference(event.refundPreference)
                     .onError { error ->
