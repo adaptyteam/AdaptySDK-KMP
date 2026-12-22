@@ -455,8 +455,13 @@ internal class AdaptyImpl(
             .asAdaptyResult { it }
     }
 
-    override suspend fun getServerRefundSaverSettings(): AdaptyResult<AdaptyRefundSaverSettings?> {
-        if (isAndroidPlatform) return AdaptyResult.Success(null)
+    override suspend fun getServerRefundSaverSettings(): AdaptyResult<AdaptyRefundSaverSettings> {
+        if (isAndroidPlatform) return AdaptyResult.Error(
+            AdaptyError(
+                code = AdaptyErrorCode.DEVELOPER_ERROR,
+                message = "This method is only available for iOS"
+            )
+        )
         return adaptyPlugin
             .awaitExecute<Unit, AdaptyRefundSaverSettingsResponse>(
                 method = AdaptyPluginMethod.GET_SERVER_REFUND_SAVER_SETTINGS,

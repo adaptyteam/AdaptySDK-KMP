@@ -809,12 +809,7 @@ class AdaptyImplTest {
     fun `getServerRefundSaverSettings method - verify request and response`() = runTest {
         if (isAndroidPlatform) return@runTest
         fakeAdaptyPlugin.verifyApiCallResultBehavior(
-            apiCall = {
-                when (val result = adaptyImpl.getServerRefundSaverSettings()) {
-                    is AdaptyResult.Success -> AdaptyResult.Success(result.value ?: fail("Expected settings on iOS"))
-                    is AdaptyResult.Error -> result
-                }
-            },
+            apiCall = { adaptyImpl.getServerRefundSaverSettings() },
             method = AdaptyPluginMethod.GET_SERVER_REFUND_SAVER_SETTINGS,
             expectedSuccessData = AdaptyFakeTestData.getRefundSaverSettings()
         )
@@ -827,7 +822,7 @@ class AdaptyImplTest {
 
         val result = adaptyImpl.getServerRefundSaverSettings()
 
-        assertIs<AdaptyResult.Success<AdaptyRefundSaverSettings?>>(result)
+        assertIs<AdaptyResult.Success<AdaptyRefundSaverSettings>>(result)
         assertEquals(
             AdaptyRefundSaverSettings(
                 collectingRefundDataConsent = null,
@@ -839,11 +834,15 @@ class AdaptyImplTest {
     }
 
     @Test
-    fun `getServerRefundSaverSettings method - returns null on Android without calling native`() = runTest {
+    fun `getServerRefundSaverSettings method - returns error on Android`() = runTest {
         if (!isAndroidPlatform) return@runTest
         val result = adaptyImpl.getServerRefundSaverSettings()
-
-        assertEquals(AdaptyResult.Success(null), result)
+        result.fold(
+            onSuccess = { fail("Expected error on Android but got success") },
+            onError = { error ->
+                assertEquals(AdaptyErrorCode.DEVELOPER_ERROR, error.code)
+            }
+        )
         assertNull(fakeAdaptyPlugin.capturedRequestMethodName)
     }
 

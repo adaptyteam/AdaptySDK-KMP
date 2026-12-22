@@ -542,9 +542,9 @@ internal interface AdaptyContract {
     /**
      * Ios ONLY. Gets the profile's Refund Saver settings stored on the Adapty server.
      *
-     * On Android the result is always `null`.
+     * On Android it returns a [com.adapty.kmp.models.AdaptyErrorCode.DEVELOPER_ERROR].
      */
-    suspend fun getServerRefundSaverSettings(): AdaptyResult<AdaptyRefundSaverSettings?>
+    suspend fun getServerRefundSaverSettings(): AdaptyResult<AdaptyRefundSaverSettings>
 
     /**
      * Gets the types of store messages currently waiting in the SDK queue.
