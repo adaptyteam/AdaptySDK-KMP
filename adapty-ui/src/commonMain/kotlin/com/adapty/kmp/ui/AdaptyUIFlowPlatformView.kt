@@ -47,6 +47,9 @@ import kotlinx.datetime.LocalDateTime
  * @param preferredLocales The user's locales in order of preference. Pass an empty list to show
  * the flow's default localization.
  * @param localizationStrategy How [preferredLocales] are matched to the flow's localizations.
+ * @param startPayload JSON-compatible values the flow script reads at start from
+ * `SDKEnv.startPayload`. A change creates a new native view. Throws [IllegalArgumentException]
+ * if a value can't be encoded to JSON.
  */
 @OptIn(AdaptyKMPInternal::class)
 @Composable
@@ -61,6 +64,7 @@ public fun AdaptyUIFlowPlatformView(
     customAssets: Map<String, AdaptyCustomAsset>? = null,
     productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? = null,
     androidEnableSafeArea: Boolean = false,
+    startPayload: Map<String, Any?>? = null,
     onDidAppear: (view: AdaptyUIFlowView) -> Unit = {},
     onDidDisappear: (view: AdaptyUIFlowView) -> Unit = {},
     onDidPerformAction: (view: AdaptyUIFlowView, action: AdaptyUIAction) -> Unit = { _, _ -> },
@@ -82,7 +86,7 @@ public fun AdaptyUIFlowPlatformView(
     // recomposition doesn't recreate the native view; the registered resolver reads the latest one.
     val localizationResolver = localizationStrategy.resolver
     val hasCustomResolver = localizationStrategy.customResolver != null
-    val setupArgs = remember(flow, preferredLocales, localizationResolver, hasCustomResolver, customLayoutId, customTags, customTimers, customAssets, productPurchaseParams, androidEnableSafeArea) {
+    val setupArgs = remember(flow, preferredLocales, localizationResolver, hasCustomResolver, customLayoutId, customTags, customTimers, customAssets, productPurchaseParams, androidEnableSafeArea, startPayload) {
         createFlowViewRequestJsonString(
             flow = flow,
             preferredLocales = preferredLocales,
@@ -93,7 +97,8 @@ public fun AdaptyUIFlowPlatformView(
             customTimers = customTimers,
             customAssets = customAssets,
             productPurchaseParams = productPurchaseParams,
-            enableSafeAreaPaddings = androidEnableSafeArea
+            enableSafeAreaPaddings = androidEnableSafeArea,
+            startPayload = startPayload,
         )
     }
 
@@ -203,9 +208,66 @@ public fun AdaptyUIFlowPlatformView(
         customTimers = customTimers,
         customAssets = customAssets,
         productPurchaseParams = productPurchaseParams,
-        androidEnableSafeArea = androidEnableSafeArea
+        androidEnableSafeArea = androidEnableSafeArea,
+        startPayload = startPayload,
     )
 }
+
+/** Pre-4.8.0 signature, kept so binaries compiled against it keep linking. */
+@Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun AdaptyUIFlowPlatformView(
+    flow: AdaptyFlow,
+    preferredLocales: List<String>,
+    localizationStrategy: AdaptyUILocalizationStrategy = AdaptyUILocalizationStrategy.AUTO,
+    customLayoutId: String? = null,
+    modifier: Modifier = Modifier,
+    customTags: Map<String, String>? = null,
+    customTimers: Map<String, LocalDateTime>? = null,
+    customAssets: Map<String, AdaptyCustomAsset>? = null,
+    productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? = null,
+    androidEnableSafeArea: Boolean = false,
+    onDidAppear: (view: AdaptyUIFlowView) -> Unit = {},
+    onDidDisappear: (view: AdaptyUIFlowView) -> Unit = {},
+    onDidPerformAction: (view: AdaptyUIFlowView, action: AdaptyUIAction) -> Unit = { _, _ -> },
+    onDidSelectProduct: (view: AdaptyUIFlowView, productId: String) -> Unit = { _, _ -> },
+    onDidStartPurchase: (view: AdaptyUIFlowView, product: AdaptyPaywallProduct) -> Unit = { _, _ -> },
+    onDidFinishPurchase: (view: AdaptyUIFlowView, product: AdaptyPaywallProduct, result: AdaptyPurchaseResult) -> Unit = { _, _, _ -> },
+    onDidFailPurchase: (view: AdaptyUIFlowView, product: AdaptyPaywallProduct, error: AdaptyError) -> Unit = { _, _, _ -> },
+    onDidStartRestore: (view: AdaptyUIFlowView) -> Unit = {},
+    onDidFinishRestore: (view: AdaptyUIFlowView, profile: AdaptyProfile) -> Unit = { _, _ -> },
+    onDidFailRestore: (view: AdaptyUIFlowView, error: AdaptyError) -> Unit = { _, _ -> },
+    onDidReceiveError: (view: AdaptyUIFlowView, error: AdaptyError) -> Unit = { _, _ -> },
+    onDidFailLoadingProducts: (view: AdaptyUIFlowView, error: AdaptyError) -> Unit = { _, _ -> },
+    onDidFinishWebPaymentNavigation: (view: AdaptyUIFlowView, product: AdaptyPaywallProduct?, error: AdaptyError?) -> Unit = { _, _, _ -> },
+    onDidReceiveAnalyticEvent: (view: AdaptyUIFlowView, name: String, paramsJsonString: String) -> Unit = { _, _, _ -> },
+): Unit = AdaptyUIFlowPlatformView(
+    flow = flow,
+    preferredLocales = preferredLocales,
+    localizationStrategy = localizationStrategy,
+    customLayoutId = customLayoutId,
+    modifier = modifier,
+    customTags = customTags,
+    customTimers = customTimers,
+    customAssets = customAssets,
+    productPurchaseParams = productPurchaseParams,
+    androidEnableSafeArea = androidEnableSafeArea,
+    onDidAppear = onDidAppear,
+    onDidDisappear = onDidDisappear,
+    onDidPerformAction = onDidPerformAction,
+    onDidSelectProduct = onDidSelectProduct,
+    onDidStartPurchase = onDidStartPurchase,
+    onDidFinishPurchase = onDidFinishPurchase,
+    onDidFailPurchase = onDidFailPurchase,
+    onDidStartRestore = onDidStartRestore,
+    onDidFinishRestore = onDidFinishRestore,
+    onDidFailRestore = onDidFailRestore,
+    onDidReceiveError = onDidReceiveError,
+    onDidFailLoadingProducts = onDidFailLoadingProducts,
+    onDidFinishWebPaymentNavigation = onDidFinishWebPaymentNavigation,
+    onDidReceiveAnalyticEvent = onDidReceiveAnalyticEvent,
+    startPayload = null,
+)
 
 /** Pre-4.6.0 signature, kept so binaries compiled against it keep linking. */
 @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
@@ -274,4 +336,5 @@ internal expect fun AdaptyUIFlowPlatformView(
     customAssets: Map<String, AdaptyCustomAsset>? = null,
     productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? = null,
     androidEnableSafeArea: Boolean = false,
+    startPayload: Map<String, Any?>? = null,
 )

@@ -422,6 +422,7 @@ object AdaptyPluginRequestTemplate {
                     it.forEach { (key, value) -> put(key, value) }
                 }
             }
+            request.startPayload?.let { put("start_payload", it) }
             put("enable_safe_area_paddings", request.enableSafeAreaPaddings)
         }.toString()
     }
