@@ -8,6 +8,7 @@ import com.adapty.kmp.internal.AdaptyUILocalizationResolvers
 import com.adapty.kmp.internal.plugin.AdaptyPluginEventHandler
 import com.adapty.kmp.internal.plugin.request.createFlowViewRequestJsonString
 import com.adapty.kmp.internal.plugin.request.createOnboardingViewRequestJsonString
+import com.adapty.kmp.internal.utils.toJsonElementOrThrow
 import com.adapty.kmp.models.AdaptyCustomAsset
 import com.adapty.kmp.models.AdaptyFlow
 import com.adapty.kmp.models.AdaptyOnboarding
@@ -31,6 +32,8 @@ import platform.UIKit.UIViewController
  * @param preferredLocales The user's locales in order of preference. Pass an empty list to show
  * the flow's default localization.
  * @param localizationStrategy How [preferredLocales] are matched to the flow's localizations.
+ * @param startPayload JSON-compatible values the flow script reads at start from
+ * `SDKEnv.startPayload`. Throws [IllegalArgumentException] if a value can't be encoded to JSON.
  *
  * @return [AdaptyNativeFlowView] wrapping the native [UIViewController].
  */
@@ -44,7 +47,9 @@ public fun AdaptyUI.createNativeFlowView(
     customTimers: Map<String, LocalDateTime>? = null,
     customAssets: Map<String, AdaptyCustomAsset>? = null,
     productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? = null,
+    startPayload: Map<String, Any?>? = null,
 ): AdaptyNativeFlowView {
+    startPayload?.toJsonElementOrThrow()
     val viewId = flow.createNativePlatformViewId()
     val resolverId = localizationStrategy.customResolver?.let { AdaptyUILocalizationResolvers.register(it) }
     val jsonString = createFlowViewRequestJsonString(
@@ -56,7 +61,8 @@ public fun AdaptyUI.createNativeFlowView(
         customTags = customTags,
         customTimers = customTimers,
         customAssets = customAssets,
-        productPurchaseParams = productPurchaseParams
+        productPurchaseParams = productPurchaseParams,
+        startPayload = startPayload,
     )
 
     registerFlowEventsListener(observer = observer, viewId = viewId)
@@ -78,6 +84,31 @@ public fun AdaptyUI.createNativeFlowView(
         resolverId = resolverId,
     )
 }
+
+/** Pre-4.8.0 signature, kept so binaries compiled against it keep linking. */
+@Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)
+public fun AdaptyUI.createNativeFlowView(
+    flow: AdaptyFlow,
+    observer: AdaptyUIFlowsEventsObserver,
+    preferredLocales: List<String>,
+    localizationStrategy: AdaptyUILocalizationStrategy = AdaptyUILocalizationStrategy.AUTO,
+    customLayoutId: String? = null,
+    customTags: Map<String, String>? = null,
+    customTimers: Map<String, LocalDateTime>? = null,
+    customAssets: Map<String, AdaptyCustomAsset>? = null,
+    productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>? = null,
+): AdaptyNativeFlowView = createNativeFlowView(
+    flow = flow,
+    observer = observer,
+    preferredLocales = preferredLocales,
+    localizationStrategy = localizationStrategy,
+    customLayoutId = customLayoutId,
+    customTags = customTags,
+    customTimers = customTimers,
+    customAssets = customAssets,
+    productPurchaseParams = productPurchaseParams,
+    startPayload = null,
+)
 
 /** Pre-4.6.0 signature, kept so binaries compiled against it keep linking. */
 @Deprecated("Kept for binary compatibility", level = DeprecationLevel.HIDDEN)

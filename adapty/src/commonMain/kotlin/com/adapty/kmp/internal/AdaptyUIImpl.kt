@@ -221,8 +221,20 @@ internal class AdaptyUIImpl(
         customTags: Map<String, String>?,
         customTimers: Map<String, LocalDateTime>?,
         customAssets: Map<String, AdaptyCustomAsset>?,
-        productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>?
+        productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>?,
+        startPayload: Map<String, Any?>?,
     ): AdaptyResult<AdaptyUIFlowView> {
+        val startPayloadJson = try {
+            startPayload?.toJsonElementOrThrow() as JsonObject?
+        } catch (e: IllegalArgumentException) {
+            return AdaptyResult.Error(
+                AdaptyError(
+                    code = AdaptyErrorCode.WRONG_PARAMETER,
+                    message = "Failed to encode the start payload",
+                    detail = e.message,
+                )
+            )
+        }
         // Native asks a custom resolver only while the view is being created.
         val resolverId = localizationStrategy.customResolver?.let {
             withContext(mainDispatcher) { AdaptyUILocalizationResolvers.register(it) }
@@ -239,6 +251,7 @@ internal class AdaptyUIImpl(
                 customTimers = customTimers,
                 customAssets = customAssets,
                 productPurchaseParams = productPurchaseParams,
+                startPayload = startPayloadJson,
             )
         } finally {
             resolverId?.let {
@@ -257,7 +270,8 @@ internal class AdaptyUIImpl(
         customTags: Map<String, String>?,
         customTimers: Map<String, LocalDateTime>?,
         customAssets: Map<String, AdaptyCustomAsset>?,
-        productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>?
+        productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>?,
+        startPayload: JsonObject?,
     ): AdaptyResult<AdaptyUIFlowView> {
         return adaptyPlugin.awaitExecute<AdaptyUICreateFlowViewRequest, AdaptyUIFlowViewResponse>(
             method = AdaptyPluginMethod.CREATE_FLOW_VIEW,
@@ -275,7 +289,8 @@ internal class AdaptyUIImpl(
                 }?.toMap(),
                 customAssets = customAssets?.map { (key, value) ->
                     value.asAdaptyCustomAssetRequest(key)
-                }
+                },
+                startPayload = startPayload,
             )
         ).asAdaptyResult { it.asAdaptyUIFlowView() }
     }

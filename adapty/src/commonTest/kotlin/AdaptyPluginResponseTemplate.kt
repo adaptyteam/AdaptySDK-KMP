@@ -27,6 +27,7 @@ import com.adapty.kmp.models.AdaptySubscriptionPricingTerms
 import com.adapty.kmp.models.AdaptyUIDialogActionType
 import com.adapty.kmp.models.AdaptyUIOnboardingView
 import com.adapty.kmp.models.AdaptyUIFlowView
+import com.adapty.kmp.models.AdaptyRefundSaverSettings
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -36,6 +37,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 
 object AdaptyPluginResponseTemplate {
 
@@ -72,6 +74,9 @@ object AdaptyPluginResponseTemplate {
             AdaptyPluginMethod.PRESENT_CODE_REDEMPTION_SHEET -> genericSuccessResponse()
             AdaptyPluginMethod.UPDATE_REFUND_PREFERENCE -> getSuccessBooleanResponse(successData as Boolean)
             AdaptyPluginMethod.UPDATE_COLLECTING_REFUND_DATA_CONSENT -> getSuccessBooleanResponse(successData as Boolean)
+            AdaptyPluginMethod.GET_SERVER_REFUND_SAVER_SETTINGS -> getSuccessRefundSaverSettingsResponse(
+                successData as AdaptyRefundSaverSettings
+            )
             AdaptyPluginMethod.GET_ONBOARDING -> getSuccessOnboardingResponse(successData as AdaptyOnboarding)
             AdaptyPluginMethod.GET_ONBOARDING_FOR_DEFAULT_AUDIENCE -> getSuccessOnboardingResponse(
                 successData as AdaptyOnboarding
@@ -216,9 +221,21 @@ object AdaptyPluginResponseTemplate {
         put("paid_access_levels", accessLevelsJson)
         put("subscriptions", subscriptionsJson)
         put("non_subscriptions", nonSubscriptionsJson)
+        putJsonObject("virtual_currencies") {
+            adaptyProfile.virtualCurrencies.forEach { (id, balance) ->
+                putJsonObject(id) { put("available", balance.available) }
+            }
+        }
         put("timestamp", JsonPrimitive(AdaptyFakeTestData.CURRENT_TIMESTAMP_MILLIS))
         put("is_test_user", adaptyProfile.isTestUser)
     }
+
+    private fun getSuccessRefundSaverSettingsResponse(settings: AdaptyRefundSaverSettings): String =
+        buildSuccessJsonString(buildJsonObject {
+            settings.collectingRefundDataConsent?.let { put("collecting_refund_data_consent", it) }
+            put("collecting_refund_data_default", settings.appDefaultCollectingRefundDataConsent)
+            put("refund_preference", settings.refundPreference.value)
+        })
 
     private fun buildProfileCommitmentInfoJson(commitmentInfo: AdaptyProfile.SubscriptionCommitmentInfo) =
         buildJsonObject {

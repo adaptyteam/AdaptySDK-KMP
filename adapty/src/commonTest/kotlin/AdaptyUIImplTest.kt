@@ -394,6 +394,50 @@ class AdaptyUIImplTest {
     }
 
     @Test
+    fun `createFlowView method - sends start payload, omits it when null`() = runTest {
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/adapty_ui_create_flow_view/rn_default.json"))
+
+        adaptyUIImpl.createFlowView(
+            flow = AdaptyFakeTestData.getFlow(),
+            preferredLocales = AdaptyFakeTestData.PREFERRED_LOCALES,
+            startPayload = mapOf(
+                "screen" to "offer",
+                "count" to 2,
+                "note" to null,
+                "user" to mapOf("name" to "Ann"),
+            )
+        )
+        assertEquals(
+            buildJsonObject {
+                put("screen", "offer")
+                put("count", 2)
+                put("note", JsonNull)
+                put("user", buildJsonObject { put("name", "Ann") })
+            },
+            fakeAdaptyPlugin.capturedRequestJson["start_payload"]
+        )
+
+        adaptyUIImpl.createFlowView(
+            flow = AdaptyFakeTestData.getFlow(),
+            preferredLocales = AdaptyFakeTestData.PREFERRED_LOCALES,
+        )
+        assertFalse("start_payload" in fakeAdaptyPlugin.capturedRequestJson)
+    }
+
+    @Test
+    fun `createFlowView method - start payload JSON can't hold - fails without sending`() = runTest {
+        val result = adaptyUIImpl.createFlowView(
+            flow = AdaptyFakeTestData.getFlow(),
+            preferredLocales = AdaptyFakeTestData.PREFERRED_LOCALES,
+            startPayload = mapOf("n" to Double.NaN)
+        )
+
+        assertIs<AdaptyResult.Error>(result)
+        assertEquals(AdaptyErrorCode.WRONG_PARAMETER, result.error.code)
+        assertNull(fakeAdaptyPlugin.capturedRequestMethodName)
+    }
+
+    @Test
     fun `presentFlowView method - sends page sheet style`() = runTest {
         fakeAdaptyPlugin.simulateSuccessResponse()
 

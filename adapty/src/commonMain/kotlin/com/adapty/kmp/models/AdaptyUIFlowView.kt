@@ -8,9 +8,11 @@ import com.adapty.kmp.AdaptyUI
  * @property id The unique identifier of this flow view instance.
  * @property placementId The identifier of the placement.
  * @property variationId The identifier of the flow variation.
- * @property locale The localization the view was actually built with: the locale passed to
- *   `createFlowView` when the flow has that localization, `en` when no locale was passed and the
- *   flow has `en`, and the flow's default localization in every other case.
+ * @property locale The localization the view was actually built with: the one the
+ *   `localizationStrategy` chose from the `preferredLocales` you passed, or the flow's default
+ *   localization when it chose none. It is a localization id of the flow, so it can differ from
+ *   the locale you passed, for example `en` for `en-GB`. `null` when the view was never built,
+ *   for example in the error callback of an embedded flow view that couldn't show its flow.
  */
 public data class AdaptyUIFlowView internal constructor(
     val id: String,

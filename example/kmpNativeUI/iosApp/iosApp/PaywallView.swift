@@ -55,7 +55,8 @@ private struct PaywallViewControllerRepresentable: UIViewControllerRepresentable
             customTags: nil,
             customTimers: nil,
             customAssets: nil,
-            productPurchaseParams: nil
+            productPurchaseParams: nil,
+            startPayload: nil
         )
         context.coordinator.nativeView = nativeView
         return nativeView.viewController

@@ -6,7 +6,6 @@ import com.adapty.kmp.internal.plugin.request.AdaptyGetOnboardingRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyGetFlowForDefaultAudienceRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyGetPaywallProductsRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyGetFlowRequest
-import com.adapty.kmp.internal.plugin.request.AdaptyIosRefundPreferenceRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyIosUpdateCollectingRefundDataRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyIosUpdateRefundPreferenceRequest
 import com.adapty.kmp.internal.plugin.request.AdaptyLogShowFlowRequest
@@ -48,6 +47,8 @@ import com.adapty.kmp.models.AdaptyPrice
 import com.adapty.kmp.models.AdaptyProfile
 import com.adapty.kmp.models.AdaptyProfileParameters
 import com.adapty.kmp.models.AdaptyPurchaseParameters
+import com.adapty.kmp.models.AdaptyRefundPreference
+import com.adapty.kmp.models.AdaptyRefundSaverSettings
 import com.adapty.kmp.models.AdaptyRenewalType
 import com.adapty.kmp.models.AdaptyResult
 import com.adapty.kmp.models.AdaptyStoreMessagesHandling
@@ -781,7 +782,7 @@ class AdaptyImplTest {
         if (!isAndroidPlatform) return@runTest
         // updateRefundPreference is iOS-only; on Android it returns an error immediately
         val result = adaptyImpl.updateRefundPreference(
-            preference = AdaptyIosRefundPreference.NO_PREFERENCE
+            preference = AdaptyRefundPreference.NO_PREFERENCE
         )
         result.fold(
             onSuccess = { fail("Expected error on Android but got success") },
@@ -802,6 +803,47 @@ class AdaptyImplTest {
                 assertEquals(AdaptyErrorCode.DEVELOPER_ERROR, error.code)
             }
         )
+    }
+
+    @Test
+    fun `getServerRefundSaverSettings method - verify request and response`() = runTest {
+        if (isAndroidPlatform) return@runTest
+        fakeAdaptyPlugin.verifyApiCallResultBehavior(
+            apiCall = { adaptyImpl.getServerRefundSaverSettings() },
+            method = AdaptyPluginMethod.GET_SERVER_REFUND_SAVER_SETTINGS,
+            expectedSuccessData = AdaptyFakeTestData.getRefundSaverSettings()
+        )
+    }
+
+    @Test
+    fun `getServerRefundSaverSettings method - decodes absent consent and unknown preference`() = runTest {
+        if (isAndroidPlatform) return@runTest
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_server_refund_saver_settings/without_consent.json"))
+
+        val result = adaptyImpl.getServerRefundSaverSettings()
+
+        assertIs<AdaptyResult.Success<AdaptyRefundSaverSettings>>(result)
+        assertEquals(
+            AdaptyRefundSaverSettings(
+                collectingRefundDataConsent = null,
+                appDefaultCollectingRefundDataConsent = true,
+                refundPreference = AdaptyRefundPreference(AdaptyFakeTestData.UNKNOWN_REFUND_PREFERENCE),
+            ),
+            result.value
+        )
+    }
+
+    @Test
+    fun `getServerRefundSaverSettings method - returns error on Android`() = runTest {
+        if (!isAndroidPlatform) return@runTest
+        val result = adaptyImpl.getServerRefundSaverSettings()
+        result.fold(
+            onSuccess = { fail("Expected error on Android but got success") },
+            onError = { error ->
+                assertEquals(AdaptyErrorCode.DEVELOPER_ERROR, error.code)
+            }
+        )
+        assertNull(fakeAdaptyPlugin.capturedRequestMethodName)
     }
 
     @Test
@@ -1131,6 +1173,7 @@ class AdaptyImplTest {
             withAttributes.value.appliedExternalAttributionProviders.map { it.value }
         )
         assertTrue(withAttributes.value.accessLevels.isEmpty())
+        assertTrue(withAttributes.value.virtualCurrencies.isEmpty())
     }
 
     @Test
@@ -1199,10 +1242,40 @@ class AdaptyImplTest {
     fun `updateRefundPreference method - verify request and response`() = runTest {
         if (isAndroidPlatform) return@runTest
         fakeAdaptyPlugin.verifyApiCallResultBehavior(
-            apiCall = { adaptyImpl.updateRefundPreference(preference = AdaptyIosRefundPreference.GRANT) },
+            apiCall = { adaptyImpl.updateRefundPreference(preference = AdaptyRefundPreference.GRANT) },
             method = AdaptyPluginMethod.UPDATE_REFUND_PREFERENCE,
-            param = AdaptyIosUpdateRefundPreferenceRequest(refundPreference = AdaptyIosRefundPreferenceRequest.GRANT),
+            param = AdaptyIosUpdateRefundPreferenceRequest(refundPreference = "grant"),
             expectedSuccessData = true
         )
+    }
+
+    @Test
+    fun `updateRefundPreference method - sends grant_prorated and unknown values as they are`() = runTest {
+        if (isAndroidPlatform) return@runTest
+        fakeAdaptyPlugin.simulateSuccessResponseForMethod(AdaptyPluginMethod.UPDATE_REFUND_PREFERENCE, true)
+
+        adaptyImpl.updateRefundPreference(preference = AdaptyRefundPreference.GRANT_PRORATED)
+        assertEquals(JsonPrimitive("grant_prorated"), fakeAdaptyPlugin.capturedRequestJson["refund_preference"])
+
+        adaptyImpl.updateRefundPreference(preference = AdaptyRefundPreference(AdaptyFakeTestData.UNKNOWN_REFUND_PREFERENCE))
+        assertEquals(
+            JsonPrimitive(AdaptyFakeTestData.UNKNOWN_REFUND_PREFERENCE),
+            fakeAdaptyPlugin.capturedRequestJson["refund_preference"]
+        )
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun `updateRefundPreference method - deprecated iOS enum sends the matching value`() = runTest {
+        if (isAndroidPlatform) return@runTest
+        fakeAdaptyPlugin.simulateSuccessResponseForMethod(AdaptyPluginMethod.UPDATE_REFUND_PREFERENCE, true)
+
+        AdaptyIosRefundPreference.entries.forEach { preference ->
+            adaptyImpl.updateRefundPreference(preference = preference)
+            assertEquals(
+                JsonPrimitive(preference.name.lowercase()),
+                fakeAdaptyPlugin.capturedRequestJson["refund_preference"]
+            )
+        }
     }
 }

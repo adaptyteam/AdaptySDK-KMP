@@ -32,6 +32,9 @@ import com.adapty.kmp.models.AdaptySubscriptionPricingTerms
 import com.adapty.kmp.models.AdaptyUIDialogActionType
 import com.adapty.kmp.models.AdaptyUIOnboardingView
 import com.adapty.kmp.models.AdaptyUIFlowView
+import com.adapty.kmp.models.AdaptyRefundPreference
+import com.adapty.kmp.models.AdaptyRefundSaverSettings
+import com.adapty.kmp.models.AdaptyVirtualCurrencyBalance
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
@@ -193,7 +196,11 @@ internal object AdaptyFakeTestData {
             subscriptions = subscriptions,
             nonSubscriptions = mapOf(),
             customAttributes = customAttributes,
-            isTestUser = false
+            isTestUser = false,
+            virtualCurrencies = mapOf(
+                "coins" to AdaptyVirtualCurrencyBalance(available = 120),
+                "Coins" to AdaptyVirtualCurrencyBalance(available = 0),
+            ),
         )
     }
 
@@ -420,6 +427,14 @@ internal object AdaptyFakeTestData {
         return AdaptyPurchaseResult.Success(profile = getProfile())
     }
 
+    fun getRefundSaverSettings(): AdaptyRefundSaverSettings = AdaptyRefundSaverSettings(
+        collectingRefundDataConsent = true,
+        appDefaultCollectingRefundDataConsent = false,
+        refundPreference = AdaptyRefundPreference.DECLINE,
+    )
+
+    const val UNKNOWN_REFUND_PREFERENCE = "grant_if_asked_twice"
+
     fun getStoreMessageTypes(): List<AdaptyStoreMessageType> = listOf(
         AdaptyStoreMessageType.GENERIC,
         AdaptyStoreMessageType.PRICE_INCREASE_CONSENT,
@@ -473,7 +488,7 @@ internal object AdaptyFakeTestData {
 
     // =========================================================================
     // Native bridge samples: contract/<requests|responses|events>/<method or event id>/<case>.json
-    // at the repository root, checked against cross_platform.yaml by ContractTest.
+    // at the repository root, checked against cross_platform.yaml by contract/check.mjs.
     // =========================================================================
 
     fun contractPayload(path: String): String =
