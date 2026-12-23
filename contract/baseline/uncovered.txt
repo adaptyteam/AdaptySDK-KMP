@@ -1,5 +1,5 @@
-# Methods of $requests without a responses/<method>/ fixture and $events without an events/<id>/ fixture.
-# ContractTest fails when the yaml gains one that is not listed here, and when a listed one gets a fixture.
+# Entries of cross_platform.yaml that nothing checks: requests no KMP test sends, and responses and events without a
+# fixture. contract/check.mjs fails when the yaml gains one that is not listed here, and when a listed one gets covered.
 
 events/did_load_latest_profile
 events/did_receive_promoted_purchase
@@ -21,6 +21,9 @@ events/onboarding_did_fail_with_error
 events/onboarding_on_close_action
 events/onboarding_on_custom_action
 events/onboarding_on_paywall_action
+requests/get_log_level
+requests/get_sdk_version
+requests/present_code_redemption_sheet
 responses/activate
 responses/adapty_ui_create_onboarding_view
 responses/adapty_ui_destroy_flow_view

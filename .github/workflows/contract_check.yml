@@ -1,0 +1,36 @@
+name: Contract Check
+
+on:
+  pull_request:
+    paths-ignore:
+      - '**/README.md'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup environment
+        uses: ./.github/setup-gradle
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: contract/package-lock.json
+
+      # The tests log the requests KMP sends. Some are sent on one platform only, so both run.
+      - name: Run unit tests
+        run: ./gradlew :adapty:testDebugUnitTest :adapty:jvmTest
+
+      - name: Check against cross_platform.yaml
+        run: npm ci && npm run check
+        working-directory: contract

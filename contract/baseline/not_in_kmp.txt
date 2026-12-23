@@ -1,0 +1,14 @@
+# Properties, methods, events and enum values of cross_platform.yaml that the KMP sources (adapty/src/commonMain) never
+# mention. contract/check.mjs fails when the yaml gains one that is not listed here, and when a listed one gets added.
+
+# Methods KMP does not implement.
+get_log_level
+get_sdk_version
+
+# AdaptyProfile.Gender: KMP builds these from the first letter of its enum names.
+f
+m
+o
+
+# AdaptyFlow grids: KMP keeps devices as plain JSON and sends it back unchanged.
+tab

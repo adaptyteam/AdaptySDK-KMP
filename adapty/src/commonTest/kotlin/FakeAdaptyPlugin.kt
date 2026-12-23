@@ -21,7 +21,7 @@ internal class FakeAdaptyPlugin : AdaptyPlugin {
         data: String,
         onResult: (String?) -> Unit
     ) {
-        Contract.checkSentRequest(method, data)
+        println("contract-request $method ${jsonInstance.parseToJsonElement(data)}")
         capturedRequestJsonString = data
         capturedRequestMethodName = method
         onResult(responseJsonString)

@@ -4,15 +4,6 @@ import com.android.build.gradle.internal.tasks.factory.dependsOn
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.konan.target.KonanTarget
-import org.snakeyaml.engine.v2.api.Load
-import org.snakeyaml.engine.v2.api.LoadSettings
-import java.security.MessageDigest
-
-buildscript {
-    dependencies {
-        classpath(libs.snakeyaml.engine)
-    }
-}
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -23,16 +14,13 @@ plugins {
 }
 
 val contractDir: Directory = rootProject.layout.projectDirectory.dir("contract")
-val contractSchema: RegularFile = rootProject.layout.projectDirectory.file("cross_platform.yaml")
 
 val generateContractFixtures by tasks.registering {
-    val files = contractDir.asFileTree
+    val files = contractDir.asFileTree.matching { include("requests/**", "responses/**", "events/**") }
     val outputDir = layout.buildDirectory.dir("generated/contractFixtures/kotlin")
     inputs.files(files).withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.file(contractSchema).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(outputDir)
     val root = contractDir.asFile
-    val schemaFile = contractSchema.asFile
     doLast {
         fun literal(text: String) = "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
             .replace("\n", "\\n").replace("\r", "\\r") + "\""
@@ -40,13 +28,8 @@ val generateContractFixtures by tasks.registering {
             .map { it.relativeTo(root).invariantSeparatorsPath to it.readText() }
             .sortedBy { it.first }
             .joinToString("") { (path, text) -> "    ${literal(path)} to ${literal(text)},\n" }
-        val schemaJson = groovy.json.JsonOutput.toJson(Load(LoadSettings.builder().build()).loadFromString(schemaFile.readText()))
-        val schemaChunks = schemaJson.chunked(16_000).joinToString(",\n") { "    ${literal(it)}" }
-        val sha256 = MessageDigest.getInstance("SHA-256").digest(schemaFile.readBytes()).joinToString("") { "%02x".format(it) }
         outputDir.get().file("ContractFixtureFiles.kt").asFile.writeText(
-            "internal val contractFiles: Map<String, String> = mapOf(\n$entries)\n\n" +
-                "internal val contractSchemaJson: String = listOf(\n$schemaChunks,\n).joinToString(\"\")\n\n" +
-                "internal const val contractSchemaSha256: String = \"$sha256\"\n"
+            "internal val contractFiles: Map<String, String> = mapOf(\n$entries)\n"
         )
     }
 }
