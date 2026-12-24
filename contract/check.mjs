@@ -1,4 +1,4 @@
-// Checks contract/ and the KMP SDK against cross_platform.yaml. Run the Gradle tests first: they log the requests KMP sends.
+// Checks contract/ and the KMP SDK against cross_platform.yaml. Run the Gradle tests first: they log the requests, responses and events.
 //   ./gradlew :adapty:testDebugUnitTest :adapty:jvmTest && npm ci --prefix contract && npm run check --prefix contract
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -73,7 +73,7 @@ const names = new Set()
 const covered = new Set()
 const dataViolations = []
 const fixtures = new Set()
-for (const kind of ['requests', 'responses', 'events']) {
+for (const kind of ['responses', 'events']) {
   for (const file of files(join(contract, kind), '.json')) {
     const path = `${kind}/${file}`
     const id = dirname(path)
@@ -81,8 +81,8 @@ for (const kind of ['requests', 'responses', 'events']) {
       const { payload } = JSON.parse(read(contract, path))
       if (payload === undefined) throw new Error('no payload')
       covered.add(id)
-      fixtures.add(JSON.stringify(payload))
-      dataViolations.push(...violations(path, id, kind === 'requests' ? { ...payload, method: file.split('/')[0] } : payload))
+      fixtures.add(`${id} ${JSON.stringify(payload)}`)
+      dataViolations.push(...violations(path, id, payload))
     } catch (error) {
       problems.push(`${path}: ${error.message}`)
     }
@@ -107,7 +107,7 @@ for (const task of ['testDebugUnitTest', 'jvmTest']) {
     const payload = JSON.parse(data)
     covered.add(id)
     if (kind === 'request') problems.push(...violations(`request sent by ${task}: ${name}`, id, { ...payload, method: name }))
-    else if (!fixtures.has(JSON.stringify(payload))) {
+    else if (!fixtures.has(`${id} ${JSON.stringify(payload)}`)) {
       const testData = JSON.parse(data, withoutNulls)
       const found = violations(`${kind} in KMP tests: ${name}`, id, kind === 'event' ? { ...testData, id: name } : testData)
       dataViolations.push(...found.map(shorten))

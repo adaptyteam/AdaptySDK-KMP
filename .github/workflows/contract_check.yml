@@ -29,7 +29,7 @@ jobs:
           cache: npm
           cache-dependency-path: contract/package-lock.json
 
-      # The tests log the requests KMP sends. Some are sent on one platform only, so both run.
+      # The tests log the requests, responses and events. Some requests are sent on one platform only, so both run.
       - name: Run unit tests
         run: ./gradlew :adapty:testDebugUnitTest :adapty:jvmTest
 

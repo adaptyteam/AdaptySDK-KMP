@@ -16,7 +16,7 @@ plugins {
 val contractDir: Directory = rootProject.layout.projectDirectory.dir("contract")
 
 val generateContractFixtures by tasks.registering {
-    val files = contractDir.asFileTree.matching { include("requests/**", "responses/**", "events/**") }
+    val files = contractDir.asFileTree.matching { include("responses/**", "events/**") }
     val outputDir = layout.buildDirectory.dir("generated/contractFixtures/kotlin")
     inputs.files(files).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(outputDir)
