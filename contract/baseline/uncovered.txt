@@ -1,0 +1,10 @@
+# Entries of cross_platform.yaml that nothing checks: requests no KMP test sends, and responses and events that have no
+# fixture and that no KMP test uses. contract/check.mjs fails when the yaml gains one that is not listed here, and when
+# a listed one gets covered.
+
+requests/get_log_level
+requests/get_sdk_version
+responses/adapty_ui_open_url
+responses/adapty_ui_request_app_review
+responses/get_log_level
+responses/get_sdk_version

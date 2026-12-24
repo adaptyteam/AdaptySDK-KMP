@@ -1,0 +1,34 @@
+# Fixtures, and responses and events in the KMP tests, that do not match cross_platform.yaml, one line per ajv message.
+# In the lines of the KMP tests, * is a list position or a map key. contract/check.mjs fails on a violation missing here
+# and on a line here that no longer occurs. Data a test breaks on purpose is not checked (matchesContract = false).
+
+# Fields the schema marks as required on both platforms, though its own comments say
+# "iOS Only" (is_family_shareable, group_identifier, pricing_terms) or "Android Only"
+# (renewal_type, base_plan_id) in AdaptyPaywallProduct.Response and AdaptyProduct.Subscription.
+# A sample from one platform cannot carry the other platform's fields.
+events/flow_view_did_finish_purchase/default.android.json: /product must have required property 'is_family_shareable'
+events/flow_view_did_finish_purchase/default.android.json: /product/subscription must have required property 'group_identifier'
+events/flow_view_did_finish_purchase/default.android.json: /product/subscription must have required property 'pricing_terms'
+events/flow_view_did_finish_purchase/default.ios.json: /product/subscription must have required property 'base_plan_id'
+events/flow_view_did_finish_purchase/default.ios.json: /product/subscription must have required property 'renewal_type'
+events/flow_view_did_start_purchase/default.android.json: /product must have required property 'is_family_shareable'
+events/flow_view_did_start_purchase/default.android.json: /product/subscription must have required property 'group_identifier'
+events/flow_view_did_start_purchase/default.android.json: /product/subscription must have required property 'pricing_terms'
+events/flow_view_did_start_purchase/default.ios.json: /product/subscription must have required property 'base_plan_id'
+events/flow_view_did_start_purchase/default.ios.json: /product/subscription must have required property 'renewal_type'
+responses/get_paywall_products/default.android.json: /success/0 must have required property 'is_family_shareable'
+responses/get_paywall_products/default.android.json: /success/0/subscription must have required property 'group_identifier'
+responses/get_paywall_products/default.android.json: /success/0/subscription must have required property 'pricing_terms'
+response in KMP tests: get_paywall_products: /success/*/subscription must have required property 'group_identifier'
+response in KMP tests: get_paywall_products: /success/*/subscription must have required property 'pricing_terms'
+
+# OnboardingViewEvent.OnAnalyticsEvent: event.name is oneOf [type: string, enum of known names],
+# so every known name matches both branches.
+event in KMP tests: onboarding_on_analytics_action: /event/name must match exactly one schema in oneOf
+
+# Follow-ups of the violations above: the oneOf around the get_paywall_products response, and the error of
+# the branch the payload is not meant for.
+responses/get_paywall_products/default.android.json: / must have required property 'error'
+responses/get_paywall_products/default.android.json: / must match exactly one schema in oneOf
+response in KMP tests: get_paywall_products: / must have required property 'error'
+response in KMP tests: get_paywall_products: / must match exactly one schema in oneOf

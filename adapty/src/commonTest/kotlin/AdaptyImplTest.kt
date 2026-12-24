@@ -765,6 +765,19 @@ class AdaptyImplTest {
     }
 
     @Test
+    fun `presentCodeRedemptionSheet method - verify request and response`() = runTest {
+        if (isAndroidPlatform) return@runTest
+        fakeAdaptyPlugin.simulateSuccessResponse()
+
+        assertIs<AdaptyResult.Success<Unit>>(adaptyImpl.presentCodeRedemptionSheet())
+        assertEquals(
+            AdaptyPluginMethod.PRESENT_CODE_REDEMPTION_SHEET.methodName,
+            fakeAdaptyPlugin.capturedRequestMethodName
+        )
+        assertEquals(buildJsonObject {}, fakeAdaptyPlugin.capturedRequestJson)
+    }
+
+    @Test
     fun `presentCodeRedemptionSheet method - returns error on Android`() = runTest {
         if (!isAndroidPlatform) return@runTest
         // presentCodeRedemptionSheet is iOS-only; on Android it returns an error immediately
@@ -989,13 +1002,13 @@ class AdaptyImplTest {
             buildJsonObject {}.toString(),
             buildJsonObject { putJsonObject("success") { put("profile_id", 42) } }.toString(),
         ).forEach { response ->
-            fakeAdaptyPlugin.simulateRawResponse(response)
+            fakeAdaptyPlugin.simulateRawResponse(response, matchesContract = false)
             val result = adaptyImpl.getProfile()
             assertIs<AdaptyResult.Error>(result, response)
             assertEquals(AdaptyErrorCode.INTERNAL_PLUGIN_ERROR, result.error.code, response)
         }
 
-        fakeAdaptyPlugin.simulateRawResponse(installationStatusResponse(installTime = "yesterday"))
+        fakeAdaptyPlugin.simulateRawResponse(installationStatusResponse(installTime = "yesterday"), matchesContract = false)
         val installation = adaptyImpl.getCurrentInstallationStatus()
         assertIs<AdaptyResult.Error>(installation)
         assertEquals(AdaptyErrorCode.INTERNAL_PLUGIN_ERROR, installation.error.code)
@@ -1048,7 +1061,7 @@ class AdaptyImplTest {
             "2024-01-15T10:30:00.000000+0000",
             "2024-01-15T10:30:00.000+00:00",
         ).forEach { installTime ->
-            fakeAdaptyPlugin.simulateRawResponse(installationStatusResponse(installTime))
+            fakeAdaptyPlugin.simulateRawResponse(installationStatusResponse(installTime), matchesContract = false)
             val result = adaptyImpl.getCurrentInstallationStatus()
             assertIs<AdaptyResult.Success<AdaptyInstallationStatus>>(result, installTime)
             assertEquals(
@@ -1180,11 +1193,11 @@ class AdaptyImplTest {
     fun `identify method - sends customer identity parameters`() = runTest {
         fakeAdaptyPlugin.simulateSuccessResponse()
 
-        adaptyImpl.identify(customerUserId = "user_12345", iosAppAccountToken = "ios_token_abc")
+        adaptyImpl.identify(customerUserId = "user_12345", iosAppAccountToken = AdaptyFakeTestData.IOS_APP_ACCOUNT_TOKEN)
         assertEquals(
             buildJsonObject {
                 put("customer_user_id", "user_12345")
-                putJsonObject("parameters") { put("app_account_token", "ios_token_abc") }
+                putJsonObject("parameters") { put("app_account_token", AdaptyFakeTestData.IOS_APP_ACCOUNT_TOKEN) }
             },
             fakeAdaptyPlugin.capturedRequestJson
         )

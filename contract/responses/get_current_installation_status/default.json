@@ -1,0 +1,13 @@
+{
+  "payload": {
+    "success": {
+      "status": "determined",
+      "details": {
+        "install_id": "install_abc123",
+        "install_time": "2024-01-15T10:30:00.000Z",
+        "app_launch_count": 42,
+        "payload": "test_payload_data"
+      }
+    }
+  }
+}

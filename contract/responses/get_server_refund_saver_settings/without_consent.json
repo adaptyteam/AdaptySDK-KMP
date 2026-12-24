@@ -1,0 +1,8 @@
+{
+  "payload": {
+    "success": {
+      "collecting_refund_data_default": true,
+      "refund_preference": "grant_if_asked_twice"
+    }
+  }
+}

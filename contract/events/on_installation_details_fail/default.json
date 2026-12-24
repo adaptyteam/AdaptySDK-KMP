@@ -1,0 +1,9 @@
+{
+  "payload": {
+    "id": "on_installation_details_fail",
+    "error": {
+      "adapty_code": 2004,
+      "message": "Failed to fetch installation details"
+    }
+  }
+}

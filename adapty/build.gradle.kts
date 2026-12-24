@@ -13,6 +13,29 @@ plugins {
     alias(libs.plugins.vanniktech.mavenPublish)
 }
 
+val contractDir: Directory = rootProject.layout.projectDirectory.dir("contract")
+
+val generateContractFixtures by tasks.registering {
+    val files = contractDir.asFileTree.matching { include("responses/**", "events/**") }
+    val outputDir = layout.buildDirectory.dir("generated/contractFixtures/kotlin")
+    inputs.files(files).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(outputDir)
+    val root = contractDir.asFile
+    doLast {
+        fun literal(text: String) = "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
+            .replace("\n", "\\n").replace("\r", "\\r") + "\""
+        val entries = files.files
+            .map { it.relativeTo(root).invariantSeparatorsPath to it.readText() }
+            .sortedBy { it.first }
+            .joinToString("") { (path, text) -> "    ${literal(path)} to ${literal(text)},\n" }
+        outputDir.get().file("ContractFixtureFiles.kt").asFile.writeText(
+            "internal val contractFiles: Map<String, String> = mapOf(\n$entries)\n"
+        )
+    }
+}
+
+tasks.named("prepareKotlinIdeaImport") { dependsOn(generateContractFixtures) }
+
 kotlin {
     explicitApi()
     androidTarget {
@@ -76,6 +99,7 @@ kotlin {
             }
         }
         val commonTest by getting {
+            kotlin.srcDir(generateContractFixtures)
             dependencies {
                 implementation(libs.kotlinx.coroutine.test)
                 implementation(libs.kotlin.test)

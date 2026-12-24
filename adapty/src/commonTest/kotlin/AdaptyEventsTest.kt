@@ -415,7 +415,9 @@ class AdaptyEventsTest {
             }
         }
 
-    private suspend fun sendEventAndWait(event: AdaptyPluginEvent, json: String) {
+    /** Pass [matchesContract] = false for an event that breaks cross_platform.yaml on purpose. */
+    private suspend fun sendEventAndWait(event: AdaptyPluginEvent, json: String, matchesContract: Boolean = true) {
+        if (matchesContract) println("contract-event ${event.eventName} ${jsonInstance.parseToJsonElement(json)}")
         AdaptyPluginEventHandler.onNewEvent(event.eventName, json)
         delay(200)
     }
@@ -500,7 +502,8 @@ class AdaptyEventsTest {
             AdaptyPluginResponseTemplate.getEventJsonString(
                 AdaptyPluginEvent.FLOW_VIEW_DID_PERFORM_ACTION,
                 mapOf("action_type" to "open_url", "action_value" to "https://example.com")
-            )
+            ),
+            matchesContract = false
         )
 
         assertTrue(capturedFlowEvents.contains("didPerformAction"))
@@ -1387,6 +1390,26 @@ class AdaptyEventsTest {
         assertEquals("com.app.promo.weekly", profile.subscriptions["2"]?.activePromotionalOfferId)
 
         assertEquals("test_value", profile.customAttributes["test_attribute"])
+    }
+
+    @Test
+    fun `profile updated listener receives the latest profile event`() = runTest {
+        val adaptyImpl = AdaptyImpl(
+            adaptyPlugin = fakeAdaptyPlugin,
+            appMainScope = appMainScope
+        )
+        val received = mutableListOf<AdaptyProfile>()
+        adaptyImpl.setOnProfileUpdatedListener { received.add(it) }
+
+        sendEventAndWait(
+            AdaptyPluginEvent.DID_LOAD_LATEST_PROFILE,
+            AdaptyPluginResponseTemplate.getEventJsonString(AdaptyPluginEvent.DID_LOAD_LATEST_PROFILE)
+        )
+        testScheduler.advanceUntilIdle()
+        withContext(Dispatchers.Default) { kotlinx.coroutines.delay(500) }
+        testScheduler.advanceUntilIdle()
+
+        assertEquals(AdaptyFakeTestData.getProfile(), received.single())
     }
 
     @Test
