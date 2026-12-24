@@ -765,6 +765,19 @@ class AdaptyImplTest {
     }
 
     @Test
+    fun `presentCodeRedemptionSheet method - verify request and response`() = runTest {
+        if (isAndroidPlatform) return@runTest
+        fakeAdaptyPlugin.simulateSuccessResponse()
+
+        assertIs<AdaptyResult.Success<Unit>>(adaptyImpl.presentCodeRedemptionSheet())
+        assertEquals(
+            AdaptyPluginMethod.PRESENT_CODE_REDEMPTION_SHEET.methodName,
+            fakeAdaptyPlugin.capturedRequestMethodName
+        )
+        assertEquals(buildJsonObject {}, fakeAdaptyPlugin.capturedRequestJson)
+    }
+
+    @Test
     fun `presentCodeRedemptionSheet method - returns error on Android`() = runTest {
         if (!isAndroidPlatform) return@runTest
         // presentCodeRedemptionSheet is iOS-only; on Android it returns an error immediately

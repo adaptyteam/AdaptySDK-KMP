@@ -2,12 +2,9 @@
 # fixture and that no KMP test uses. contract/check.mjs fails when the yaml gains one that is not listed here, and when
 # a listed one gets covered.
 
-events/did_load_latest_profile
 requests/get_log_level
 requests/get_sdk_version
-requests/present_code_redemption_sheet
 responses/adapty_ui_open_url
 responses/adapty_ui_request_app_review
 responses/get_log_level
 responses/get_sdk_version
-responses/present_code_redemption_sheet

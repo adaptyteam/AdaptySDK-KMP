@@ -1391,6 +1391,26 @@ class AdaptyEventsTest {
     }
 
     @Test
+    fun `profile updated listener receives the latest profile event`() = runTest {
+        val adaptyImpl = AdaptyImpl(
+            adaptyPlugin = fakeAdaptyPlugin,
+            appMainScope = appMainScope
+        )
+        val received = mutableListOf<AdaptyProfile>()
+        adaptyImpl.setOnProfileUpdatedListener { received.add(it) }
+
+        sendEventAndWait(
+            AdaptyPluginEvent.DID_LOAD_LATEST_PROFILE,
+            AdaptyPluginResponseTemplate.getEventJsonString(AdaptyPluginEvent.DID_LOAD_LATEST_PROFILE)
+        )
+        testScheduler.advanceUntilIdle()
+        withContext(Dispatchers.Default) { kotlinx.coroutines.delay(500) }
+        testScheduler.advanceUntilIdle()
+
+        assertEquals(AdaptyFakeTestData.getProfile(), received.single())
+    }
+
+    @Test
     fun `promoted purchase arriving before registration is replayed on registration`() = runTest {
         val adaptyImpl = AdaptyImpl(
             adaptyPlugin = fakeAdaptyPlugin,
