@@ -24,7 +24,10 @@ internal class FakeAdaptyPlugin : AdaptyPlugin {
         println("contract-request $method ${jsonInstance.parseToJsonElement(data)}")
         capturedRequestJsonString = data
         capturedRequestMethodName = method
-        responseJsonString?.let { println("contract-response $method ${jsonInstance.parseToJsonElement(it)}") }
+        responseJsonString?.let {
+            // Some tests answer with text that is not JSON.
+            runCatching { println("contract-response $method ${jsonInstance.parseToJsonElement(it)}") }
+        }
         onResult(responseJsonString)
     }
 
