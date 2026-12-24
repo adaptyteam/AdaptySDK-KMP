@@ -818,7 +818,7 @@ class AdaptyImplTest {
     @Test
     fun `getServerRefundSaverSettings method - decodes absent consent and unknown preference`() = runTest {
         if (isAndroidPlatform) return@runTest
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_server_refund_saver_settings/without_consent.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_SERVER_REFUND_SAVER_SETTINGS_RESPONSE_WITHOUT_CONSENT)
 
         val result = adaptyImpl.getServerRefundSaverSettings()
 
@@ -1084,7 +1084,7 @@ class AdaptyImplTest {
 
     @Test
     fun `getCurrentInstallationStatus method - decodes native samples`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_current_installation_status/rn_default.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_CURRENT_INSTALLATION_STATUS_RESPONSE_DETERMINED)
         val determined = adaptyImpl.getCurrentInstallationStatus()
         assertIs<AdaptyResult.Success<AdaptyInstallationStatus>>(determined)
         val status = determined.value
@@ -1094,16 +1094,16 @@ class AdaptyImplTest {
         assertEquals(42, status.details.appLaunchCount)
         assertEquals("test_payload_data", status.details.payload?.jsonString)
 
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_current_installation_status/not_determined.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_CURRENT_INSTALLATION_STATUS_RESPONSE_NOT_DETERMINED)
         assertEquals(AdaptyResult.Success(AdaptyInstallationStatusNotDetermined), adaptyImpl.getCurrentInstallationStatus())
 
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_current_installation_status/not_available.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_CURRENT_INSTALLATION_STATUS_RESPONSE_NOT_AVAILABLE)
         assertEquals(AdaptyResult.Success(AdaptyInstallationStatusNotAvailable), adaptyImpl.getCurrentInstallationStatus())
     }
 
     @Test
     fun `getFlow method - sends defaults and decodes native flow sample`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_flow/default.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_FLOW_RESPONSE)
 
         val result = adaptyImpl.getFlow(placementId = "test_placement")
 
@@ -1134,7 +1134,7 @@ class AdaptyImplTest {
 
     @Test
     fun `getPaywallProducts method - decodes native product samples`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_paywall_products/rn_default.ios.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_PAYWALL_PRODUCTS_RESPONSE)
         val result = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
         assertIs<AdaptyResult.Success<List<AdaptyPaywallProduct>>>(result)
         val product = result.value.single()
@@ -1150,7 +1150,7 @@ class AdaptyImplTest {
         assertEquals(AdaptyPrice(amount = 9.99, currencyCode = "USD", currencySymbol = "$", localizedString = "$9.99"), product.price)
         assertNull(product.subscription)
 
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_paywall_products/rn_default.android.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_PAYWALL_PRODUCTS_RESPONSE_ANDROID)
         val androidResult = adaptyImpl.getPaywallProducts(flow = AdaptyFakeTestData.getFlow())
         assertIs<AdaptyResult.Success<List<AdaptyPaywallProduct>>>(androidResult)
         val androidProduct = androidResult.value.single()
@@ -1162,7 +1162,7 @@ class AdaptyImplTest {
 
     @Test
     fun `getProfile method - decodes native profile samples`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/get_profile/custom_attributes.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.GET_PROFILE_RESPONSE_WITH_CUSTOM_ATTRS)
         val withAttributes = adaptyImpl.getProfile()
         assertIs<AdaptyResult.Success<AdaptyProfile>>(withAttributes)
         assertEquals("profile_123", withAttributes.value.profileId)
@@ -1214,7 +1214,7 @@ class AdaptyImplTest {
 
     @Test
     fun `restorePurchases method - decodes native sample`() = runTest {
-        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.contractPayload("responses/restore_purchases/premium.json"))
+        fakeAdaptyPlugin.simulateRawResponse(AdaptyFakeTestData.RESTORE_PURCHASES_RESPONSE_WITH_PREMIUM)
 
         val result = adaptyImpl.restorePurchases()
 

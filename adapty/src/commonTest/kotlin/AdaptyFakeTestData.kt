@@ -435,6 +435,8 @@ internal object AdaptyFakeTestData {
 
     const val UNKNOWN_REFUND_PREFERENCE = "grant_if_asked_twice"
 
+    val GET_SERVER_REFUND_SAVER_SETTINGS_RESPONSE_WITHOUT_CONSENT = contractPayload("responses/get_server_refund_saver_settings/without_consent.json")
+
     fun getStoreMessageTypes(): List<AdaptyStoreMessageType> = listOf(
         AdaptyStoreMessageType.GENERIC,
         AdaptyStoreMessageType.PRICE_INCREASE_CONSENT,
@@ -491,12 +493,74 @@ internal object AdaptyFakeTestData {
     // at the repository root, checked against cross_platform.yaml by contract/check.mjs.
     // =========================================================================
 
-    fun contractPayload(path: String): String =
+    private fun contractPayload(path: String): String =
         Json.parseToJsonElement(contractFiles.getValue(path)).jsonObject.getValue("payload").toString()
 
     const val IOS_APP_ACCOUNT_TOKEN = "5F1E1D5C-0B4C-4E8B-9C3A-2D7F6A1B8E90"
 
+    val GET_FLOW_RESPONSE = contractPayload("responses/get_flow/default.json")
+
+    val GET_PAYWALL_PRODUCTS_RESPONSE = contractPayload("responses/get_paywall_products/rn_default.ios.json")
+
+    val GET_PAYWALL_PRODUCTS_RESPONSE_ANDROID = contractPayload("responses/get_paywall_products/rn_default.android.json")
+
+    val GET_PROFILE_RESPONSE_WITH_CUSTOM_ATTRS = contractPayload("responses/get_profile/custom_attributes.json")
+
+    val RESTORE_PURCHASES_RESPONSE_WITH_PREMIUM = contractPayload("responses/restore_purchases/premium.json")
+
+    val GET_CURRENT_INSTALLATION_STATUS_RESPONSE_DETERMINED = contractPayload("responses/get_current_installation_status/rn_default.json")
+
+    val GET_CURRENT_INSTALLATION_STATUS_RESPONSE_NOT_DETERMINED = contractPayload("responses/get_current_installation_status/not_determined.json")
+
+    val GET_CURRENT_INSTALLATION_STATUS_RESPONSE_NOT_AVAILABLE = contractPayload("responses/get_current_installation_status/not_available.json")
+
+    val ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE = contractPayload("responses/adapty_ui_create_flow_view/rn_default.json")
+
+    val ADAPTY_UI_SHOW_DIALOG_RESPONSE_SECONDARY = contractPayload("responses/adapty_ui_show_dialog/secondary.json")
+
+    // =========================================================================
+    // Global events
+    // =========================================================================
+
+    val EVENT_INSTALLATION_DETAILS_SUCCESS = contractPayload("events/on_installation_details_success/rn_default.json")
+
+    val EVENT_INSTALLATION_DETAILS_FAIL = contractPayload("events/on_installation_details_fail/default.json")
+
+    // =========================================================================
+    // Flow view events
+    // =========================================================================
+
     const val FLOW_VIEW_ID = "9EC086AC-BE4F-4FB2-AABE-8AD31AF03BDF"
 
+    val FLOW_USER_ACTION_SYSTEM_BACK = contractPayload("events/flow_view_did_perform_action/rn_system_back.android.json")
+
+    val IOS_FLOW_PURCHASE_STARTED = contractPayload("events/flow_view_did_start_purchase/rn_default.ios.json")
+
+    val ANDROID_FLOW_PURCHASE_STARTED = contractPayload("events/flow_view_did_start_purchase/rn_default.android.json")
+
+    val IOS_FLOW_PURCHASE_COMPLETED_SUCCESS = contractPayload("events/flow_view_did_finish_purchase/rn_default.ios.json")
+
+    val ANDROID_FLOW_PURCHASE_COMPLETED_SUCCESS = contractPayload("events/flow_view_did_finish_purchase/rn_default.android.json")
+
+    val FLOW_ANALYTIC_EVENT = contractPayload("events/flow_view_did_receive_analytic_event/rn_default.json")
+
+    val FLOW_APP_REVIEW_REQUEST = contractPayload("events/flow_view_did_request_app_review/rn_default.json")
+
+    // =========================================================================
+    // Onboarding view events
+    // =========================================================================
+
     const val ONBOARDING_VIEW_ID = "C2ECBFB4-5ADA-4E42-B129-49A7977175F3"
+
+    val ONBOARDING_DID_FINISH_LOADING = contractPayload("events/onboarding_did_finish_loading/rn_default.json")
+
+    val ONBOARDING_ANALYTICS_WITH_ELEMENT_ID = contractPayload("events/onboarding_on_analytics_action/rn_default.json")
+
+    val ONBOARDING_STATE_UPDATED_EMAIL_INPUT = contractPayload("events/onboarding_on_state_updated_action/rn_input_email.json")
+
+    val ONBOARDING_STATE_UPDATED_NUMBER_INPUT = contractPayload("events/onboarding_on_state_updated_action/rn_input_number.json")
+
+    val ONBOARDING_STATE_UPDATED_MULTI_SELECT_EMPTY = contractPayload("events/onboarding_on_state_updated_action/multi_select_empty.json")
+
+    val ONBOARDING_STATE_UPDATED_DATE_PICKER_PARTIAL = contractPayload("events/onboarding_on_state_updated_action/date_picker_partial.json")
 }
