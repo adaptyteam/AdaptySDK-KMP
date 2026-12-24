@@ -415,8 +415,9 @@ class AdaptyEventsTest {
             }
         }
 
-    private suspend fun sendEventAndWait(event: AdaptyPluginEvent, json: String) {
-        println("contract-event ${event.eventName} ${jsonInstance.parseToJsonElement(json)}")
+    /** Pass [matchesContract] = false for an event that breaks cross_platform.yaml on purpose. */
+    private suspend fun sendEventAndWait(event: AdaptyPluginEvent, json: String, matchesContract: Boolean = true) {
+        if (matchesContract) println("contract-event ${event.eventName} ${jsonInstance.parseToJsonElement(json)}")
         AdaptyPluginEventHandler.onNewEvent(event.eventName, json)
         delay(200)
     }
@@ -501,7 +502,8 @@ class AdaptyEventsTest {
             AdaptyPluginResponseTemplate.getEventJsonString(
                 AdaptyPluginEvent.FLOW_VIEW_DID_PERFORM_ACTION,
                 mapOf("action_type" to "open_url", "action_value" to "https://example.com")
-            )
+            ),
+            matchesContract = false
         )
 
         assertTrue(capturedFlowEvents.contains("didPerformAction"))

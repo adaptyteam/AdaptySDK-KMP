@@ -1002,13 +1002,13 @@ class AdaptyImplTest {
             buildJsonObject {}.toString(),
             buildJsonObject { putJsonObject("success") { put("profile_id", 42) } }.toString(),
         ).forEach { response ->
-            fakeAdaptyPlugin.simulateRawResponse(response)
+            fakeAdaptyPlugin.simulateRawResponse(response, matchesContract = false)
             val result = adaptyImpl.getProfile()
             assertIs<AdaptyResult.Error>(result, response)
             assertEquals(AdaptyErrorCode.INTERNAL_PLUGIN_ERROR, result.error.code, response)
         }
 
-        fakeAdaptyPlugin.simulateRawResponse(installationStatusResponse(installTime = "yesterday"))
+        fakeAdaptyPlugin.simulateRawResponse(installationStatusResponse(installTime = "yesterday"), matchesContract = false)
         val installation = adaptyImpl.getCurrentInstallationStatus()
         assertIs<AdaptyResult.Error>(installation)
         assertEquals(AdaptyErrorCode.INTERNAL_PLUGIN_ERROR, installation.error.code)
@@ -1061,7 +1061,7 @@ class AdaptyImplTest {
             "2024-01-15T10:30:00.000000+0000",
             "2024-01-15T10:30:00.000+00:00",
         ).forEach { installTime ->
-            fakeAdaptyPlugin.simulateRawResponse(installationStatusResponse(installTime))
+            fakeAdaptyPlugin.simulateRawResponse(installationStatusResponse(installTime), matchesContract = false)
             val result = adaptyImpl.getCurrentInstallationStatus()
             assertIs<AdaptyResult.Success<AdaptyInstallationStatus>>(result, installTime)
             assertEquals(

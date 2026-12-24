@@ -71,7 +71,7 @@ const names = new Set()
 
 // 1. Fixtures match the yaml.
 const covered = new Set()
-const fixtureViolations = []
+const dataViolations = []
 const fixtures = new Set()
 for (const kind of ['requests', 'responses', 'events']) {
   for (const file of files(join(contract, kind), '.json')) {
@@ -82,19 +82,17 @@ for (const kind of ['requests', 'responses', 'events']) {
       if (payload === undefined) throw new Error('no payload')
       covered.add(id)
       fixtures.add(JSON.stringify(payload))
-      fixtureViolations.push(...violations(path, id, kind === 'requests' ? { ...payload, method: file.split('/')[0] } : payload))
+      dataViolations.push(...violations(path, id, kind === 'requests' ? { ...payload, method: file.split('/')[0] } : payload))
     } catch (error) {
       problems.push(`${path}: ${error.message}`)
     }
   }
 }
-compareWithBaseline('known_violations.txt', fixtureViolations)
 
-// 2. The requests the KMP tests send, and the responses and events they use, match the yaml. The tests log them. Some
-// methods are sent on one platform only.
+// 2. The requests the KMP tests send, and the responses and events they use, match the yaml. The tests log them,
+// except the ones they break on purpose. Some methods are sent on one platform only.
 // Test data repeats the same objects a lot, so list positions and map keys are written as *. It also has explicit nulls
 // where the native SDKs leave the field out.
-const testDataViolations = []
 const withoutNulls = (key, value) => (value === null ? undefined : value)
 const shorten = line => line.replace(/ \/\S*/, path => path.replace(/[^/ ]+/g, part => (names.has(part) ? part : '*')))
 for (const task of ['testDebugUnitTest', 'jvmTest']) {
@@ -112,11 +110,11 @@ for (const task of ['testDebugUnitTest', 'jvmTest']) {
     else if (!fixtures.has(JSON.stringify(payload))) {
       const testData = JSON.parse(data, withoutNulls)
       const found = violations(`${kind} in KMP tests: ${name}`, id, kind === 'event' ? { ...testData, id: name } : testData)
-      testDataViolations.push(...found.map(shorten))
+      dataViolations.push(...found.map(shorten))
     }
   }
 }
-compareWithBaseline('test_data_violations.txt', testDataViolations)
+compareWithBaseline('known_violations.txt', dataViolations)
 
 // 3. Every request is sent by a test, and every response and event has a fixture or is used by a test.
 compareWithBaseline('uncovered.txt', Object.keys(validators).filter(id => !covered.has(id)))

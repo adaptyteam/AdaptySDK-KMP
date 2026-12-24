@@ -10,6 +10,7 @@ internal class FakeAdaptyPlugin : AdaptyPlugin {
     var capturedRequestJsonString: String? = null
     var capturedRequestMethodName: String? = null
     private var responseJsonString: String? = null
+    private var responseMatchesContract = true
 
     val capturedRequestJson: JsonObject
         get() = jsonInstance.parseToJsonElement(capturedRequestJsonString ?: "{}").jsonObject
@@ -24,10 +25,8 @@ internal class FakeAdaptyPlugin : AdaptyPlugin {
         println("contract-request $method ${jsonInstance.parseToJsonElement(data)}")
         capturedRequestJsonString = data
         capturedRequestMethodName = method
-        responseJsonString?.let {
-            // Some tests answer with text that is not JSON.
-            runCatching { println("contract-response $method ${jsonInstance.parseToJsonElement(it)}") }
-        }
+        responseJsonString?.takeIf { responseMatchesContract }
+            ?.let { println("contract-response $method ${jsonInstance.parseToJsonElement(it)}") }
         onResult(responseJsonString)
     }
 
@@ -44,7 +43,9 @@ internal class FakeAdaptyPlugin : AdaptyPlugin {
         responseJsonString = AdaptyPluginResponseTemplate.errorResponse(error)
     }
 
-    fun simulateRawResponse(json: String) {
+    /** Pass [matchesContract] = false for a response that breaks cross_platform.yaml on purpose. */
+    fun simulateRawResponse(json: String, matchesContract: Boolean = true) {
         responseJsonString = json
+        responseMatchesContract = matchesContract
     }
 }
