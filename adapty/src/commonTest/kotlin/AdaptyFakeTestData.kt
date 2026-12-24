@@ -46,7 +46,7 @@ internal object AdaptyFakeTestData {
     const val CUSTOMER_USER_ID = "testUserId"
     const val ASSET_ID = "testAssetId"
     const val CURRENT_TIMESTAMP_MILLIS = 1745859166 * 1000L
-    const val TEST_DATE = "2025-01-01T12:00:00"
+    const val TEST_DATE = "2025-01-01T12:00:00.000Z"
     const val INTEGRATION_KEY = "testIntegrationKey"
     const val INTEGRATION_VALUE = "testIntegrationValue"
     const val TRANSACTION_ID = "test_transaction_id_#1"
@@ -220,6 +220,7 @@ internal object AdaptyFakeTestData {
             activeIntroductoryOfferType = null,
             activePromotionalOfferType = "pay_up_front",
             activePromotionalOfferId = promoId,
+            billingPlan = AdaptySubscriptionBillingPlan.UP_FRONT,
             willRenew = true,
             isInGracePeriod = false,
             unsubscribedAt = null,

@@ -1,35 +1,7 @@
 # Responses and events the KMP tests use that do not match cross_platform.yaml, one line per ajv message, with list
-# positions and map keys as *. Most come from the shared profile in AdaptyFakeTestData. contract/check.mjs fails on a
-# violation missing here and on a line here that no longer occurs.
+# positions and map keys as *. contract/check.mjs fails on a violation missing here and on a line here that no longer
+# occurs.
 
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result must match exactly one schema in oneOf
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result/profile/paid_access_levels/*/activated_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result/profile/paid_access_levels/*/billing_issue_detected_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result/profile/paid_access_levels/*/commitment/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result/profile/paid_access_levels/*/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result/profile/paid_access_levels/*/renewed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result/profile/paid_access_levels/*/starts_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result/profile/paid_access_levels/*/unsubscribed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result/profile/subscriptions/* must have required property 'billing_plan_id'
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result/profile/subscriptions/*/activated_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result/profile/subscriptions/*/commitment/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result/profile/subscriptions/*/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result/profile/subscriptions/*/renewed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result/profile/subscriptions/*/starts_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_purchase: /purchased_result/type must be equal to one of the allowed values
-event in KMP tests: flow_view_did_finish_restore: /profile/paid_access_levels/*/activated_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_restore: /profile/paid_access_levels/*/billing_issue_detected_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_restore: /profile/paid_access_levels/*/commitment/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_restore: /profile/paid_access_levels/*/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_restore: /profile/paid_access_levels/*/renewed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_restore: /profile/paid_access_levels/*/starts_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_restore: /profile/paid_access_levels/*/unsubscribed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_restore: /profile/subscriptions/* must have required property 'billing_plan_id'
-event in KMP tests: flow_view_did_finish_restore: /profile/subscriptions/*/activated_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_restore: /profile/subscriptions/*/commitment/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_restore: /profile/subscriptions/*/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_restore: /profile/subscriptions/*/renewed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-event in KMP tests: flow_view_did_finish_restore: /profile/subscriptions/*/starts_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
 event in KMP tests: flow_view_did_perform_action: /action must have required property 'open_in'
 event in KMP tests: flow_view_did_perform_action: /action must match exactly one schema in oneOf
 event in KMP tests: flow_view_did_perform_action: /action/type must be equal to constant
@@ -51,66 +23,4 @@ response in KMP tests: get_profile: / must match exactly one schema in oneOf
 response in KMP tests: get_profile: /success must have required property 'is_test_user'
 response in KMP tests: get_profile: /success must have required property 'segment_hash'
 response in KMP tests: get_profile: /success must have required property 'timestamp'
-response in KMP tests: get_profile: /success/paid_access_levels/*/activated_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: get_profile: /success/paid_access_levels/*/billing_issue_detected_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: get_profile: /success/paid_access_levels/*/commitment/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: get_profile: /success/paid_access_levels/*/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: get_profile: /success/paid_access_levels/*/renewed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: get_profile: /success/paid_access_levels/*/starts_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: get_profile: /success/paid_access_levels/*/unsubscribed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
 response in KMP tests: get_profile: /success/profile_id must be string
-response in KMP tests: get_profile: /success/subscriptions/* must have required property 'billing_plan_id'
-response in KMP tests: get_profile: /success/subscriptions/*/activated_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: get_profile: /success/subscriptions/*/commitment/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: get_profile: /success/subscriptions/*/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: get_profile: /success/subscriptions/*/renewed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: get_profile: /success/subscriptions/*/starts_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_promoted_purchase: / must have required property 'error'
-response in KMP tests: make_promoted_purchase: / must match exactly one schema in oneOf
-response in KMP tests: make_promoted_purchase: /success must match exactly one schema in oneOf
-response in KMP tests: make_promoted_purchase: /success/profile/paid_access_levels/*/activated_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_promoted_purchase: /success/profile/paid_access_levels/*/billing_issue_detected_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_promoted_purchase: /success/profile/paid_access_levels/*/commitment/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_promoted_purchase: /success/profile/paid_access_levels/*/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_promoted_purchase: /success/profile/paid_access_levels/*/renewed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_promoted_purchase: /success/profile/paid_access_levels/*/starts_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_promoted_purchase: /success/profile/paid_access_levels/*/unsubscribed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_promoted_purchase: /success/profile/subscriptions/* must have required property 'billing_plan_id'
-response in KMP tests: make_promoted_purchase: /success/profile/subscriptions/*/activated_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_promoted_purchase: /success/profile/subscriptions/*/commitment/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_promoted_purchase: /success/profile/subscriptions/*/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_promoted_purchase: /success/profile/subscriptions/*/renewed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_promoted_purchase: /success/profile/subscriptions/*/starts_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_promoted_purchase: /success/type must be equal to one of the allowed values
-response in KMP tests: make_purchase: / must have required property 'error'
-response in KMP tests: make_purchase: / must match exactly one schema in oneOf
-response in KMP tests: make_purchase: /success must match exactly one schema in oneOf
-response in KMP tests: make_purchase: /success/profile/paid_access_levels/*/activated_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_purchase: /success/profile/paid_access_levels/*/billing_issue_detected_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_purchase: /success/profile/paid_access_levels/*/commitment/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_purchase: /success/profile/paid_access_levels/*/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_purchase: /success/profile/paid_access_levels/*/renewed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_purchase: /success/profile/paid_access_levels/*/starts_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_purchase: /success/profile/paid_access_levels/*/unsubscribed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_purchase: /success/profile/subscriptions/* must have required property 'billing_plan_id'
-response in KMP tests: make_purchase: /success/profile/subscriptions/*/activated_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_purchase: /success/profile/subscriptions/*/commitment/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_purchase: /success/profile/subscriptions/*/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_purchase: /success/profile/subscriptions/*/renewed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_purchase: /success/profile/subscriptions/*/starts_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: make_purchase: /success/type must be equal to one of the allowed values
-response in KMP tests: restore_purchases: / must have required property 'error'
-response in KMP tests: restore_purchases: / must match exactly one schema in oneOf
-response in KMP tests: restore_purchases: /success/paid_access_levels/*/activated_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: restore_purchases: /success/paid_access_levels/*/billing_issue_detected_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: restore_purchases: /success/paid_access_levels/*/commitment/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: restore_purchases: /success/paid_access_levels/*/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: restore_purchases: /success/paid_access_levels/*/renewed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: restore_purchases: /success/paid_access_levels/*/starts_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: restore_purchases: /success/paid_access_levels/*/unsubscribed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: restore_purchases: /success/subscriptions/* must have required property 'billing_plan_id'
-response in KMP tests: restore_purchases: /success/subscriptions/*/activated_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: restore_purchases: /success/subscriptions/*/commitment/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: restore_purchases: /success/subscriptions/*/expires_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: restore_purchases: /success/subscriptions/*/renewed_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-response in KMP tests: restore_purchases: /success/subscriptions/*/starts_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
