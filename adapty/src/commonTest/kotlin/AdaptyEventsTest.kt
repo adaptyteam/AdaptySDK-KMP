@@ -416,6 +416,7 @@ class AdaptyEventsTest {
         }
 
     private suspend fun sendEventAndWait(event: AdaptyPluginEvent, json: String) {
+        println("contract-event ${event.eventName} ${jsonInstance.parseToJsonElement(json)}")
         AdaptyPluginEventHandler.onNewEvent(event.eventName, json)
         delay(200)
     }

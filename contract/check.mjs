@@ -54,15 +54,25 @@ function violations(what, id, payload) {
 
 // Known problems live in contract/baseline/*.txt. A new one fails, and so does a line that no longer applies.
 function compareWithBaseline(name, actual) {
-  const known = new Set(read(contract, 'baseline', name).split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')))
+  const listed = new Set(read(contract, 'baseline', name).split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')))
   const found = new Set(actual)
-  for (const line of found) if (!known.has(line)) problems.push(`new, fix it or add it to contract/baseline/${name}: ${line}`)
-  for (const line of known) if (!found.has(line)) problems.push(`no longer seen, remove it from contract/baseline/${name}: ${line}`)
+  for (const line of found) if (!listed.has(line)) problems.push(`new, fix it or add it to contract/baseline/${name}: ${line}`)
+  for (const line of listed) if (!found.has(line)) problems.push(`no longer seen, remove it from contract/baseline/${name}: ${line}`)
 }
+
+// Property names and enum values of the yaml.
+const names = new Set()
+;(function collect(node) {
+  if (node === null || typeof node !== 'object') return
+  if (node.properties) Object.keys(node.properties).forEach(name => names.add(name))
+  for (const value of [node.const, ...(Array.isArray(node.enum) ? node.enum : [])]) if (typeof value === 'string') names.add(value)
+  Object.values(node).forEach(collect)
+})(schema)
 
 // 1. Fixtures match the yaml.
 const covered = new Set()
 const fixtureViolations = []
+const fixtures = new Set()
 for (const kind of ['requests', 'responses', 'events']) {
   for (const file of files(join(contract, kind), '.json')) {
     const path = `${kind}/${file}`
@@ -71,6 +81,7 @@ for (const kind of ['requests', 'responses', 'events']) {
       const { payload } = JSON.parse(read(contract, path))
       if (payload === undefined) throw new Error('no payload')
       covered.add(id)
+      fixtures.add(JSON.stringify(payload))
       fixtureViolations.push(...violations(path, id, kind === 'requests' ? { ...payload, method: file.split('/')[0] } : payload))
     } catch (error) {
       problems.push(`${path}: ${error.message}`)
@@ -79,29 +90,38 @@ for (const kind of ['requests', 'responses', 'events']) {
 }
 compareWithBaseline('known_violations.txt', fixtureViolations)
 
-// 2. Requests the KMP tests sent (logged by FakeAdaptyPlugin) match the yaml. Some methods are sent on one platform only.
+// 2. The requests the KMP tests send, and the responses and events they use, match the yaml. The tests log them. Some
+// methods are sent on one platform only.
+// Test data repeats the same objects a lot, so list positions and map keys are written as *. It also has explicit nulls
+// where the native SDKs leave the field out.
+const testDataViolations = []
+const withoutNulls = (key, value) => (value === null ? undefined : value)
+const shorten = line => line.replace(/ \/\S*/, path => path.replace(/[^/ ]+/g, part => (names.has(part) ? part : '*')))
 for (const task of ['testDebugUnitTest', 'jvmTest']) {
   const results = join(root, 'adapty/build/test-results', task)
-  const sent = files(results, '.xml').flatMap(f =>
-    [...read(results, f).replaceAll(']]]]><![CDATA[>', ']]>').matchAll(/contract-request (\S+) (.*)/g)])
-  if (sent.length === 0) problems.push(`no requests logged by :adapty:${task}, run it first`)
-  for (const [, method, data] of sent) {
-    covered.add(`requests/${method}`)
-    problems.push(...violations(`request sent by ${task}: ${method}`, `requests/${method}`, { ...JSON.parse(data), method }))
+  const logged = files(results, '.xml').flatMap(f =>
+    [...read(results, f).replaceAll(']]]]><![CDATA[>', ']]>').matchAll(/contract-(request|response|event) (\S+) (.*)/g)])
+  for (const kind of ['request', 'response', 'event']) {
+    if (!logged.some(([, k]) => k === kind)) problems.push(`no ${kind}s logged by :adapty:${task}, run it first`)
+  }
+  for (const [, kind, name, data] of logged) {
+    const id = `${kind}s/${name}`
+    const payload = JSON.parse(data)
+    covered.add(id)
+    if (kind === 'request') problems.push(...violations(`request sent by ${task}: ${name}`, id, { ...payload, method: name }))
+    else if (!fixtures.has(JSON.stringify(payload))) {
+      const testData = JSON.parse(data, withoutNulls)
+      const found = violations(`${kind} in KMP tests: ${name}`, id, kind === 'event' ? { ...testData, id: name } : testData)
+      testDataViolations.push(...found.map(shorten))
+    }
   }
 }
+compareWithBaseline('test_data_violations.txt', testDataViolations)
 
-// 3. Every request is sent by a test, and every response and event has a fixture.
+// 3. Every request is sent by a test, and every response and event has a fixture or is used by a test.
 compareWithBaseline('uncovered.txt', Object.keys(validators).filter(id => !covered.has(id)))
 
 // 4. Every property, method, event and enum value of the yaml is named somewhere in the KMP sources.
-const names = new Set()
-;(function collect(node) {
-  if (node === null || typeof node !== 'object') return
-  if (node.properties) Object.keys(node.properties).forEach(name => names.add(name))
-  for (const value of [node.const, ...(Array.isArray(node.enum) ? node.enum : [])]) if (typeof value === 'string') names.add(value)
-  Object.values(node).forEach(collect)
-})(schema)
 const sources = join(root, 'adapty/src/commonMain')
 const words = new Set(files(sources, '.kt').flatMap(f => read(sources, f).match(/\w+/g)))
 compareWithBaseline('not_in_kmp.txt', [...names].filter(name => !name.match(/\w+/g).every(word => words.has(word))))

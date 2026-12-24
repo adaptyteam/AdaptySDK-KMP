@@ -1,68 +1,13 @@
-# Entries of cross_platform.yaml that nothing checks: requests no KMP test sends, and responses and events without a
-# fixture. contract/check.mjs fails when the yaml gains one that is not listed here, and when a listed one gets covered.
+# Entries of cross_platform.yaml that nothing checks: requests no KMP test sends, and responses and events that have no
+# fixture and that no KMP test uses. contract/check.mjs fails when the yaml gains one that is not listed here, and when
+# a listed one gets covered.
 
 events/did_load_latest_profile
-events/did_receive_promoted_purchase
-events/flow_view_did_appear
-events/flow_view_did_ask_localization
-events/flow_view_did_ask_permission
-events/flow_view_did_disappear
-events/flow_view_did_fail_loading_products
-events/flow_view_did_fail_purchase
-events/flow_view_did_fail_restore
-events/flow_view_did_finish_restore
-events/flow_view_did_finish_web_payment_navigation
-events/flow_view_did_receive_error
-events/flow_view_did_select_product
-events/flow_view_did_start_restore
-events/flow_view_observer_did_initiate_purchase
-events/flow_view_observer_did_initiate_restore
-events/onboarding_did_fail_with_error
-events/onboarding_on_close_action
-events/onboarding_on_custom_action
-events/onboarding_on_paywall_action
 requests/get_log_level
 requests/get_sdk_version
 requests/present_code_redemption_sheet
-responses/activate
-responses/adapty_ui_create_onboarding_view
-responses/adapty_ui_destroy_flow_view
-responses/adapty_ui_dismiss_flow_view
-responses/adapty_ui_dismiss_onboarding_view
 responses/adapty_ui_open_url
-responses/adapty_ui_present_flow_view
-responses/adapty_ui_present_onboarding_view
 responses/adapty_ui_request_app_review
-responses/adapty_ui_send_app_message
-responses/create_web_paywall_url
-responses/flow_view_did_answer_localization
-responses/flow_view_did_answer_permission
-responses/get_flow_for_default_audience
 responses/get_log_level
-responses/get_onboarding
-responses/get_onboarding_for_default_audience
-responses/get_pending_store_message_types
 responses/get_sdk_version
-responses/identify
-responses/is_activated
-responses/log_show_flow
-responses/logout
-responses/make_promoted_purchase
-responses/make_purchase
-responses/observer_purchase_did_finish
-responses/observer_purchase_did_start
-responses/observer_restore_did_finish
-responses/observer_restore_did_start
-responses/open_web_paywall
-responses/preload_flows
-responses/preload_flows_for_default_audience
 responses/present_code_redemption_sheet
-responses/report_transaction
-responses/set_fallback
-responses/set_integration_identifiers
-responses/set_log_level
-responses/show_store_messages
-responses/update_collecting_refund_data_consent
-responses/update_external_attribution_data
-responses/update_profile
-responses/update_refund_preference
