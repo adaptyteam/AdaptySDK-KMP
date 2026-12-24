@@ -2,14 +2,13 @@
   "payload": {
     "id": "flow_view_did_receive_analytic_event",
     "view": {
-      "id": "view-1",
-      "placement_id": "placement-id",
-      "variation_id": "variation-id",
-      "locale": "en"
+      "variation_id": "3968c273-f247-4b9f-bd90-305be39d6414",
+      "placement_id": "3968c273-f247-4b9f-bd90-305be39d6414",
+      "id": "9EC086AC-BE4F-4FB2-AABE-8AD31AF03BDF"
     },
-    "name": "analytic-1",
+    "name": "paywall_shown",
     "params": {
-      "step": 3
+      "source": "onboarding"
     }
   }
 }

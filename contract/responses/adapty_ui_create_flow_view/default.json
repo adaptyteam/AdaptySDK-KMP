@@ -1,10 +1,9 @@
 {
   "payload": {
     "success": {
-      "id": "view-1",
-      "placement_id": "placement-id",
-      "variation_id": "variation-id",
-      "locale": "en"
+      "id": "mock_flow_view_123",
+      "placement_id": "test_placement",
+      "variation_id": "variation_123"
     }
   }
 }

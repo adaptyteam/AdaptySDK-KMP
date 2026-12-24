@@ -10,62 +10,39 @@ events/flow_view_did_finish_purchase/default.android.json: /product/subscription
 events/flow_view_did_finish_purchase/default.android.json: /product/subscription must have required property 'pricing_terms'
 events/flow_view_did_finish_purchase/default.ios.json: /product/subscription must have required property 'base_plan_id'
 events/flow_view_did_finish_purchase/default.ios.json: /product/subscription must have required property 'renewal_type'
-events/flow_view_did_finish_purchase/rn_default.android.json: /product must have required property 'is_family_shareable'
-events/flow_view_did_finish_purchase/rn_default.android.json: /product/subscription must have required property 'group_identifier'
-events/flow_view_did_finish_purchase/rn_default.android.json: /product/subscription must have required property 'pricing_terms'
-events/flow_view_did_finish_purchase/rn_default.ios.json: /product/subscription must have required property 'base_plan_id'
-events/flow_view_did_finish_purchase/rn_default.ios.json: /product/subscription must have required property 'renewal_type'
 events/flow_view_did_start_purchase/default.android.json: /product must have required property 'is_family_shareable'
 events/flow_view_did_start_purchase/default.android.json: /product/subscription must have required property 'group_identifier'
 events/flow_view_did_start_purchase/default.android.json: /product/subscription must have required property 'pricing_terms'
 events/flow_view_did_start_purchase/default.ios.json: /product/subscription must have required property 'base_plan_id'
 events/flow_view_did_start_purchase/default.ios.json: /product/subscription must have required property 'renewal_type'
-events/flow_view_did_start_purchase/rn_default.android.json: /product must have required property 'is_family_shareable'
-events/flow_view_did_start_purchase/rn_default.android.json: /product/subscription must have required property 'group_identifier'
-events/flow_view_did_start_purchase/rn_default.android.json: /product/subscription must have required property 'pricing_terms'
-events/flow_view_did_start_purchase/rn_default.ios.json: /product/subscription must have required property 'base_plan_id'
-events/flow_view_did_start_purchase/rn_default.ios.json: /product/subscription must have required property 'renewal_type'
 responses/get_paywall_products/default.android.json: /success/0 must have required property 'is_family_shareable'
 responses/get_paywall_products/default.android.json: /success/0/subscription must have required property 'group_identifier'
 responses/get_paywall_products/default.android.json: /success/0/subscription must have required property 'pricing_terms'
-responses/get_paywall_products/default.ios.json: /success/0/subscription must have required property 'base_plan_id'
-responses/get_paywall_products/default.ios.json: /success/0/subscription must have required property 'renewal_type'
-responses/get_paywall_products/rn_default.android.json: /success/0 must have required property 'is_family_shareable'
-responses/get_paywall_products/rn_default.android.json: /success/0/subscription must have required property 'group_identifier'
-responses/get_paywall_products/rn_default.android.json: /success/0/subscription must have required property 'pricing_terms'
 
 # React Native iOS samples without subscription.pricing_terms, required since contract 4.3.
-events/flow_view_did_finish_purchase/rn_default.ios.json: /product/subscription must have required property 'pricing_terms'
-events/flow_view_did_start_purchase/rn_default.ios.json: /product/subscription must have required property 'pricing_terms'
+events/flow_view_did_finish_purchase/default.ios.json: /product/subscription must have required property 'pricing_terms'
+events/flow_view_did_start_purchase/default.ios.json: /product/subscription must have required property 'pricing_terms'
 
 # Profile subscriptions without billing_plan_id, required by AdaptyProfile.Subscription since contract 4.3.
-events/flow_view_did_finish_purchase/rn_default.android.json: /purchased_result/profile/subscriptions/weekly.premium.599 must have required property 'billing_plan_id'
-events/flow_view_did_finish_purchase/rn_default.ios.json: /purchased_result/profile/subscriptions/yearly.premium.6999 must have required property 'billing_plan_id'
+events/flow_view_did_finish_purchase/default.android.json: /purchased_result/profile/subscriptions/weekly.premium.599 must have required property 'billing_plan_id'
+events/flow_view_did_finish_purchase/default.ios.json: /purchased_result/profile/subscriptions/yearly.premium.6999 must have required property 'billing_plan_id'
 
 # Dates without fractional seconds. $defs/Date requires 1 to 9 fraction digits; these samples
 # were written by hand in the React Native suite (native writes e.g. 2025-12-26T13:36:09.931000+0000).
-responses/get_current_installation_status/rn_default.json: /success/details/install_time must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
+responses/get_current_installation_status/default.json: /success/details/install_time must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
 responses/restore_purchases/premium.json: /success/paid_access_levels/premium/activated_at must match pattern "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{1,9}(Z|\+0000)$"
-
-# OnboardingViewEvent.OnAnalyticsEvent: event.name is oneOf [type: string, enum of known names],
-# so every known name matches both branches.
-events/onboarding_on_analytics_action/default.json: /event/name must match exactly one schema in oneOf
 
 # Follow-ups of the violations above: the oneOf around each of them (the response, AdaptyInstallationStatus,
 # AdaptyPurchaseResult) and the errors of the branches the payload is not meant for.
-events/flow_view_did_finish_purchase/rn_default.android.json: /purchased_result must match exactly one schema in oneOf
-events/flow_view_did_finish_purchase/rn_default.android.json: /purchased_result/type must be equal to one of the allowed values
-events/flow_view_did_finish_purchase/rn_default.ios.json: /purchased_result must match exactly one schema in oneOf
-events/flow_view_did_finish_purchase/rn_default.ios.json: /purchased_result/type must be equal to one of the allowed values
-responses/get_current_installation_status/rn_default.json: / must have required property 'error'
-responses/get_current_installation_status/rn_default.json: / must match exactly one schema in oneOf
-responses/get_current_installation_status/rn_default.json: /success must match exactly one schema in oneOf
-responses/get_current_installation_status/rn_default.json: /success/status must be equal to one of the allowed values
+events/flow_view_did_finish_purchase/default.android.json: /purchased_result must match exactly one schema in oneOf
+events/flow_view_did_finish_purchase/default.android.json: /purchased_result/type must be equal to one of the allowed values
+events/flow_view_did_finish_purchase/default.ios.json: /purchased_result must match exactly one schema in oneOf
+events/flow_view_did_finish_purchase/default.ios.json: /purchased_result/type must be equal to one of the allowed values
+responses/get_current_installation_status/default.json: / must have required property 'error'
+responses/get_current_installation_status/default.json: / must match exactly one schema in oneOf
+responses/get_current_installation_status/default.json: /success must match exactly one schema in oneOf
+responses/get_current_installation_status/default.json: /success/status must be equal to one of the allowed values
 responses/get_paywall_products/default.android.json: / must have required property 'error'
 responses/get_paywall_products/default.android.json: / must match exactly one schema in oneOf
-responses/get_paywall_products/default.ios.json: / must have required property 'error'
-responses/get_paywall_products/default.ios.json: / must match exactly one schema in oneOf
-responses/get_paywall_products/rn_default.android.json: / must have required property 'error'
-responses/get_paywall_products/rn_default.android.json: / must match exactly one schema in oneOf
 responses/restore_purchases/premium.json: / must have required property 'error'
 responses/restore_purchases/premium.json: / must match exactly one schema in oneOf

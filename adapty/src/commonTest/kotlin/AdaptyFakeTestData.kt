@@ -504,21 +504,21 @@ internal object AdaptyFakeTestData {
 
     val GET_FLOW_RESPONSE = responseFromFile("get_flow/default.json")
 
-    val GET_PAYWALL_PRODUCTS_RESPONSE = responseFromFile("get_paywall_products/rn_default.ios.json")
+    val GET_PAYWALL_PRODUCTS_RESPONSE = responseFromFile("get_paywall_products/default.ios.json")
 
-    val GET_PAYWALL_PRODUCTS_RESPONSE_ANDROID = responseFromFile("get_paywall_products/rn_default.android.json")
+    val GET_PAYWALL_PRODUCTS_RESPONSE_ANDROID = responseFromFile("get_paywall_products/default.android.json")
 
     val GET_PROFILE_RESPONSE_WITH_CUSTOM_ATTRS = responseFromFile("get_profile/custom_attributes.json")
 
     val RESTORE_PURCHASES_RESPONSE_WITH_PREMIUM = responseFromFile("restore_purchases/premium.json")
 
-    val GET_CURRENT_INSTALLATION_STATUS_RESPONSE_DETERMINED = responseFromFile("get_current_installation_status/rn_default.json")
+    val GET_CURRENT_INSTALLATION_STATUS_RESPONSE_DETERMINED = responseFromFile("get_current_installation_status/default.json")
 
     val GET_CURRENT_INSTALLATION_STATUS_RESPONSE_NOT_DETERMINED = responseFromFile("get_current_installation_status/not_determined.json")
 
     val GET_CURRENT_INSTALLATION_STATUS_RESPONSE_NOT_AVAILABLE = responseFromFile("get_current_installation_status/not_available.json")
 
-    val ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE = responseFromFile("adapty_ui_create_flow_view/rn_default.json")
+    val ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE = responseFromFile("adapty_ui_create_flow_view/default.json")
 
     val ADAPTY_UI_SHOW_DIALOG_RESPONSE_SECONDARY = responseFromFile("adapty_ui_show_dialog/secondary.json")
 
@@ -526,7 +526,7 @@ internal object AdaptyFakeTestData {
     // Global events
     // =========================================================================
 
-    val EVENT_INSTALLATION_DETAILS_SUCCESS = eventFromFile("on_installation_details_success/rn_default.json")
+    val EVENT_INSTALLATION_DETAILS_SUCCESS = eventFromFile("on_installation_details_success/default.json")
 
     val EVENT_INSTALLATION_DETAILS_FAIL = eventFromFile("on_installation_details_fail/default.json")
 
@@ -536,19 +536,19 @@ internal object AdaptyFakeTestData {
 
     const val FLOW_VIEW_ID = "9EC086AC-BE4F-4FB2-AABE-8AD31AF03BDF"
 
-    val FLOW_USER_ACTION_SYSTEM_BACK = eventFromFile("flow_view_did_perform_action/rn_system_back.android.json")
+    val FLOW_USER_ACTION_SYSTEM_BACK = eventFromFile("flow_view_did_perform_action/system_back.android.json")
 
-    val IOS_FLOW_PURCHASE_STARTED = eventFromFile("flow_view_did_start_purchase/rn_default.ios.json")
+    val IOS_FLOW_PURCHASE_STARTED = eventFromFile("flow_view_did_start_purchase/default.ios.json")
 
-    val ANDROID_FLOW_PURCHASE_STARTED = eventFromFile("flow_view_did_start_purchase/rn_default.android.json")
+    val ANDROID_FLOW_PURCHASE_STARTED = eventFromFile("flow_view_did_start_purchase/default.android.json")
 
-    val IOS_FLOW_PURCHASE_COMPLETED_SUCCESS = eventFromFile("flow_view_did_finish_purchase/rn_default.ios.json")
+    val IOS_FLOW_PURCHASE_COMPLETED_SUCCESS = eventFromFile("flow_view_did_finish_purchase/default.ios.json")
 
-    val ANDROID_FLOW_PURCHASE_COMPLETED_SUCCESS = eventFromFile("flow_view_did_finish_purchase/rn_default.android.json")
+    val ANDROID_FLOW_PURCHASE_COMPLETED_SUCCESS = eventFromFile("flow_view_did_finish_purchase/default.android.json")
 
-    val FLOW_ANALYTIC_EVENT = eventFromFile("flow_view_did_receive_analytic_event/rn_default.json")
+    val FLOW_ANALYTIC_EVENT = eventFromFile("flow_view_did_receive_analytic_event/default.json")
 
-    val FLOW_APP_REVIEW_REQUEST = eventFromFile("flow_view_did_request_app_review/rn_default.json")
+    val FLOW_APP_REVIEW_REQUEST = eventFromFile("flow_view_did_request_app_review/default.json")
 
     // =========================================================================
     // Onboarding view events
@@ -556,13 +556,13 @@ internal object AdaptyFakeTestData {
 
     const val ONBOARDING_VIEW_ID = "C2ECBFB4-5ADA-4E42-B129-49A7977175F3"
 
-    val ONBOARDING_DID_FINISH_LOADING = eventFromFile("onboarding_did_finish_loading/rn_default.json")
+    val ONBOARDING_DID_FINISH_LOADING = eventFromFile("onboarding_did_finish_loading/default.json")
 
-    val ONBOARDING_ANALYTICS_WITH_ELEMENT_ID = eventFromFile("onboarding_on_analytics_action/rn_default.json")
+    val ONBOARDING_ANALYTICS_WITH_ELEMENT_ID = eventFromFile("onboarding_on_analytics_action/default.json")
 
-    val ONBOARDING_STATE_UPDATED_EMAIL_INPUT = eventFromFile("onboarding_on_state_updated_action/rn_input_email.json")
+    val ONBOARDING_STATE_UPDATED_EMAIL_INPUT = eventFromFile("onboarding_on_state_updated_action/input_email.json")
 
-    val ONBOARDING_STATE_UPDATED_NUMBER_INPUT = eventFromFile("onboarding_on_state_updated_action/rn_input_number.json")
+    val ONBOARDING_STATE_UPDATED_NUMBER_INPUT = eventFromFile("onboarding_on_state_updated_action/input_number.json")
 
     val ONBOARDING_STATE_UPDATED_MULTI_SELECT_EMPTY = eventFromFile("onboarding_on_state_updated_action/multi_select_empty.json")
 

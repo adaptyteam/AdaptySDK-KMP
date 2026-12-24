@@ -2,10 +2,10 @@
   "payload": {
     "id": "on_installation_details_success",
     "details": {
-      "install_id": "install-1",
-      "install_time": "2026-08-24T09:34:24.727Z",
-      "app_launch_count": 4,
-      "payload": "{\"campaign\":\"campaign-1\"}"
+      "app_launch_count": 8,
+      "payload": "{}",
+      "install_time": "2025-12-16T12:08:41.041Z",
+      "install_id": "some-install-id"
     }
   }
 }

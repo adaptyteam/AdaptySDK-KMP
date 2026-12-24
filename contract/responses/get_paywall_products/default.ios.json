@@ -2,81 +2,22 @@
   "payload": {
     "success": [
       {
-        "vendor_product_id": "com.app.yearly",
-        "adapty_product_id": "adapty-yearly",
+        "vendor_product_id": "com.example.monthly",
+        "adapty_product_id": "monthly_id",
         "access_level_id": "premium",
-        "product_type": "annual",
+        "product_type": "subscription",
         "paywall_product_index": 0,
-        "paywall_variation_id": "variation-id",
-        "paywall_ab_test_name": "ab-test",
-        "paywall_name": "Paywall",
-        "web_purchase_url": "https://example.com/pay",
-        "localized_description": "Premium for a year",
-        "localized_title": "Premium",
-        "price": {
-          "amount": 119.88,
-          "currency_code": "EUR",
-          "currency_symbol": "€",
-          "localized_string": "119,88 €"
-        },
-        "flow_product_id": "flow-product-1",
+        "paywall_variation_id": "test_variation_123",
+        "paywall_ab_test_name": "test_ab",
+        "paywall_name": "Test Flow",
+        "localized_description": "Monthly Premium Subscription",
+        "localized_title": "Premium Monthly",
         "is_family_shareable": false,
-        "region_code": "DE",
-        "subscription": {
-          "group_identifier": "group-1",
-          "period": {
-            "unit": "year",
-            "number_of_units": 1
-          },
-          "localized_period": "1 year",
-          "pricing_terms": {
-            "billing_plan_id": "up_front",
-            "billing_price": {
-              "amount": 119.88,
-              "currency_code": "EUR",
-              "currency_symbol": "€",
-              "localized_string": "119,88 €"
-            },
-            "billing_period": {
-              "unit": "year",
-              "number_of_units": 1
-            },
-            "commitment_info": {
-              "price": {
-                "amount": 119.88,
-                "currency_code": "EUR",
-                "currency_symbol": "€",
-                "localized_string": "119,88 €"
-              },
-              "period": {
-                "unit": "year",
-                "number_of_units": 1
-              }
-            }
-          },
-          "offer": {
-            "offer_identifier": {
-              "type": "introductory"
-            },
-            "phases": [
-              {
-                "price": {
-                  "amount": 4.99,
-                  "currency_code": "EUR",
-                  "currency_symbol": "€",
-                  "localized_string": "4,99 €"
-                },
-                "number_of_periods": 3,
-                "payment_mode": "pay_as_you_go",
-                "subscription_period": {
-                  "unit": "month",
-                  "number_of_units": 1
-                },
-                "localized_subscription_period": "1 month",
-                "localized_number_of_periods": "3 months"
-              }
-            ]
-          }
+        "price": {
+          "amount": 9.99,
+          "currency_code": "USD",
+          "currency_symbol": "$",
+          "localized_string": "$9.99"
         }
       }
     ]

@@ -2,22 +2,22 @@
   "payload": {
     "id": "onboarding_on_state_updated_action",
     "view": {
-      "id": "view-1",
-      "placement_id": "placement-id",
-      "variation_id": "variation-id"
+      "id": "C2ECBFB4-5ADA-4E42-B129-49A7977175F3",
+      "variation_id": "d7e60b9e-453a-42a1-8e80-145b3740cbbb",
+      "placement_id": "test_placement"
     },
     "meta": {
-      "onboarding_id": "onboarding-id",
-      "screen_cid": "screen-1",
-      "screen_index": 2,
-      "total_screens": 5
+      "onboarding_id": "5e8e68b1-2696-4a5d-8069-4a5f9f4ac022",
+      "screen_cid": "any",
+      "screen_index": 12,
+      "total_screens": 18
     },
     "action": {
-      "element_id": "element-4",
+      "element_id": "email",
       "element_type": "input",
       "value": {
         "type": "email",
-        "value": "user@example.com"
+        "value": "test@example.com"
       }
     }
   }

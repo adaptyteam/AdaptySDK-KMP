@@ -1,71 +1,85 @@
 {
   "payload": {
-    "id": "flow_view_did_finish_purchase",
     "view": {
-      "id": "view-1",
-      "placement_id": "placement-id",
-      "variation_id": "variation-id",
-      "locale": "en"
+      "id": "88df97f8-ca94-43a4-bd4a-1749a89988e8",
+      "placement_id": "AdaptyRnSdkExample1",
+      "variation_id": "a24a2d05-93fe-4bcc-a76e-eef7690a436c"
     },
     "product": {
-      "vendor_product_id": "com.app.yearly",
-      "adapty_product_id": "adapty-yearly",
       "access_level_id": "premium",
-      "product_type": "annual",
-      "paywall_product_index": 0,
-      "paywall_variation_id": "variation-id",
-      "paywall_ab_test_name": "ab-test",
-      "paywall_name": "Paywall",
-      "web_purchase_url": "https://example.com/pay",
-      "localized_description": "Premium for a year",
-      "localized_title": "Premium",
+      "localized_description": "sdfg",
+      "localized_title": "sdfg",
+      "payload_data": "eyJjdXJyZW5jeV9jb2RlIjoiRVVSIiwicHJpY2VfYW1vdW50X21pY3JvcyI6MTE5OTAwMDAsInN1\nYnNjcmlwdGlvbl9kYXRhIjp7ImJhc2VfcGxhbl9pZCI6IndlZWtseS1wcmVtaXVtLTU5OS1iYXNl\nIiwib2ZmZXJfaWQiOm51bGx9LCJ0eXBlIjoic3VicyJ9\n",
+      "paywall_ab_test_name": "AdaptyRnSdkExample1",
+      "paywall_name": "AdaptyRnSdkExample1",
       "price": {
-        "amount": 119.88,
+        "amount": 11.99,
         "currency_code": "EUR",
         "currency_symbol": "€",
-        "localized_string": "119,88 €"
+        "localized_string": "€11.99"
       },
-      "flow_product_id": "flow-product-1",
-      "payload_data": "eyJwcmljZV9hbW91bnRfbWljcm9zIjoxMTk4ODAwMDAsImN1cnJlbmN5X2NvZGUiOiJFVVIiLCJ0\neXBlIjoic3VicyIsInN1YnNjcmlwdGlvbl9kYXRhIjp7ImJhc2VfcGxhbl9pZCI6InllYXJseS1i\nYXNlIiwib2ZmZXJfaWQiOiJpbnRyby1vZmZlciJ9fQ==\n",
+      "product_type": "weekly",
       "subscription": {
-        "base_plan_id": "yearly-base",
+        "base_plan_id": "weekly-premium-599-base",
+        "localized_period": "1 week",
+        "offer_id": "intro-pay-up-front-weekly-premium",
+        "offer_tags": [],
         "renewal_type": "autorenewable",
         "period": {
-          "unit": "year",
-          "number_of_units": 1
-        },
-        "localized_period": "1 year",
-        "offer": {
-          "offer_identifier": {
-            "id": "intro-offer",
-            "type": "introductory"
-          },
-          "phases": [
-            {
-              "price": {
-                "amount": 0,
-                "currency_code": "EUR",
-                "currency_symbol": "€",
-                "localized_string": "0,00 €"
-              },
-              "number_of_periods": 1,
-              "payment_mode": "free_trial",
-              "subscription_period": {
-                "unit": "week",
-                "number_of_units": 1
-              },
-              "localized_subscription_period": "1 week",
-              "localized_number_of_periods": "1 week"
-            }
-          ],
-          "offer_tags": [
-            "intro"
-          ]
+          "number_of_units": 1,
+          "unit": "week"
         }
-      }
+      },
+      "paywall_variation_id": "a24a2d05-93fe-4bcc-a76e-eef7690a436c",
+      "vendor_product_id": "weekly.premium.599",
+      "web_purchase_url": "http://paywalls-14c3d623-2f3a-455a-aa86-ef83dff6913b.fnlfx.com/trest2",
+      "paywall_product_index": 0,
+      "adapty_product_id": "b136422f-8153-402a-afbb-986929c68f6a"
     },
     "purchased_result": {
-      "type": "user_cancelled"
-    }
+      "type": "success",
+      "google_purchase_token": "abcdefghijklmnopqrs.AO-J1Oy0BKdJa02G4rK5G7jxhSbdajFmsy3FSHTqLUwE1rApPKMSJaY_gZg6aIVgxPO10_GRD94ZCSKvoAp3EkqDLRLQ45W7-Q",
+      "profile": {
+        "paid_access_levels": {
+          "premium": {
+            "activated_at": "2025-12-26T13:36:09.931000+0000",
+            "expires_at": "2025-12-26T13:41:09.549000+0000",
+            "id": "premium",
+            "is_active": true,
+            "is_in_grace_period": false,
+            "is_lifetime": false,
+            "is_refund": false,
+            "renewed_at": "2025-12-26T13:36:09.931000+0000",
+            "store": "play_store",
+            "vendor_product_id": "weekly.premium.599",
+            "will_renew": true
+          }
+        },
+        "custom_attributes": {},
+        "is_test_user": false,
+        "non_subscriptions": {},
+        "profile_id": "cbdabead-697c-4804-9ea5-7ccaa83411c7",
+        "subscriptions": {
+          "weekly.premium.599": {
+            "activated_at": "2025-12-26T13:36:09.931000+0000",
+            "expires_at": "2025-12-26T13:41:09.549000+0000",
+            "is_active": true,
+            "is_in_grace_period": false,
+            "is_lifetime": false,
+            "is_refund": false,
+            "is_sandbox": true,
+            "renewed_at": "2025-12-26T13:36:09.931000+0000",
+            "store": "play_store",
+            "vendor_original_transaction_id": "GPA.3338-3241-1006-23335",
+            "vendor_product_id": "weekly.premium.599",
+            "vendor_transaction_id": "GPA.3338-3241-1006-23335",
+            "will_renew": true
+          }
+        },
+        "segment_hash": "not implemented",
+        "timestamp": -1
+      }
+    },
+    "id": "flow_view_did_finish_purchase"
   }
 }
