@@ -1,10 +1,4 @@
 {
-  "provenance": {
-    "source": "hand",
-    "native": "both"
-  },
-  "expect": null,
-  "notes": "Native bridge sample from the React Native SDK integration suite (adaptyteam/AdaptySDK-React-Native, src/__tests__/integration)",
   "payload": {
     "success": {
       "placement": {

@@ -1,10 +1,4 @@
 {
-  "provenance": {
-    "source": "hand",
-    "native": "ios"
-  },
-  "expect": null,
-  "notes": "Written for the KMP SDK tests: no collecting_refund_data_consent and a refund_preference the SDK does not know.",
   "payload": {
     "success": {
       "collecting_refund_data_default": true,

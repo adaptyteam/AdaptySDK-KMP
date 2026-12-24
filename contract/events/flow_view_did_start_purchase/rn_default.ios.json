@@ -1,10 +1,4 @@
 {
-  "provenance": {
-    "source": "hand",
-    "native": "ios"
-  },
-  "expect": null,
-  "notes": "Native bridge sample from the React Native SDK integration suite (adaptyteam/AdaptySDK-React-Native, src/__tests__/integration)",
   "payload": {
     "view": {
       "variation_id": "3968c273-f247-4b9f-bd90-305be39d6414",
