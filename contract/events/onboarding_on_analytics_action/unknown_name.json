@@ -1,10 +1,4 @@
 {
-  "provenance": {
-    "source": "hand",
-    "native": "both"
-  },
-  "expect": null,
-  "notes": "ios@4.4.1 Sources.AdaptyPlugin/Codable.AdaptyUI/AdaptyOnboardingsAnalyticsEvent+Encodable.swift:13-43 (an unknown event keeps its raw name); android@4.4.0 crossplatform/src/main/java/com/adapty/internal/crossplatform/ui/AdaptyUiEvent.kt:141-151",
   "payload": {
     "id": "onboarding_on_analytics_action",
     "view": {
