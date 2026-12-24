@@ -11,7 +11,7 @@
           "is_active": true,
           "vendor_product_id": "com.example.premium",
           "store": "app_store",
-          "activated_at": "2026-01-01T00:00:00Z",
+          "activated_at": "2026-01-01T00:00:00.000Z",
           "is_lifetime": false,
           "will_renew": true,
           "is_in_grace_period": false,

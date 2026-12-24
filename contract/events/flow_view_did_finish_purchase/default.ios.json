@@ -52,6 +52,31 @@
           }
         },
         "group_identifier": "20770576",
+        "pricing_terms": {
+          "billing_plan_id": "up_front",
+          "billing_price": {
+            "amount": 69.99,
+            "currency_code": "USD",
+            "currency_symbol": "$",
+            "localized_string": "$69.99"
+          },
+          "billing_period": {
+            "unit": "year",
+            "number_of_units": 1
+          },
+          "commitment_info": {
+            "price": {
+              "amount": 69.99,
+              "currency_code": "USD",
+              "currency_symbol": "$",
+              "localized_string": "$69.99"
+            },
+            "period": {
+              "unit": "year",
+              "number_of_units": 1
+            }
+          }
+        },
         "localized_period": "1 year"
       }
     },
@@ -92,7 +117,8 @@
             "vendor_original_transaction_id": "1000000123456789",
             "vendor_product_id": "yearly.premium.6999",
             "vendor_transaction_id": "1000000123456789",
-            "will_renew": true
+            "will_renew": true,
+            "billing_plan_id": "up_front"
           }
         },
         "segment_hash": "not implemented",
