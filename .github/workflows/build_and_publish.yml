@@ -58,7 +58,7 @@ jobs:
         uses: ./.github/setup-gradle
 
       - name: Generate docs with dokka
-        run: ./gradlew dokkaHtmlMultiModule #TODO Needs to be uploaded to Github Pages
+        run: ./gradlew :dokkaGeneratePublicationHtml #TODO Needs to be uploaded to Github Pages
 
       - name: Publish to MavenCentral
         run: ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache

@@ -22,7 +22,8 @@ internal actual fun AdaptyUIFlowPlatformView(
     customTimers: Map<String, LocalDateTime>?,
     customAssets: Map<String, AdaptyCustomAsset>?,
     productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>?,
-    androidEnableSafeArea: Boolean
+    androidEnableSafeArea: Boolean,
+    startPayload: Map<String, Any?>?,
 ) {
     //NOT Implemented
 }

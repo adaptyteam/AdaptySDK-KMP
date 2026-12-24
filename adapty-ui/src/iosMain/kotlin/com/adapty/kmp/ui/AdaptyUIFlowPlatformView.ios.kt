@@ -31,7 +31,8 @@ internal actual fun AdaptyUIFlowPlatformView(
     customTimers: Map<String, LocalDateTime>?,
     customAssets: Map<String, AdaptyCustomAsset>?,
     productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>?,
-    androidEnableSafeArea: Boolean
+    androidEnableSafeArea: Boolean,
+    startPayload: Map<String, Any?>?,
 ) {
 
     key(viewId) {
@@ -48,7 +49,8 @@ internal actual fun AdaptyUIFlowPlatformView(
                 customTimers = customTimers,
                 customAssets = customAssets,
                 productPurchaseParams = productPurchaseParams,
-                enableSafeAreaPaddings = androidEnableSafeArea
+                enableSafeAreaPaddings = androidEnableSafeArea,
+                startPayload = startPayload,
             )
 
             factory.createNativePaywallView(

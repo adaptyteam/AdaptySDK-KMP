@@ -10,6 +10,10 @@ package com.adapty.kmp.models
  * when processing refund requests for in-app purchases or subscriptions.
  *
  */
+@Deprecated(
+    "Use AdaptyRefundPreference",
+    ReplaceWith("AdaptyRefundPreference", "com.adapty.kmp.models.AdaptyRefundPreference")
+)
 public enum class AdaptyIosRefundPreference {
     /** No specific preference. The system decides how to handle refund requests. */
     NO_PREFERENCE,

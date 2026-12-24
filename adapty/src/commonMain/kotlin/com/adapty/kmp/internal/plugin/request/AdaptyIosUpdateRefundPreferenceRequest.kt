@@ -1,31 +1,22 @@
+@file:Suppress("DEPRECATION")
+
 package com.adapty.kmp.internal.plugin.request
 
 import com.adapty.kmp.models.AdaptyIosRefundPreference
+import com.adapty.kmp.models.AdaptyRefundPreference
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 internal data class AdaptyIosUpdateRefundPreferenceRequest(
     @SerialName("refund_preference")
-    val refundPreference: AdaptyIosRefundPreferenceRequest
+    val refundPreference: String
 )
 
-@Serializable
-internal enum class AdaptyIosRefundPreferenceRequest {
-    @SerialName("no_preference")
-    NO_PREFERENCE,
-
-    @SerialName("grant")
-    GRANT,
-
-    @SerialName("decline")
-    DECLINE
-}
-
-internal fun AdaptyIosRefundPreference.asAdaptyIosRefundPreferenceRequest(): AdaptyIosRefundPreferenceRequest {
+internal fun AdaptyIosRefundPreference.asAdaptyRefundPreference(): AdaptyRefundPreference {
     return when (this) {
-        AdaptyIosRefundPreference.NO_PREFERENCE -> AdaptyIosRefundPreferenceRequest.NO_PREFERENCE
-        AdaptyIosRefundPreference.GRANT -> AdaptyIosRefundPreferenceRequest.GRANT
-        AdaptyIosRefundPreference.DECLINE -> AdaptyIosRefundPreferenceRequest.DECLINE
+        AdaptyIosRefundPreference.NO_PREFERENCE -> AdaptyRefundPreference.NO_PREFERENCE
+        AdaptyIosRefundPreference.GRANT -> AdaptyRefundPreference.GRANT
+        AdaptyIosRefundPreference.DECLINE -> AdaptyRefundPreference.DECLINE
     }
 }

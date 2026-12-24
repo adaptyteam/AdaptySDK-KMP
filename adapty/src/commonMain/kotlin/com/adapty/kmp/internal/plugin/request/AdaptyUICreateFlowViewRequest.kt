@@ -3,6 +3,7 @@ package com.adapty.kmp.internal.plugin.request
 import com.adapty.kmp.internal.AdaptyKMPInternal
 import com.adapty.kmp.internal.utils.asAdaptyValidDateTimeFormat
 import com.adapty.kmp.internal.utils.jsonInstance
+import com.adapty.kmp.internal.utils.toJsonElementOrThrow
 import com.adapty.kmp.models.AdaptyCustomAsset
 import com.adapty.kmp.models.AdaptyFlow
 import com.adapty.kmp.models.AdaptyProductIdentifier
@@ -11,6 +12,7 @@ import com.adapty.kmp.models.AdaptyUILocalizationStrategy
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 
 @Serializable
 internal data class AdaptyUICreateFlowViewRequest(
@@ -23,6 +25,7 @@ internal data class AdaptyUICreateFlowViewRequest(
     @SerialName("custom_tags") val customTags: Map<String, String>? = null,
     @SerialName("custom_timers") val customTimers: Map<String, String>? = null,
     @SerialName("custom_assets") val customAssets: List<AdaptyCustomAssetRequest>? = null,
+    @SerialName("start_payload") val startPayload: JsonObject? = null,
     @SerialName("product_purchase_parameters") val productPurchaseParameters: Map<String, AdaptyPurchaseParametersRequest>? = null,
     @SerialName("enable_safe_area_paddings") val enableSafeAreaPaddings: Boolean = true
 )
@@ -38,7 +41,8 @@ public fun createFlowViewRequestJsonString(
     customTimers: Map<String, LocalDateTime>?,
     customAssets: Map<String, AdaptyCustomAsset>?,
     productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>?,
-    enableSafeAreaPaddings: Boolean = true
+    enableSafeAreaPaddings: Boolean = true,
+    startPayload: Map<String, Any?>? = null,
 ): String = createFlowViewRequestJsonString(
     flow = flow.asAdaptyFlowRequest(),
     preferredLocales = preferredLocales,
@@ -48,7 +52,8 @@ public fun createFlowViewRequestJsonString(
     customTimers = customTimers,
     customAssets = customAssets,
     productPurchaseParams = productPurchaseParams,
-    enableSafeAreaPaddings = enableSafeAreaPaddings
+    enableSafeAreaPaddings = enableSafeAreaPaddings,
+    startPayload = startPayload?.toJsonElementOrThrow() as JsonObject?,
 )
 
 private fun createFlowViewRequestJsonString(
@@ -60,7 +65,8 @@ private fun createFlowViewRequestJsonString(
     customTimers: Map<String, LocalDateTime>?,
     customAssets: Map<String, AdaptyCustomAsset>?,
     productPurchaseParams: Map<AdaptyProductIdentifier, AdaptyPurchaseParameters>?,
-    enableSafeAreaPaddings: Boolean = true
+    enableSafeAreaPaddings: Boolean = true,
+    startPayload: JsonObject?,
 ): String {
 
     val request = AdaptyUICreateFlowViewRequest(
@@ -77,7 +83,8 @@ private fun createFlowViewRequestJsonString(
         customAssets = customAssets?.map { (key, value) ->
             value.asAdaptyCustomAssetRequest(key)
         },
-        enableSafeAreaPaddings = enableSafeAreaPaddings
+        enableSafeAreaPaddings = enableSafeAreaPaddings,
+        startPayload = startPayload,
     )
 
     return jsonInstance.encodeToString(request)

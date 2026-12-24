@@ -1,5 +1,3 @@
-import org.jetbrains.dokka.gradle.DokkaMultiModuleTask
-
 plugins {
     alias(libs.plugins.androidApplication) apply false
     alias(libs.plugins.androidLibrary) apply false
@@ -27,4 +25,9 @@ allprojects {
     if (name !in excludedModules) {
         apply(plugin = "org.jetbrains.dokka")
     }
+}
+
+dependencies {
+    add("dokka", projects.adapty)
+    add("dokka", projects.adaptyUi)
 }

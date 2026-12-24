@@ -48,7 +48,7 @@ import com.adapty.kmp.models.AdaptyInstallationStatusDetermined
 import com.adapty.kmp.models.AdaptyInstallationStatusNotAvailable
 import com.adapty.kmp.models.AdaptyFlow
 import com.adapty.kmp.models.AdaptyInstallationStatusNotDetermined
-import com.adapty.kmp.models.AdaptyIosRefundPreference
+import com.adapty.kmp.models.AdaptyRefundPreference
 import com.adapty.kmp.models.AdaptyLogLevel
 import com.adapty.kmp.models.AdaptyPaywallProduct
 import com.adapty.kmp.models.AdaptyProfile
@@ -368,6 +368,11 @@ fun ProfileInfoSection(
             subtitle = profile?.customAttributes.toString()
         )
 
+        ListTextTile(
+            title = "Virtual Currencies",
+            subtitle = profile?.virtualCurrencies.toString()
+        )
+
         ListActionTile(
             title = "Update",
             onClick = {
@@ -407,7 +412,7 @@ private fun RefundSaverSection(
             title = "Update Preference: NO_PREFERENCE",
             isActive = true,
             onClick = {
-                onUiEvent(AppUiEvent.OnClickUpdateRefundPreference(AdaptyIosRefundPreference.NO_PREFERENCE))
+                onUiEvent(AppUiEvent.OnClickUpdateRefundPreference(AdaptyRefundPreference.NO_PREFERENCE))
             }
         )
 
@@ -415,7 +420,7 @@ private fun RefundSaverSection(
             title = "Update Preference: DECLINE",
             isActive = true,
             onClick = {
-                onUiEvent(AppUiEvent.OnClickUpdateRefundPreference(AdaptyIosRefundPreference.DECLINE))
+                onUiEvent(AppUiEvent.OnClickUpdateRefundPreference(AdaptyRefundPreference.DECLINE))
             }
         )
 
@@ -423,8 +428,29 @@ private fun RefundSaverSection(
             title = "Update Preference: GRANT",
             isActive = true,
             onClick = {
-                onUiEvent(AppUiEvent.OnClickUpdateRefundPreference(AdaptyIosRefundPreference.GRANT))
+                onUiEvent(AppUiEvent.OnClickUpdateRefundPreference(AdaptyRefundPreference.GRANT))
             }
+        )
+
+        ListActionTile(
+            title = "Update Preference: GRANT_PRORATED",
+            isActive = true,
+            onClick = {
+                onUiEvent(AppUiEvent.OnClickUpdateRefundPreference(AdaptyRefundPreference.GRANT_PRORATED))
+            }
+        )
+
+        ListActionTile(
+            title = "Get Server Settings",
+            isActive = true,
+            onClick = {
+                onUiEvent(AppUiEvent.OnClickGetRefundSaverSettings)
+            }
+        )
+
+        ListTextTile(
+            title = "Server Settings",
+            subtitle = uiState.refundSaverSettings.toString()
         )
 
     }
